@@ -1,3 +1,8 @@
+> **v11.9** — chart `0.4.9`. Rebuild the image. **Infra only, no functional changes:** the project moved from the
+> maintainer's personal GitHub account to the `nebulens-dev` organization. Images now publish to
+> `ghcr.io/nebulens-dev/nebulens` instead of `ghcr.io/syedammarsuhail/nebulens`; update `image.repository` if you pinned it.
+> The old org path still resolves (GitHub redirects the repo), but new releases only publish under the new one.
+>
 > **v11.8** — chart `0.4.8`. Rebuild the image. **New plans and licensing.**
 > - **Plans:** Community (free: 1 cluster up to 5 nodes, 10 dashboards, 15 alerts, 3 SLOs, 3 synthetic checks, 7-day retention,
 >   30 AI answers a day; no service cap any more), Pro (unlimited, SSO and roles), Enterprise (adds per-environment access and

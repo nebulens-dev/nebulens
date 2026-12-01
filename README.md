@@ -44,9 +44,9 @@ python server.py                     # UI and OTLP endpoint on http://localhost:
 On Kubernetes:
 
 ```bash
-# signed image from the release (SBOM + vulnerability report attached): ghcr.io/syedammarsuhail/nebulens:11.8
+# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
-  --set image.repository=ghcr.io/syedammarsuhail/nebulens --set-string image.tag=11.8 \
+  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 

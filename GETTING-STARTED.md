@@ -33,8 +33,8 @@ This guide takes you from nothing to a working install with data. It takes about
 Download the newest `nebulens-onprem-v*.tar.gz` from the repository, then:
 
 ```bash
-tar -xzf nebulens-onprem-v11_8.tar.gz
-cd nebulens-v11_8
+tar -xzf nebulens-onprem-v11_9.tar.gz
+cd nebulens-v11_9
 ```
 
 Run every command below from this folder.
@@ -42,17 +42,17 @@ Run every command below from this folder.
 ## 3. Get the image
 
 **Use the published image (recommended).** Every release is built in CI, signed with Sigstore and shipped with an SBOM
-and a vulnerability report on its [GitHub release](https://github.com/syedammarsuhail/nebulens/releases):
+and a vulnerability report on its [GitHub release](https://github.com/nebulens-dev/nebulens/releases):
 
 ```bash
-docker pull ghcr.io/syedammarsuhail/nebulens:11.8
+docker pull ghcr.io/nebulens-dev/nebulens:11.9
 # optional: check the signature before you deploy
-cosign verify ghcr.io/syedammarsuhail/nebulens:11.8   --certificate-identity-regexp '^https://github.com/syedammarsuhail/nebulens/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/nebulens-dev/nebulens:11.9   --certificate-identity-regexp '^https://github.com/nebulens-dev/nebulens/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 The Helm chart uses this image by default. To use your own registry instead, mirror it
-(`docker tag ghcr.io/syedammarsuhail/nebulens:11.8 registry.example.com/nebulens:11.8 && docker push registry.example.com/nebulens:11.8`)
-or build it from this folder (`docker build -t registry.example.com/nebulens:11.8 .`), and pass `--set image.repository=registry.example.com/nebulens`.
+(`docker tag ghcr.io/nebulens-dev/nebulens:11.9 registry.example.com/nebulens:11.9 && docker push registry.example.com/nebulens:11.9`)
+or build it from this folder (`docker build -t registry.example.com/nebulens:11.9 .`), and pass `--set image.repository=registry.example.com/nebulens`.
 
 No registry (air-gapped)? Save the image to a file and import it on each node: see [ON-PREM.md](ON-PREM.md) section 1.
 
@@ -78,8 +78,8 @@ Pick **one**.
 TOKEN=<the token from step 4>
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=ghcr.io/syedammarsuhail/nebulens \
-  --set-string image.tag=11.8 --set image.pullPolicy=Always \
+  --set image.repository=ghcr.io/nebulens-dev/nebulens \
+  --set-string image.tag=11.9 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set collector.traceSamplingPercent=100 \
@@ -97,8 +97,8 @@ agent (here 10 every 5 minutes); everything else stays on eBPF with no restart.
 ```bash
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml -f helm/nebulens/values-full.yaml \
-  --set image.repository=ghcr.io/syedammarsuhail/nebulens \
-  --set-string image.tag=11.8 --set image.pullPolicy=Always \
+  --set image.repository=ghcr.io/nebulens-dev/nebulens \
+  --set-string image.tag=11.9 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set-string collector.clusterName=baremetal \
@@ -134,7 +134,7 @@ kubectl -n observability port-forward svc/nebulens 4318:4318      # then http://
 
 ```bash
 cd deploy/vm
-cp .env.example .env        # set NEBULENS_TOKEN to your token, and NEBULENS_IMAGE=ghcr.io/syedammarsuhail/nebulens:11.8
+cp .env.example .env        # set NEBULENS_TOKEN to your token, and NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9
 docker compose up -d
 docker compose ps           # both services should be running / healthy
 ```
@@ -190,7 +190,7 @@ and cluster metrics, and the **Kubernetes** page fills, without changing any app
   ```bash
   helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
     -f ./helm/nebulens/values-baremetal.yaml -f ./helm/nebulens/values-full.yaml \
-    --set image.repository=ghcr.io/syedammarsuhail/nebulens --set-string image.tag=11.8 \
+    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9 \
     --set persistence.storageClass=local-path \
     --set auth.token=$(openssl rand -hex 24) \
     --set "autoInstrumentation.autoInject.namespaces={shop,payments}" \

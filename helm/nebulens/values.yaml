@@ -1,8 +1,8 @@
 # Default values for nebulens.
 
 image:
-  repository: ghcr.io/syedammarsuhail/nebulens   # signed release images; override for a private mirror
-  tag: "11.8"
+  repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
+  tag: "11.9"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:

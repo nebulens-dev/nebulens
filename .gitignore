@@ -5,6 +5,8 @@
 .eks-rds-state
 .eks-tmp*
 .eks-token
+.gke-sql-state
+.gke-token
 .pytest_cache/
 .release-check/
 __pycache__/

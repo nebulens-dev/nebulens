@@ -1,0 +1,55 @@
+# NebuLens on Google Kubernetes Engine (GKE) — overlay values.
+#
+#   gcloud builds submit --tag <region>-docker.pkg.dev/<project>/nebulens/nebulens:<tag> .
+#   helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
+#     -f helm/nebulens/values-gke.yaml \
+#     --set image.repository=<region>-docker.pkg.dev/<project>/nebulens/nebulens --set-string image.tag=<tag> \
+#     --set auth.token=<CHOOSE_A_TOKEN>
+
+image:
+  repository: <region>-docker.pkg.dev/<project>/nebulens/nebulens   # push to Artifact Registry
+  tag: "0.1.0"
+
+# PD-backed persistent storage via the GKE Persistent Disk CSI driver (on by default on every
+# GKE cluster since 1.18). standard-rwo = balanced PD; premium-rwo = SSD PD for heavier write load.
+persistence:
+  enabled: true
+  size: 50Gi
+  storageClass: standard-rwo
+
+service:
+  type: ClusterIP
+
+# Expose via the GKE Ingress controller (External HTTP(S) Load Balancer). Needs a
+# ManagedCertificate/static IP for production; for internal-only use className: gce-internal.
+# Alternatively set service.type=LoadBalancer for a plain L4 Network Load Balancer (what the
+# e2e pipeline in scripts/gke.sh uses — no DNS/cert setup required).
+ingress:
+  enabled: true
+  className: gce
+  annotations:
+    kubernetes.io/ingress.class: gce
+  hosts:
+    - host: nebulens.internal.yourcompany.com
+      paths: [{ path: /, pathType: Prefix }]
+
+auth:
+  token: "set-via--set-or-sealed-secret"
+
+env:
+  NEBULENS_RETENTION_HOURS: "168"
+
+# The bundled collector's resourcedetection processor picks up GCE/GKE cloud attributes
+# automatically (gcp resourcedetector). No Workload Identity needed for the basic setup — it
+# only reads the kubelet and the K8s API via its ServiceAccount (RBAC is in the chart).
+collector:
+  enabled: true
+  resources:
+    limits: { cpu: 500m, memory: 512Mi }
+    requests: { cpu: 100m, memory: 128Mi }
+
+# Workload Identity is only needed later for Tier-3 GCS cold storage (see HARDENING.md).
+# Then: bind the nebulens KSA to a GSA with the right role:
+#   gcloud iam service-accounts add-iam-policy-binding <gsa> \
+#     --role roles/iam.workloadIdentityUser \
+#     --member "serviceAccount:<project>.svc.id.goog[observability/nebulens]"

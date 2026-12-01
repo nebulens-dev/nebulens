@@ -7,8 +7,8 @@ appVersion: "11_8"
 keywords: [observability, opentelemetry, tracing, logs, metrics, apm]
 home: https://github.com/syedammarsuhail/nebulens
 maintainers:
-  - name: Ammar Suhail
-    email: ammarsuhail155@gmail.com
+  - name: NebuLens
+    email: sales@nebulens.dev
 dependencies:
   # Optional: installs the OpenTelemetry Operator together with NebuLens, so tracing can be switched
   # on per workload with one annotation (see scripts/instrument.sh). Off by default because the

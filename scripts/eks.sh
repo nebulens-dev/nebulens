@@ -23,7 +23,7 @@ CB_PROJ=nebulens-e2e-build
 if [ -n "${NEBULENS_TOKEN:-}" ]; then TOKEN="$NEBULENS_TOKEN"
 elif [ -f .eks-token ]; then TOKEN="$(cat .eks-token)"
 else TOKEN="$(python -c 'import secrets;print(secrets.token_hex(16))' 2>/dev/null || python3 -c 'import secrets;print(secrets.token_hex(16))')"; (umask 077; printf '%s' "$TOKEN" > .eks-token); fi
-TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD 2>/dev/null || echo latest)}"
+TAG="${IMAGE_TAG:-11.9}"   # a published ghcr.io/nebulens-dev/nebulens tag; the image is built upstream, not from local source
 PY=""
 for c in python3 python; do
   if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys' >/dev/null 2>&1; then PY="$c"; break; fi
@@ -47,20 +47,17 @@ build_image() {
   aws ecr describe-repositories --repository-names "$REPO_NAME" --region "$REGION" >/dev/null 2>&1 ||
     aws ecr create-repository --repository-name "$REPO_NAME" --region "$REGION" >/dev/null
 
-  say "Source bundle to S3"
+  say "Source bundle to S3 (demo app only -- the main image is pulled from ghcr.io, not built here)"
   aws s3api head-bucket --bucket "$BUCKET" --region "$REGION" >/dev/null 2>&1 ||
     aws s3api create-bucket --bucket "$BUCKET" --region "$REGION" >/dev/null
   local zip tmp; tmp=".eks-tmp"; rm -rf "$tmp"; mkdir -p "$tmp"; zip="$tmp/src.zip"
   "$PY" - "$zip" <<'PYEOF'
-import os, sys, zipfile
+import sys, zipfile, os
 with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED) as z:
-    for f in ("Dockerfile", "server.py", "integrations.py", "requirements.lock", "requirements.txt"):
-        z.write(f, f)
-    for d in ("static", "demo"):
-        for root, _, files in os.walk(d):
-            for f in files:
-                p = os.path.join(root, f)
-                z.write(p, p.replace(os.sep, "/"))
+    for root, _, files in os.walk("demo"):
+        for f in files:
+            p = os.path.join(root, f)
+            z.write(p, p.replace(os.sep, "/"))
 PYEOF
   aws s3 cp "$zip" "s3://$BUCKET/src.zip" --region "$REGION" --only-show-errors
 
@@ -84,10 +81,11 @@ phases:
   pre_build:
     commands:
       - aws ecr get-login-password --region $REGION | docker login --username AWS --password-stdin $REGISTRY
+      - docker pull ghcr.io/nebulens-dev/nebulens:$TAG
   build:
     commands:
-      - sed -i 's#^FROM python#FROM public.ecr.aws/docker/library/python#' Dockerfile demo/Dockerfile
-      - docker build -t $REPO:$TAG .
+      - sed -i 's#^FROM python#FROM public.ecr.aws/docker/library/python#' demo/Dockerfile
+      - docker tag ghcr.io/nebulens-dev/nebulens:$TAG $REPO:$TAG
       - docker build -t $REPO:demo ./demo
   post_build:
     commands:

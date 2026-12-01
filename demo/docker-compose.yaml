@@ -1,9 +1,6 @@
 services:
   nebulens:
-    build:
-      context: ..
-      dockerfile: Dockerfile
-    image: nebulens:local
+    image: ghcr.io/nebulens-dev/nebulens:11.9
     ports: ["4318:4318"]
     volumes: [nebulens_data:/data]
     environment:

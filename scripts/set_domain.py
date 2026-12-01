@@ -14,7 +14,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OLD_SITE = "https://nebulens-dev.github.io/nebulens/"
-FILES = ["server.py", "static/core.js", "README.md", "GETTING-STARTED.md", "UPGRADE.md", "LICENSE"] + \
+FILES = ["README.md", "GETTING-STARTED.md", "UPGRADE.md", "LICENSE"] + \
         [os.path.join("docs", f) for f in sorted(os.listdir(os.path.join(ROOT, "docs"))) if f.endswith(".html")]
 
 

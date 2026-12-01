@@ -27,7 +27,7 @@ REPO="$REGISTRY/nebulens"
 if [ -n "${NEBULENS_TOKEN:-}" ]; then TOKEN="$NEBULENS_TOKEN"
 elif [ -f .gke-token ]; then TOKEN="$(cat .gke-token)"
 else TOKEN="$(python -c 'import secrets;print(secrets.token_hex(16))' 2>/dev/null || python3 -c 'import secrets;print(secrets.token_hex(16))')"; (umask 077; printf '%s' "$TOKEN" > .gke-token); fi
-TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD 2>/dev/null || echo latest)}"
+TAG="${IMAGE_TAG:-11.9}"   # a published ghcr.io/nebulens-dev/nebulens tag; the image is built upstream, not from local source
 PY=""
 for c in python3 python; do
   if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys' >/dev/null 2>&1; then PY="$c"; break; fi
@@ -47,8 +47,11 @@ build_image() {
     gcloud artifacts repositories create "$REPO_NAME" --repository-format=docker --location="$REGION" \
       --project="$GCP_PROJECT" >/dev/null
 
-  say "Building image $REPO:$TAG with Cloud Build (3-5 min)"
-  gcloud builds submit . --tag "$REPO:$TAG" --project="$GCP_PROJECT" --region="$REGION"
+  say "Mirroring ghcr.io/nebulens-dev/nebulens:$TAG into Artifact Registry with Cloud Build (3-5 min)"
+  local mtmp=".gke-mirror"; rm -rf "$mtmp"; mkdir -p "$mtmp"
+  printf 'FROM ghcr.io/nebulens-dev/nebulens:%s\n' "$TAG" > "$mtmp/Dockerfile"
+  gcloud builds submit "$mtmp" --tag "$REPO:$TAG" --project="$GCP_PROJECT" --region="$REGION"
+  rm -rf "$mtmp"
 
   say "Building demo image"
   gcloud builds submit ./demo --tag "$REPO:demo" --project="$GCP_PROJECT" --region="$REGION"

@@ -422,4 +422,3 @@ Quick manual check: `curl http://<host>:4318/healthz` returns `{"status":"ok"}`,
 | Pod `Pending` | no storage class, or none marked default; set `persistence.storageClass` |
 | UI unreachable from other machines (VM) | `NEBULENS_HOST` still `127.0.0.1`, or the firewall blocks 4318 |
 | `401` from the API or collector | token missing or different from `NEBULENS_TOKEN` |
-| New services not appearing | Community tier allows 10 services; the 14-day Pro trial or a license lifts that |

@@ -37,8 +37,7 @@ your network.
 Try it on your laptop:
 
 ```bash
-pip install -r requirements.lock
-python server.py                     # UI and OTLP endpoint on http://localhost:4318
+docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9   # UI and OTLP endpoint on http://localhost:4318
 ```
 
 On Kubernetes:
@@ -64,23 +63,17 @@ Enterprise adds per-environment access, SIEM audit export and air-gapped support
 
 ## Security
 
-Every release passes `scripts/release-check.sh` (tests, dependency audit, static analysis, secret scan, Helm and UI checks).
+Every release passes a full gate before it ships (tests, dependency audit, static analysis, secret scan, Helm and UI checks).
 Release images are built in CI, scanned (a fixable high or critical vulnerability stops the release), signed with Sigstore, and
-shipped with an SBOM. Snyk and SonarCloud are set up in `.github/workflows/security.yml`; they run once their tokens are added to
-the repository. Please report a
-vulnerability privately through GitHub security advisories, not in a public issue.
+shipped with an SBOM. Please report a vulnerability privately through GitHub security advisories, not in a public issue.
 
 ## Development
 
-```bash
-pip install -r requirements-dev.txt
-pytest                                                         # SQLite
-NEBULENS_TEST_PG_URL=postgresql://user:pw@host/db pytest         # the same suite on Postgres
-bash scripts/release-check.sh                                  # the full release gate
-```
+The application source is maintained in a private repository. This repo holds the Helm chart, deployment scripts and
+documentation needed to install and run NebuLens — see [GETTING-STARTED.md](GETTING-STARTED.md).
 
-Layout: `server.py` (API, ingest and storage), `static/` (the web UI, no build step), `helm/nebulens/` (Kubernetes chart),
-`deploy/vm/` (Compose, collector and systemd files), `scripts/` (smoke test, release gate, demo helpers), `tests/`.
+Layout: `helm/nebulens/` (Kubernetes chart), `deploy/vm/` (Compose, collector and systemd files),
+`scripts/` (smoke test, demo helpers), `demo/` (sample traffic generators for client demos).
 
 ## License
 

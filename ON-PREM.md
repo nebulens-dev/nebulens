@@ -6,7 +6,6 @@ NebuLens runs entirely inside your network. By default it stores everything in o
 |---|---|---|
 | A Kubernetes cluster (k3s, kubeadm, Rancher, OpenShift) | Helm chart | [Kubernetes](#kubernetes-bare-metal) |
 | One Linux VM or server, Docker allowed | Docker Compose | [VM with Docker](#vm-with-docker) |
-| One Linux VM, no Docker | systemd | [VM without Docker](#vm-without-docker) |
 
 Every path ends with the same check: [Verify](#verify).
 
@@ -17,15 +16,16 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker build -t registry.example.com/nebulens:0.1.0 .
+docker pull ghcr.io/nebulens-dev/nebulens:0.1.0
+docker tag ghcr.io/nebulens-dev/nebulens:0.1.0 registry.example.com/nebulens:0.1.0
 docker push registry.example.com/nebulens:0.1.0
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker build -t nebulens:0.1.0 .
-docker save nebulens:0.1.0 | gzip > nebulens-0.1.0.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:0.1.0
+docker save ghcr.io/nebulens-dev/nebulens:0.1.0 | gzip > nebulens-0.1.0.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
 gunzip -c nebulens-0.1.0.tar.gz | sudo k3s ctr images import -            # k3s
@@ -141,25 +141,7 @@ Data lives in the `nebulens-data` Docker volume and survives restarts and upgrad
 
 Upgrade: load or pull the new image, set `NEBULENS_IMAGE`, then `docker compose up -d`.
 
-## VM without Docker
-
-Needs Python 3.12 and root access.
-
-```bash
-sudo useradd --system --home /opt/nebulens --shell /usr/sbin/nologin nebulens
-sudo mkdir -p /opt/nebulens /etc/nebulens /var/lib/nebulens
-sudo cp -r server.py integrations.py static requirements.txt /opt/nebulens/
-sudo python3.12 -m venv /opt/nebulens/venv
-sudo /opt/nebulens/venv/bin/pip install -r /opt/nebulens/requirements.txt
-sudo cp deploy/vm/nebulens.env.example /etc/nebulens/nebulens.env      # edit NEBULENS_TOKEN
-sudo chmod 600 /etc/nebulens/nebulens.env
-sudo chown -R nebulens:nebulens /opt/nebulens /var/lib/nebulens
-sudo cp deploy/vm/nebulens.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now nebulens
-sudo systemctl status nebulens
-```
-
-`NEBULENS_HOST=0.0.0.0` in the env file is required for other machines to connect; the default is localhost only. For an air-gapped site, download the wheels with `pip download -r requirements.txt` on a connected machine and install with `pip install --no-index --find-links`.
+`NEBULENS_HOST=0.0.0.0` in the env file is required for other machines to connect; the default is localhost only.
 
 ## Optional: use your own Postgres
 
@@ -222,7 +204,7 @@ Rules apply to SSO sessions only, matched against the group claim in `NEBULENS_O
 
 - **The API is same-origin only.** `/api/*` sends no CORS headers, so a page on another site (or another host under the same parent domain) cannot read NebuLens data with a signed-in user's session. Only `/v1/*` (OTLP ingest) accepts cross-origin browser requests, for browser RUM, and it still requires the ingest token.
 - **Response headers:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive `Permissions-Policy`, and `Strict-Transport-Security` over HTTPS (also behind a proxy when `NEBULENS_TRUST_PROXY=1` and it sends `X-Forwarded-Proto: https`). Set `NEBULENS_ALLOW_FRAMING=1` only if you embed NebuLens in another page. A Content-Security-Policy is not set yet: the UI builds styles inline, so a policy that actually protects needs testing in a real browser first.
-- **The container runs as uid 1000**, not root, and has a health check. Dependencies are pinned in `requirements.lock`.
+- **The container runs as uid 1000**, not root, and has a health check. Dependencies are pinned and scanned on every release.
 
 ## Integrations catalog (v9)
 

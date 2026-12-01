@@ -148,8 +148,7 @@ docker compose up -d
 
 <span class="c"># UI and OTLP endpoint</span>
 open <span class="s">http://your-vm:4318</span></pre></div>
-    <div class="panel" role="tabpanel" id="i-laptop" aria-labelledby="t-laptop" hidden><button class="copy" type="button">copy</button><pre>pip install -r requirements.lock
-python server.py                <span class="c"># http://localhost:4318</span>
+    <div class="panel" role="tabpanel" id="i-laptop" aria-labelledby="t-laptop" hidden><button class="copy" type="button">copy</button><pre>docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9                <span class="c"># http://localhost:4318</span>
 
 <span class="c"># send some demo traffic from 23 services</span>
 NEBULENS_URL=<span class="s">http://localhost:4318</span> python demo/multi_service_load.py</pre></div>

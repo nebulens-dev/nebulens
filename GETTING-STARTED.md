@@ -52,7 +52,7 @@ cosign verify ghcr.io/nebulens-dev/nebulens:11.9   --certificate-identity-regexp
 
 The Helm chart uses this image by default. To use your own registry instead, mirror it
 (`docker tag ghcr.io/nebulens-dev/nebulens:11.9 registry.example.com/nebulens:11.9 && docker push registry.example.com/nebulens:11.9`)
-or build it from this folder (`docker build -t registry.example.com/nebulens:11.9 .`), and pass `--set image.repository=registry.example.com/nebulens`.
+and pass `--set image.repository=registry.example.com/nebulens`.
 
 No registry (air-gapped)? Save the image to a file and import it on each node: see [ON-PREM.md](ON-PREM.md) section 1.
 

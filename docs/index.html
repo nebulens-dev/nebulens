@@ -90,9 +90,13 @@ nav.top .navcall{margin-right:8px}
 .partner a{color:var(--accent-2);font-weight:600;margin-left:6px}
 .hero .lede{font-size:19px;color:var(--muted);margin-top:22px;max-width:34em}
 .hero .cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
-.facts{display:flex;gap:22px;margin-top:34px;flex-wrap:wrap;font:500 13px var(--mono);color:var(--dim)}
+.facts{display:flex;gap:22px;margin-top:34px;flex-wrap:wrap;align-items:center;font:500 13px var(--mono);color:var(--dim)}
 .facts span{display:flex;align-items:center;gap:8px}
 .facts span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.facts a.fact-gh{display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--dim);transition:color .2s}
+.facts a.fact-gh:hover{color:var(--accent-2)}
+.facts a.fact-gh svg{width:15px;height:15px;fill:currentColor;flex:none}
+.facts a.fact-gh img{height:18px;display:block;border-radius:4px}
 @media (max-width:920px){.hero .wrap{grid-template-columns:1fr;padding-block:56px 64px}}
 
 /* lens + product mock */
@@ -257,7 +261,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn" href="mailto:sales@nebulens.dev?subject=20-minute%20architecture%20call&body=Company%3A%0ACluster%20size%20(nodes)%3A%0AWhat%20you%20want%20to%20check%3A%0ATimes%20that%20suit%20you%20(with%20time%20zone)%3A%0A">Book a 20-minute call</a>
       </div>
-      <div class="facts"><span>One OTLP endpoint, :4318</span><span>Kubernetes or a single VM</span><span>SQLite or Postgres</span></div>
+      <div class="facts"><span>One OTLP endpoint, :4318</span><span>Kubernetes or a single VM</span><span>SQLite or Postgres</span><a class="fact-gh" href="https://github.com/nebulens-dev/nebulens" aria-label="NebuLens on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><img src="https://img.shields.io/github/stars/nebulens-dev/nebulens?style=flat-square&amp;label=stars&amp;color=8b7cf6&amp;labelColor=141729" alt="GitHub stars" width="86" height="18" loading="lazy"></a></div>
     </div>
 
     <div class="lens">
@@ -470,6 +474,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
         <a class="btn primary" href="pricing.html">See all plans and prices</a>
       </div>
     </div>
+    <p class="muted" style="margin-top:22px;font-size:15px">Need per-environment access, SIEM audit export or an air-gapped install? <a href="enterprise.html" style="color:var(--accent-2);font-weight:600;text-decoration:none">See Enterprise →</a> · <a href="compare.html" style="color:var(--accent-2);font-weight:600;text-decoration:none">Compare with Coroot, SigNoz, OpenObserve and Grafana →</a></p>
   </div>
 </section>
 

@@ -16,7 +16,7 @@ Every setup ends the same way: open the UI, log in with the **token** you chose,
 ## Before any demo
 
 1. **Pick a token.** It protects the API and ingest. Make one per demo: `openssl rand -hex 24` (or `python -c "import secrets;print(secrets.token_hex(24))"`). Never reuse a token between clients and never use a shared default.
-2. **Know the edition.** Every fresh install starts a **14-day Pro trial**, which is enough for a demo (SSO, per-environment access, audit log, AI assistant, unlimited services/dashboards). After 14 days it drops to Community (10 services, 3 SLOs, 7-day retention). A Pro **license** is separate and is **not part of this repository**; see [Community and Pro](#community-and-pro).
+2. **Know the edition.** Every fresh install starts a **14-day Pro trial**, which is enough for a demo (SSO, per-environment access, audit log, AI assistant, unlimited dashboards/alerts/SLOs/synthetics). After 14 days it drops to Community (1 cluster, up to 5 nodes, 10 dashboards, 15 alert rules, 3 SLOs, 3 synthetic checks, 7-day retention). A Pro **license** is separate and is **not part of this repository**; see [Community and Pro](#community-and-pro).
 3. **Storage.** Do not run the demo database on NFS: it is many times slower. Use a local disk, or Postgres (`NEBULENS_DATABASE_URL`).
 
 ## A. Laptop with Docker Compose

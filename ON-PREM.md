@@ -380,9 +380,9 @@ Every install starts with a 14-day Pro trial. After that it runs as Community un
 | | Community | Pro |
 |---|---|---|
 | Traces, logs, metrics, service map, dashboards, alerts, SLOs, synthetics | Yes | Yes |
-| Services sending traces | 10 | Unlimited |
+| Footprint | 1 cluster, up to 5 nodes | Licensed nodes, unlimited clusters |
 | Dashboards | 10 | Unlimited |
-| Alert rules | 10 | Unlimited |
+| Alert rules | 15 | Unlimited |
 | SLOs | 3 | Unlimited |
 | Synthetic checks | 3 | Unlimited |
 | Data retention | Up to 7 days | Configurable |

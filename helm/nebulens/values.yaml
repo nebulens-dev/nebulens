@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.1"
+  tag: "11.9.2"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:
@@ -139,7 +139,7 @@ ai:
   model: ""             # empty = claude-sonnet-5-5 for anthropic; required for openai
   name: ""              # shown in the UI, e.g. "Llama 3.1"; empty = Claude / OpenAI / AI model
   keyHeader: ""         # e.g. "api-key" for Azure OpenAI; empty = Authorization: Bearer
-  existingSecret: nebulens-anthropic
+  existingSecret: nebulens-ai     # the name every doc tells you to create; works for any provider
   secretKey: api-key
 
 resources:

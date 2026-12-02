@@ -147,7 +147,7 @@ footer a{color:var(--dim);text-decoration:none}
       <li><span><b>SSO (OIDC)</b> with viewer, editor and admin roles, audit log</span></li>
       <li><span>Email support</span></li>
     </ul>
-    <a class="btn primary" href="mailto:sales@nebulens.dev?subject=NebuLens%20Pro%20licence&body=Company%3A%0ANodes%3A%0AWhat%20we%20need%3A%0A">Request a Pro licence</a>
+    <a class="btn primary" id="buy-pro" href="mailto:sales@nebulens.dev?subject=NebuLens%20Pro%20licence&body=Company%3A%0ANodes%3A%0AWhat%20we%20need%3A%0A">Request a Pro licence</a>
   </div>
   <div class="plan">
     <h3>Enterprise</h3>
@@ -277,6 +277,16 @@ footer a{color:var(--dim);text-decoration:none}
     document.getElementById("compare").textContent = "For comparison, Datadog Infrastructure Pro + APM at list price is " + fmt(n * 46) +
       " / mo for " + n + " hosts, before logs and other add-ons (datadoghq.com/pricing/list, annual billing). Datadog is a trademark of Datadog, Inc.; NebuLens is not affiliated with it.";
   }
+  // Online checkout: set this to the checkout service's address once it is live. Empty keeps "Request a Pro licence".
+  var CHECKOUT_URL = "";
+  var buy = document.getElementById("buy-pro");
+  function buyLink() {
+    if (!CHECKOUT_URL) return;
+    buy.textContent = "Buy Pro";
+    buy.href = CHECKOUT_URL + "/buy?nodes=" + inp.value + "&interval=" + (monthly ? "month" : "year");
+  }
+  buy.addEventListener("click", buyLink);
+  buyLink();
   inp.addEventListener("input", upd); upd();
 })();
 </script>

@@ -37,13 +37,13 @@ your network.
 Try it on your laptop:
 
 ```bash
-docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.5   # UI and OTLP endpoint on http://localhost:4318
+docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.6   # UI and OTLP endpoint on http://localhost:4318
 ```
 
 On Kubernetes:
 
 ```bash
-# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.5
+# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.6
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9 \
   --set auth.token=$(openssl rand -hex 24)

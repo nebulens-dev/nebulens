@@ -1,6 +1,11 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.14`
-> Read the **Behaviour changes** under 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.15`
+> Read the **Behaviour changes** under 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.15** — chart `0.4.24`. A follow-up QA pass found one defect, now fixed:
+> a `?q=` text filter on `/api/logs/groupby` was accepted but silently ignored (it returned every row).
+> The web UI was unaffected; only direct API callers passing `q` instead of `q_` saw unfiltered results.
+> No behaviour changes.
 >
 > **v11.9.14** — chart `0.4.23`. Closes the remaining QA findings.
 > - Search treats `%` and `_` as ordinary characters again, not SQL wildcards.

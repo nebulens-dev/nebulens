@@ -1,3 +1,45 @@
+> **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.10`
+> Read the **Behaviour changes** under 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.10** — chart `0.4.19`. Accepts licence keys issued by the NebuLens online checkout (not yet open for sales).
+> Install commands and platform values files now name this image.
+>
+> **v11.9.9** — chart `0.4.18`. Fixes from a QA pass.
+> - **Alerting:** one malformed synthetic rule no longer stops all rules; metric rules no longer fire when there is no data.
+> - **Data safety:** creating a dashboard can no longer replace one with the same name; uninstalling an integration keeps
+>   dashboards and saved views you edited.
+> - **Search and views:** finds more client span names, hex words and attributes; `key:` log views (such as Kubernetes
+>   events) work; grouping by service works; service names containing `/` open.
+> - **Other:** CSV export works when signed in with a token and no longer produces spreadsheet formulas; invalid input
+>   returns a clear error; failed AI answers no longer count against the daily allowance.
+> - **Behaviour changes:** a p95 latency alert for all services now judges the slowest service, so it may start firing;
+>   an identical duplicate alert rule is refused (HTTP 409); an invalid PromQL query returns HTTP 400; attribute and
+>   unindexed-name trace searches look at the newest 200,000 spans.
+>
+> **v11.9.8** — chart `0.4.17`. Choosing Claude in Settings fills in a low-cost model; you can change it.
+>
+> **v11.9.7** — chart `0.4.16`. Admins can connect an AI model for Ask NebuLens in Settings (provider, endpoint, model,
+> key, with a test button). Helm values and environment variables still take precedence.
+>
+> **v11.9.6** — chart `0.4.15`. Installing an integration no longer overwrites your dashboard of the same name; the
+> built-in one is added as "Name (2)".
+>
+> **v11.9.5** — chart `0.4.14`. Integration dashboards no longer count against the Community dashboard limit.
+>
+> **v11.9.4** — chart `0.4.13`. Integrations grow from 9 to 20, with more dashboards and alert templates, including LLM
+> and GenAI, Go, .NET, host, Docker, MySQL, MongoDB and RabbitMQ. New burn-rate alerting and an SLO pack on Pro.
+>
+> **v11.9.3** — chart `0.4.12`. Container logs are grouped by container name instead of pod name.
+>
+> **v11.9.2** — chart `0.4.11`. Host metrics are shown per node instead of one "unknown" series; kubelet pods are no
+> longer listed as services; browser error rate is corrected; query `limit` values are bounded.
+> - **Behaviour changes:** the 14-day trial now ends without needing a restart. The chart's default AI secret name is now
+>   `nebulens-ai`; if your secret is called `nebulens-anthropic`, set `ai.existingSecret=nebulens-anthropic`.
+>
+> **v11.9.1** — chart `0.4.10`. Alert rules show which pod or service triggered them; Kubernetes metrics are named by pod
+> or deployment instead of "unknown"; adding an alert rule or template refreshes the list.
+>
 > **v11.9** — chart `0.4.9`. Rebuild the image. **Infra only, no functional changes:** the project moved from the
 > maintainer's personal GitHub account to the `nebulens-dev` organization. Images now publish to
 > `ghcr.io/nebulens-dev/nebulens` instead of `ghcr.io/syedammarsuhail/nebulens`; update `image.repository` if you pinned it.

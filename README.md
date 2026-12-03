@@ -8,20 +8,31 @@ from every service, shown as live signals so you see traffic waves, latency spik
 One OTLP endpoint (`:4318`), one web UI, your own infrastructure. Predictable per-node pricing with no per-GB, per-span or per-seat fees, and your telemetry never leaves
 your network.
 
+## What's new
+
+**11.9.10** (chart `0.4.19`). Recent 11.9.x patches added:
+
+- 20 integrations with ready-made dashboards and alert templates, including LLM and GenAI, databases and queues.
+- AI model setup in Settings: no server configuration needed.
+- Alert rules that name the pod or service that triggered them, and burn-rate alerting (Pro).
+- Fixes to alerting, dashboard safety, search and input handling.
+
+Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](UPGRADE.md).
+
 ## What you get
 
 - **Services and health:** request rate, errors and latency (RED) for every service, with a health score per service.
 - **Service map:** how traffic flows between services, and where errors and latency spread.
 - **Traces, logs and metrics:** search, filter and drill down, from a slow request to its logs and its host.
 - **Kubernetes:** clusters, nodes, workloads and pods, with CPU and memory, from a collector the Helm chart installs.
-- **Dashboards, alerts, SLOs and synthetic checks,** with a template library.
+- **Dashboards, alerts, SLOs and synthetic checks,** with a template library and 20 integrations.
 - **Built-in metrics from spans and logs,** with nothing to configure: request rate, errors, error rate, latency (avg, p50,
   p95, p99), log volume and error logs per service, ready for dashboards and alerts.
 - **Live Insights:** anomalies and regressions, found automatically.
-- **Ask NebuLens:** an AI assistant that explains what changed and why. Works with Claude, OpenAI or any OpenAI-compatible model,
-  and falls back to rule-based analysis with no key.
+- **Ask NebuLens:** an AI assistant that explains what changed and why. Connect Claude, OpenAI or any OpenAI-compatible
+  model in Settings; without a key it falls back to rule-based analysis.
 - **Browser monitoring:** page views, JavaScript errors and slow requests from real users, with a 5 KB script.
-- **SSO and roles** (OIDC; viewer, editor, admin) and an audit log.
+- **SSO and roles** (OIDC; viewer, editor, admin) and an audit log (Pro).
 - **SQLite or Postgres**, on Kubernetes (Helm), a VM with Docker Compose, or a VM with systemd.
 
 ## Get started
@@ -58,7 +69,9 @@ python scripts/smoke.py http://<host>:4318 --token <your token>
 ## Community and Pro
 
 Community is free to self-host on one cluster of up to 5 nodes, with the full product: traces, logs, metrics, the service map,
-eBPF tracing, built-in metrics and Live Insights. Pro adds unlimited nodes and retention, SSO with roles and unlimited AI answers;
+eBPF tracing, built-in metrics and Live Insights. It includes 10 dashboards of your own, 15 alert rules, 3 SLOs, 3 synthetic
+checks, 7-day retention and 30 AI answers a day with your own model key. Pro adds unlimited nodes, clusters, dashboards, alerts,
+retention and AI answers, plus burn-rate alerting, the SLO pack, SSO with roles and the audit log;
 Enterprise adds per-environment access, SIEM audit export and air-gapped support. Comparing with Coroot, OpenObserve, SigNoz or Grafana? See [how NebuLens compares](https://nebulens.dev/compare.html). Questions or a licence: **sales@nebulens.dev**. See the [pricing page](https://nebulens.dev/pricing.html).
 
 ## Security

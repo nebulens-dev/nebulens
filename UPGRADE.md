@@ -1,6 +1,13 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.15`
-> Read the **Behaviour changes** under 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.16`
+> Read the **Behaviour changes** under 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.16** — chart `0.4.25`. A slow or high-cardinality question to Ask NebuLens (for example "which pods
+> are restarting", which has no dedicated tool and falls back to a grouped metric query) could run with no
+> time limit at all, instead of being stopped like every other view after `NEBULENS_QUERY_TIMEOUT` (25s by
+> default). On a loaded install this could hold a database connection open until something upstream gave up,
+> showing only as a bare timeout. AI tool calls are now bounded the same way, with a clear message.
+> No behaviour change for a healthy install; a very slow query now fails fast with a reason instead of hanging.
 >
 > **v11.9.15** — chart `0.4.24`. A follow-up QA pass found one defect, now fixed:
 > a `?q=` text filter on `/api/logs/groupby` was accepted but silently ignored (it returned every row).

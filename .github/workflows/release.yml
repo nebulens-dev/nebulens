@@ -1,33 +1,59 @@
+# Builds the image from the private source and publishes it. Nothing gets a release tag unless the release gate passes
+# (tests, dependency audit, static analysis, secret scan, Helm and UI checks) and the built image has no high or
+# critical vulnerability that already has a fix. Third-party actions are pinned to commit ids because tags can be moved.
 name: Release
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Image tag to publish (e.g. 11.9)"
+        description: "Image tag to publish (e.g. 11.9.11)"
         required: true
 
 permissions:
-  contents: read
+  contents: write          # publish the GitHub release with the SBOM and vulnerability report
   packages: write
   id-token: write          # Sigstore keyless signing
 
 env:
   REGISTRY: ghcr.io
   IMAGE: ghcr.io/nebulens-dev/nebulens
+  TAG: ${{ inputs.tag }}
 
 jobs:
-  build-sign-push:
+  build-scan-sign-push:
     runs-on: ubuntu-latest
     steps:
+      - name: Check the tag
+        run: '[[ "$TAG" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "tag must look like 11.9.11"; exit 1; }'
+
       - name: Checkout public repo (Helm, scripts, docs)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Checkout private source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: syedammarsuhail/nebulens-core
           token: ${{ secrets.CORE_READ_TOKEN }}
           path: _core
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with: { python-version: "3.12" }
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: "20" }
+
+      - name: Release gate on the source
+        working-directory: _core
+        run: |
+          pip install -q -r requirements.lock -r requirements-dev.txt
+          bash scripts/release-check.sh
+
+      - name: Lint the published chart
+        run: |
+          for f in helm/nebulens/values*.yaml; do
+            helm template nebulens helm/nebulens -n test -f "$f" --set auth.token=release-check-token-0123456789abcdef >/dev/null
+          done
 
       - name: Overlay source into build context
         run: |
@@ -40,28 +66,70 @@ jobs:
           rm -rf _core
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
-      - name: Build and push
+      - name: Build and push a candidate (not yet a release tag)
         id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           push: true
-          tags: |
-            ${{ env.IMAGE }}:${{ inputs.tag }}
-            ${{ env.IMAGE }}:v${{ inputs.tag }}
-            ${{ env.IMAGE }}:latest
+          pull: true
+          tags: ${{ env.IMAGE }}:candidate-${{ inputs.tag }}
+
+      - name: Vulnerability report
+        id: report
+        uses: anchore/scan-action@1638637db639e0ade3258b51db49a9a137574c3e # v6.5.1
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          fail-build: false
+          severity-cutoff: medium
+          output-format: sarif
+          output-file: nebulens-vulns.sarif
+
+      - name: Stop on a fixable high or critical vulnerability
+        uses: anchore/scan-action@1638637db639e0ade3258b51db49a9a137574c3e # v6.5.1
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          only-fixed: true
+          fail-build: true
+          severity-cutoff: high
+          output-format: table
+
+      - name: SBOM
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          format: cyclonedx-json
+          output-file: nebulens-sbom.cdx.json
+          upload-artifact: false
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
 
-      - name: Sign image (keyless)
-        run: cosign sign --yes ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+      - name: Sign and attest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --yes "$IMAGE@$DIGEST"
+          cosign attest --yes --predicate nebulens-sbom.cdx.json --type cyclonedx "$IMAGE@$DIGEST"
+
+      - name: Give the scanned image its release tags
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: docker buildx imagetools create -t "$IMAGE:$TAG" -t "$IMAGE:v$TAG" -t "$IMAGE:latest" "$IMAGE@$DIGEST"
+
+      - name: Publish the evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          gh release create "v$TAG" nebulens-sbom.cdx.json nebulens-vulns.sarif --target "$GITHUB_SHA" \
+            --title "NebuLens $TAG" \
+            --notes "Image \`$IMAGE:$TAG\` (digest \`$DIGEST\`), signed with Sigstore. Attached: SBOM (CycloneDX) and vulnerability report (SARIF). Upgrade notes: UPGRADE.md."

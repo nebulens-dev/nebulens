@@ -1,6 +1,18 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.13`
-> Read the **Behaviour changes** under 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.14`
+> Read the **Behaviour changes** under 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.14** — chart `0.4.23`. Closes the remaining QA findings.
+> - Search treats `%` and `_` as ordinary characters again, not SQL wildcards.
+> - Unknown query parameters are rejected (`400`) instead of being silently ignored.
+> - The PromQL endpoints accept POST as well as GET (how Grafana sends large queries).
+> - New `POST /api/alerts/from-template/{id}` creates a rule from a template, optionally scoped to a service.
+> - Blank (whitespace-only) names are refused for environments, SLOs, synthetic checks and clusters.
+> - Saving over an installed integration dashboard with your own panels now counts toward the Community dashboard limit.
+> - Two clients saving a view with the same name no longer return `500`; the second gets `409`.
+> - Read-only users now see an error message when an action they lack permission for fails, instead of nothing.
+> - **Behaviour changes:** a request with a misspelled query parameter now fails fast with `400` rather than ignoring it;
+>   editing an installed dashboard into your own counts against the Community limit of 10.
 >
 > **v11.9.13** — chart `0.4.22`. Monitoring fixes and corrected documentation.
 > - Services that only consume from queues now show traffic, errors and latency, and their alerts work.

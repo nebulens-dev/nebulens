@@ -10,12 +10,12 @@ your network.
 
 ## What's new
 
-**11.9.13** (chart `0.4.22`) fixes monitoring gaps. 11.9.11 and 11.9.12 were security releases; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
+**11.9.14** (chart `0.4.23`) closes the remaining QA findings; 11.9.13 fixed monitoring gaps. 11.9.11 and 11.9.12 were security releases; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
 
 - 20 integrations with ready-made dashboards and alert templates, including LLM and GenAI, databases and queues.
 - AI model setup in Settings: no server configuration needed.
 - Alert rules that name the pod or service that triggered them, and burn-rate alerting (Pro).
-- Fixes to alerting, dashboard safety, search and input handling.
+- Fixes to alerting, dashboard safety, search (literal `%`/`_`), PromQL POST, stricter input handling and clearer read-only errors.
 - Security hardening, and releases that are gated and vulnerability-scanned before they are tagged.
 
 Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](UPGRADE.md).
@@ -49,15 +49,15 @@ Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](U
 Try it on your laptop:
 
 ```bash
-docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.13   # UI and OTLP endpoint on http://localhost:4318
+docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.14   # UI and OTLP endpoint on http://localhost:4318
 ```
 
 On Kubernetes:
 
 ```bash
-# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.13
+# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.14
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
-  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.13 \
+  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.14 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 

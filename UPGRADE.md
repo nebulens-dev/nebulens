@@ -342,7 +342,7 @@
 
 # NebuLens v10 upgrade — Kubernetes monitoring, Dash0-style
 
-**Deploy target:** `pulse_10` on cluster `cloudstgnewmaster52`, namespace `observability`.
+**Deploy target:** `pulse_10` namespace `observability`.
 No database wipe. No Helm value changes beyond the image tag.
 
 ## What's new in v10
@@ -387,15 +387,15 @@ reached and which haven't. That's the part Dash0 charges for.
 
 ## Deploy
 
-On the build machine (LINDISHSTG101):
+On the build machine:
 
 ```bash
-cd /home/c2m/pulse/nebulens-v10
+cd nebulens-v10
 docker build -t plasmacomputing/microai:pulse_10 .
 docker push plasmacomputing/microai:pulse_10
 ```
 
-On the master (cloudstgnewmaster52):
+On a machine with cluster access:
 
 ```bash
 # optional safety: snapshot values in case rollback is needed
@@ -424,14 +424,8 @@ v10 adds no new tables and no new required env vars. The rollback restores pulse
 - 132 passed on SQLite
 - 131 passed, 1 skipped on Postgres 16
 
-## Pending from prior sessions (unchanged)
-
-- Rotate admin token `e57254…0e17`
-- Dash0 operator still exports to dead `10.0.4.233:40318` — the v9 setup commands document the repoint
-- DB login rejected (~157/hour), License parse errors, SMTP auth, Kafka producer errors — cluster-side
-
 ## v10.4 addition — kubelet metrics on clusters where node names don't resolve
 The collector scraped kubelets at `<node-name>:10250`; on bare metal where cluster DNS can't resolve node names
-this failed every minute (`lookup <node> on 10.96.0.10:53: no such host`) and no node/pod metrics arrived.
+this failed every minute (`lookup <node>: no such host`) and no node/pod metrics arrived.
 It now uses the node IP (`status.hostIP`, new env `K8S_NODE_IP`). Chart-only change (no image rebuild needed);
 `helm upgrade` rolls the collector DaemonSet.

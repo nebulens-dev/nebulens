@@ -336,11 +336,13 @@ The bundle holds every container image, the chart, the docs and a `sha256sum` ma
 
 ## Supply-chain evidence
 
-`.github/workflows/supply-chain.yml` produces, on every tagged release: an SBOM in CycloneDX and SPDX, a Trivy vulnerability report as SARIF, SLSA build provenance, and a keyless Sigstore signature over the image. A reviewer can verify the signature with:
+From 11.9.11, `.github/workflows/release.yml` publishes each image only after the release checks and a vulnerability scan
+pass. The image is signed with Sigstore (keyless), the CycloneDX SBOM is attached as a signed attestation, and the SBOM and
+vulnerability report (SARIF) are files on the GitHub release. Verify the signature with:
 
 ```bash
-cosign verify ghcr.io/<org>/<repo>:<tag> \
-  --certificate-identity-regexp '^https://github.com/<org>/<repo>/' \
+cosign verify ghcr.io/nebulens-dev/nebulens:<tag> \
+  --certificate-identity-regexp '^https://github.com/nebulens-dev/nebulens/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 

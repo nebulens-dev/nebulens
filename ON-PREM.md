@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.10
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.10 registry.example.com/nebulens:11.9.10
-docker push registry.example.com/nebulens:11.9.10
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.11
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.11 registry.example.com/nebulens:11.9.11
+docker push registry.example.com/nebulens:11.9.11
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.10
-docker save ghcr.io/nebulens-dev/nebulens:11.9.10 | gzip > nebulens-11.9.10.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.11
+docker save ghcr.io/nebulens-dev/nebulens:11.9.11 | gzip > nebulens-11.9.11.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.10.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.10.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.10.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.11.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.11.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.11.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.10 \
+  --set-string image.tag=11.9.11 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 

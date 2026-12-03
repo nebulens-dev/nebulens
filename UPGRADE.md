@@ -1,6 +1,17 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.10`
-> Read the **Behaviour changes** under 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.11`
+> Read the **Behaviour changes** under 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.11** — chart `0.4.20`. **Security release: upgrade recommended.**
+> - Alert webhook URLs are now hidden from viewers, the read-only token and Ask NebuLens. If you gave anyone read-only
+>   access, or used AI answers with webhook alerts configured, consider replacing those webhook URLs.
+> - Ingest requests are limited to 64 MB, compressed or expanded (`NEBULENS_MAX_INGEST_MB`).
+> - The connection to your AI model no longer follows redirects.
+> - `/readyz` and `/api/stats` no longer show database errors or server file paths.
+> - The release pipeline now runs the release gate, blocks fixable high or critical vulnerabilities and attaches an SBOM
+>   and vulnerability report. Images 11.9.1 to 11.9.10 were signed but published without that scan or SBOM.
+> - **Behaviour changes:** the API schema moved from `/openapi.json` to `/api/openapi.json` and needs the same sign-in as
+>   the API; an AI endpoint that redirects must be entered with its final address; larger ingest batches get HTTP 413.
 >
 > **v11.9.10** — chart `0.4.19`. Accepts licence keys issued by the NebuLens online checkout (not yet open for sales).
 > Install commands and platform values files now name this image.

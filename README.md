@@ -10,12 +10,13 @@ your network.
 
 ## What's new
 
-**11.9.10** (chart `0.4.19`). Recent 11.9.x patches added:
+**11.9.11** (chart `0.4.20`) is a security release; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
 
 - 20 integrations with ready-made dashboards and alert templates, including LLM and GenAI, databases and queues.
 - AI model setup in Settings: no server configuration needed.
 - Alert rules that name the pod or service that triggered them, and burn-rate alerting (Pro).
 - Fixes to alerting, dashboard safety, search and input handling.
+- Security hardening, and releases that are gated and vulnerability-scanned before they are tagged.
 
 Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](UPGRADE.md).
 
@@ -48,15 +49,15 @@ Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](U
 Try it on your laptop:
 
 ```bash
-docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.10   # UI and OTLP endpoint on http://localhost:4318
+docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.11   # UI and OTLP endpoint on http://localhost:4318
 ```
 
 On Kubernetes:
 
 ```bash
-# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.10
+# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.11
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
-  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.10 \
+  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.11 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 

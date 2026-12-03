@@ -1,6 +1,11 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.19`
-> Read the **Behaviour changes** under 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.20`
+> Read the **Behaviour changes** under 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.20** — chart `0.4.29`. Fixes restarts on Postgres that could hang on database locks: startup now
+> changes the schema only when something is missing, and waits at most 5 seconds for a lock before retrying.
+> The chart adds a startup probe, so a slow start has 10 minutes before Kubernetes restarts it. Update the
+> chart (`git pull`) as well as the image tag.
 >
 > **v11.9.19** — chart `0.4.28`. Pages no longer wait for a slow summary (such as Live Insights) just because
 > its 20 second cache expired: the recent result is shown while a new one is computed in the background.

@@ -184,6 +184,12 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             {{- end }}
+          # Liveness and readiness start only after this passes, so a slow start (a large database) is not killed midway.
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
           livenessProbe:
             httpGet: { path: /healthz, port: http }
             initialDelaySeconds: 15

@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.12
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.12 registry.example.com/nebulens:11.9.12
-docker push registry.example.com/nebulens:11.9.12
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.13
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.13 registry.example.com/nebulens:11.9.13
+docker push registry.example.com/nebulens:11.9.13
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.12
-docker save ghcr.io/nebulens-dev/nebulens:11.9.12 | gzip > nebulens-11.9.12.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.13
+docker save ghcr.io/nebulens-dev/nebulens:11.9.13 | gzip > nebulens-11.9.13.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.12.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.12.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.12.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.13.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.13.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.13.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.12 \
+  --set-string image.tag=11.9.13 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=0.1.1 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.13 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -224,9 +224,9 @@ API: `/api/integrations`, `/api/integrations/{id}`, `/api/integrations/{id}/inst
 
 **Errors page.** A new page at `/errors` groups error-level logs by message pattern, showing count, affected services, first and last seen, and a sparkline per group. One row per *kind* of error, not per occurrence, so a flood of similar failures reads as one line. Click a row for the drawer with the example message and jump-to-logs or jump-to-trace buttons. Sort by most frequent, latest, first seen, or "new in the last 24 hours". API: `/api/errors`.
 
-**PromQL (subset).** NebuLens answers a usable subset of PromQL at `/api/promql/query`, `/api/promql/query_range`, `/api/promql/labels` and `/api/promql/label/{name}/values`. Add NebuLens as a Prometheus data source in Grafana (URL: `http://nebulens.<namespace>.svc.cluster.local:4318/api/promql`) and dashboards work. Supported: selectors with matchers (`=`, `!=`, `=~`, `!~`), range vectors (`[5m]`), `sum|avg|min|max|count` with `by` and `without`, `rate()`, `deriv()`, binary and comparison operators. Not yet supported: `histogram_quantile`, `topk`/`bottomk`, subqueries, `absent()`, string functions, the `@` modifier.
+**PromQL (subset).** NebuLens answers a usable subset of PromQL at `/api/promql/query`, `/api/promql/query_range`, `/api/promql/labels` and `/api/promql/label/{name}/values`. These endpoints are for scripts and the NebuLens UI. They are not a complete Prometheus API, so NebuLens cannot yet be added as a Prometheus data source in Grafana. Supported: selectors with matchers (`=`, `!=`, `=~`, `!~`), range vectors (`[5m]`), `sum|avg|min|max|count` with `by` and `without`, `rate()`, `deriv()`, binary and comparison operators. Not yet supported: `histogram_quantile`, `topk`/`bottomk`, subqueries, `absent()`, string functions, the `@` modifier.
 
-**Browser RUM.** Drop `<script src="<nebulens>/sdk/nebulens-rum.js" data-endpoint="<nebulens>" data-service="<name>"></script>` into a page and NebuLens starts receiving page views, Core Web Vitals (LCP, CLS, INP, FID), uncaught errors, and slow `fetch`/XHR calls. The SDK is 8 KB, has no dependencies, and uses `navigator.sendBeacon` where available so data arrives even if the page unloads. A new page at `/browser` shows the summary. Send custom events with `nebulens.event("name", {attrs})`.
+**Browser RUM.** Drop `<script src="<nebulens>/sdk/nebulens-rum.js" data-endpoint="<nebulens>" data-service="<name>" data-token="<ingest token>"></script>` into a page and NebuLens starts receiving page views, Core Web Vitals (LCP, CLS, INP, FID), uncaught errors, and slow `fetch`/XHR calls. Web pages are public, so use the ingest-only token (`NEBULENS_INGEST_TOKEN`), never the admin token. The SDK is under 9 KB, has no dependencies, and uses `navigator.sendBeacon` where available so data arrives even if the page unloads. A new page at `/browser` shows the summary. Send custom events with `nebulens.event("name", {attrs})`.
 
 ## Audit trail (Pro)
 
@@ -392,9 +392,9 @@ Every install starts with a 14-day Pro trial. After that it runs as Community un
 | SSO (OIDC) with viewer / editor / admin roles | No | Yes |
 | Per-environment access control | No | Yes |
 | Audit log: source IP, read auditing, tamper-evident hash chain, CSV export, syslog/SIEM feed | No | Yes |
-| AI assistant (optional, with your own model: Claude, OpenAI, or a self-hosted model via any OpenAI-compatible endpoint) | No | Yes |
+| AI assistant (with your own model: Claude, OpenAI, or a self-hosted model via any OpenAI-compatible endpoint) | 30 answers a day | Unlimited |
 
-Over a limit, the API answers `403` with `"error": "tier_limit"` and says which limit was hit. Telemetry from services already counted keeps flowing. The audit log is still recorded on Community, so the history is there when you upgrade.
+Over a limit, the API answers `403` with `"error": "tier_limit"` and says which limit was hit. Telemetry keeps flowing. The audit log is still recorded on Community, so the history is there when you upgrade.
 
 ## Production checklist
 

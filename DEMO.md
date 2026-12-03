@@ -35,8 +35,8 @@ Stop and clear everything (this deletes the demo data): `docker compose down -v`
 **1. Get the image onto the cluster** (details and air-gapped options in [ON-PREM.md](ON-PREM.md#1-get-the-image-onto-your-machines)):
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.12
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.12 registry.example.com/nebulens:demo
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.13
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.13 registry.example.com/nebulens:demo
 docker push registry.example.com/nebulens:demo
 ```
 
@@ -78,7 +78,7 @@ Give it 5 to 10 minutes to show service maps, error rates and insights.
 
 ## C. Throwaway AWS EKS cluster
 
-`scripts/eks.sh` builds the image in AWS, creates a small cluster (2 x t3.medium), a private Postgres, deploys NebuLens and runs a smoke test.
+`scripts/eks.sh` builds the demo apps in AWS, creates a small cluster (2 x t3.medium) and a private Postgres, deploys the published NebuLens image and runs a smoke test.
 
 ```bash
 aws sts get-caller-identity                         # confirm this is the account you mean to bill
@@ -118,11 +118,14 @@ A trial starts when a database is first created, so a fresh database gets a fres
 | | Community (free) | Pro (paid) |
 |---|---|---|
 | Traces, logs, metrics, service map, dashboards, alerts, SLOs, synthetics | Yes | Yes |
-| Services / dashboards / alert rules / SLOs / synthetics | 10 / 10 / 10 / 3 / 3 | Unlimited |
+| Nodes / clusters | 5 / 1 | Licensed nodes / unlimited |
+| Dashboards / alert rules / SLOs / synthetics | 10 / 15 / 3 / 3 | Unlimited |
 | Retention | up to 7 days | Configurable |
-| SSO (OIDC) with roles, per-environment access, audit log, AI assistant | No | Yes |
+| AI answers, with your own model | 30 a day | Unlimited |
+| SSO (OIDC) with roles, audit log, burn-rate alerting | No | Yes |
+| Per-environment access, audit streaming to a SIEM | No | Enterprise |
 
-The Pro license check and key generation are proprietary, are **not in this repository or its tar files**, and are supplied separately to licensed customers. Do not commit license keys or the license module here.
+Licence keys are signed by NebuLens and supplied to customers. Never commit one to a repository.
 
 ## Removing a demo
 

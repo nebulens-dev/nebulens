@@ -10,7 +10,7 @@ your network.
 
 ## What's new
 
-**11.9.12** (chart `0.4.21`) is a security release; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
+**11.9.13** (chart `0.4.22`) fixes monitoring gaps. 11.9.11 and 11.9.12 were security releases; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
 
 - 20 integrations with ready-made dashboards and alert templates, including LLM and GenAI, databases and queues.
 - AI model setup in Settings: no server configuration needed.
@@ -32,9 +32,9 @@ Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](U
 - **Live Insights:** anomalies and regressions, found automatically.
 - **Ask NebuLens:** an AI assistant that explains what changed and why. Connect Claude, OpenAI or any OpenAI-compatible
   model in Settings; without a key it falls back to rule-based analysis.
-- **Browser monitoring:** page views, JavaScript errors and slow requests from real users, with a 5 KB script.
+- **Browser monitoring:** page views, JavaScript errors and slow requests from real users, with a script under 9 KB.
 - **SSO and roles** (OIDC; viewer, editor, admin) and an audit log (Pro).
-- **SQLite or Postgres**, on Kubernetes (Helm), a VM with Docker Compose, or a VM with systemd.
+- **SQLite or Postgres**, on Kubernetes (Helm) or a VM with Docker Compose.
 
 ## Get started
 
@@ -49,15 +49,15 @@ Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](U
 Try it on your laptop:
 
 ```bash
-docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.12   # UI and OTLP endpoint on http://localhost:4318
+docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.13   # UI and OTLP endpoint on http://localhost:4318
 ```
 
 On Kubernetes:
 
 ```bash
-# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.12
+# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.13
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
-  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.12 \
+  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.13 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -86,7 +86,7 @@ shipped with an SBOM. Please report a vulnerability privately through GitHub sec
 The application source is maintained in a private repository. This repo holds the Helm chart, deployment scripts and
 documentation needed to install and run NebuLens — see [GETTING-STARTED.md](GETTING-STARTED.md).
 
-Layout: `helm/nebulens/` (Kubernetes chart), `deploy/vm/` (Compose, collector and systemd files),
+Layout: `helm/nebulens/` (Kubernetes chart), `deploy/vm/` (Compose and collector files),
 `scripts/` (smoke test, demo helpers), `demo/` (sample traffic generators for client demos).
 
 ## License

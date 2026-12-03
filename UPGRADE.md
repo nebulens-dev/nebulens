@@ -1,6 +1,15 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.12`
-> Read the **Behaviour changes** under 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.13`
+> Read the **Behaviour changes** under 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.13** — chart `0.4.22`. Monitoring fixes and corrected documentation.
+> - Services that only consume from queues now show traffic, errors and latency, and their alerts work.
+> - Spans that arrive late (up to 24 hours) are added to the service map without being counted twice.
+> - A "traffic dropped to zero" alert with no service named now fires when any one steadily busy service goes silent.
+> - Install guide, edition tables and website claims corrected. The unused systemd environment file was removed.
+> - **Behaviour changes:** queue consumer spans now count as requests, so request rates can rise for services that consume
+>   messages (new data only). The traffic-drop alert names silent services and, for one you retired on purpose, can stay
+>   firing for up to a day.
 >
 > **v11.9.12** — chart `0.4.21`. **Security release: upgrade recommended.** Fixes from a QA pass on 11.9.11.
 > - **Masking at ingest** now covers bearer tokens, common cloud, GitHub and AI key formats, and attributes named like

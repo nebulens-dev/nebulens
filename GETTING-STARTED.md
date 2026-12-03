@@ -23,18 +23,18 @@ This guide takes you from nothing to a working install with data. It takes about
   - a Kubernetes cluster (k3s, kubeadm, Rancher, OpenShift, EKS, AKS) with `kubectl` and `helm`, **or**
   - one Linux VM or server with Docker and the Compose plugin, **or**
   - a laptop with Docker, just to try it.
-- **Docker on one machine** to build the image (the package ships the source, not a prebuilt image).
+- **Git** to download the chart and files. The NebuLens image is published ready to run; there is nothing to build.
 - **Storage on a local disk or SSD.** Do not put the database on NFS or other network storage: pages become many times slower. If you
   must use network storage, use Postgres instead (see [Storage and performance](#9-storage-and-performance)).
 - **Memory roughly equal to the database size** for fast dashboards. The Helm chart requests 1 GiB and allows 2 GiB by default.
 
-## 2. Download and unpack
+## 2. Download
 
-Download the newest `nebulens-onprem-v*.tar.gz` from the repository, then:
+This repository holds the Helm chart, the Compose files and the scripts:
 
 ```bash
-tar -xzf nebulens-onprem-v11_9.tar.gz
-cd nebulens-v11_9
+git clone https://github.com/nebulens-dev/nebulens.git
+cd nebulens
 ```
 
 Run every command below from this folder.
@@ -45,13 +45,13 @@ Run every command below from this folder.
 and a vulnerability report on its [GitHub release](https://github.com/nebulens-dev/nebulens/releases):
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.12
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.13
 # optional: check the signature before you deploy
-cosign verify ghcr.io/nebulens-dev/nebulens:11.9.12   --certificate-identity-regexp '^https://github.com/nebulens-dev/nebulens/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/nebulens-dev/nebulens:11.9.13   --certificate-identity-regexp '^https://github.com/nebulens-dev/nebulens/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 The Helm chart uses this image by default. To use your own registry instead, mirror it
-(`docker tag ghcr.io/nebulens-dev/nebulens:11.9.12 registry.example.com/nebulens:11.9.12 && docker push registry.example.com/nebulens:11.9.12`)
+(`docker tag ghcr.io/nebulens-dev/nebulens:11.9.13 registry.example.com/nebulens:11.9.13 && docker push registry.example.com/nebulens:11.9.13`)
 and pass `--set image.repository=registry.example.com/nebulens`.
 
 No registry (air-gapped)? Save the image to a file and import it on each node: see [ON-PREM.md](ON-PREM.md) section 1.
@@ -79,7 +79,7 @@ TOKEN=<the token from step 4>
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=ghcr.io/nebulens-dev/nebulens \
-  --set-string image.tag=11.9.12 --set image.pullPolicy=Always \
+  --set-string image.tag=11.9.13 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set collector.traceSamplingPercent=100 \
@@ -98,7 +98,7 @@ agent (here 10 every 5 minutes); everything else stays on eBPF with no restart.
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml -f helm/nebulens/values-full.yaml \
   --set image.repository=ghcr.io/nebulens-dev/nebulens \
-  --set-string image.tag=11.9.12 --set image.pullPolicy=Always \
+  --set-string image.tag=11.9.13 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set-string collector.clusterName=baremetal \
@@ -134,7 +134,7 @@ kubectl -n observability port-forward svc/nebulens 4318:4318      # then http://
 
 ```bash
 cd deploy/vm
-cp .env.example .env        # set NEBULENS_TOKEN to your token, and NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.12
+cp .env.example .env        # set NEBULENS_TOKEN to your token, and NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.13
 docker compose up -d
 docker compose ps           # both services should be running / healthy
 ```
@@ -190,7 +190,7 @@ and cluster metrics, and the **Kubernetes** page fills, without changing any app
   ```bash
   helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
     -f ./helm/nebulens/values-baremetal.yaml -f ./helm/nebulens/values-full.yaml \
-    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.12 \
+    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.13 \
     --set persistence.storageClass=local-path \
     --set auth.token=$(openssl rand -hex 24) \
     --set "autoInstrumentation.autoInject.namespaces={shop,payments}" \
@@ -298,7 +298,7 @@ nodes are sending data.
 
 ## Upgrading
 
-1. Unpack the new package and build the new image (steps 2 and 3).
+1. In your copy of the repository, run `git pull`.
 2. Read the newest section of [UPGRADE.md](UPGRADE.md).
 3. Kubernetes: `helm -n observability upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=<new tag>`.
    Docker VM: set the new `NEBULENS_IMAGE` in `.env`, then `docker compose up -d`.
@@ -325,14 +325,13 @@ Your data is kept. New tables are created automatically.
 | Pod `Pending` | No storage class: set `persistence.storageClass` |
 | UI unreachable from other machines (VM) | Firewall blocks port 4318 |
 | No data | Run `scripts/smoke.py`; check `kubectl -n observability logs nebulens-0` and the collector pods |
-| New services do not appear | Community allows 10 services; the trial or a license lifts that |
+| `403 tier_limit` when adding something | Community allows 10 dashboards, 15 alert rules, 3 SLOs and 3 synthetic checks; the trial or a licence lifts that. There is no service limit |
 | Old-looking page after an upgrade | Reload with Ctrl+Shift+R |
 | AI answers not working | Settings → AI assistant shows the reason; the pod must be able to reach the model's address |
 
 ## Security checklist
 
-- Scan every build before you deploy it: `bash scripts/release-check.sh` (tests, dependency CVEs, code scan, secrets, chart).
-  In a GitHub repository, `.github/workflows/security.yml` also runs Snyk and SonarCloud once you add `SNYK_TOKEN` and `SONAR_TOKEN`.
+- Verify the image signature before you deploy (step 3) and review the SBOM and vulnerability report on the GitHub release.
 - A long random `NEBULENS_TOKEN`, different for every install. The chart refuses the placeholder tokens in its values files.
 - HTTPS in front of port 4318 (any reverse proxy or ingress).
 - Open only the ports you use: 4318 (UI and API), and 4317 / 4319 for the collector if other machines send to it.

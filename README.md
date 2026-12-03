@@ -10,7 +10,7 @@ your network.
 
 ## What's new
 
-**11.9.16** (chart `0.4.24`) fixes a log group-by search filter found in QA; 11.9.14 closed the remaining QA findings; 11.9.13 fixed monitoring gaps. 11.9.11 and 11.9.12 were security releases; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
+**11.9.16** (chart `0.4.25`) bounds Ask NebuLens tool calls to the same query timeout every other view gets; 11.9.15 fixed a log group-by search filter; 11.9.14 closed the remaining QA findings; 11.9.13 fixed monitoring gaps. 11.9.11 and 11.9.12 were security releases; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
 
 - 20 integrations with ready-made dashboards and alert templates, including LLM and GenAI, databases and queues.
 - AI model setup in Settings: no server configuration needed.

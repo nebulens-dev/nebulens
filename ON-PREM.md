@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:0.1.0
-docker tag ghcr.io/nebulens-dev/nebulens:0.1.0 registry.example.com/nebulens:0.1.0
-docker push registry.example.com/nebulens:0.1.0
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.10
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.10 registry.example.com/nebulens:11.9.10
+docker push registry.example.com/nebulens:11.9.10
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:0.1.0
-docker save ghcr.io/nebulens-dev/nebulens:0.1.0 | gzip > nebulens-0.1.0.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.10
+docker save ghcr.io/nebulens-dev/nebulens:11.9.10 | gzip > nebulens-11.9.10.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-0.1.0.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-0.1.0.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-0.1.0.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.10.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.10.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.10.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,11 +47,11 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=0.1.0 \
+  --set-string image.tag=11.9.10 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
-- Air-gapped, image imported on every node: use `--set image.repository=nebulens --set image.pullPolicy=Never`.
+- Air-gapped, image imported on every node: use `--set image.repository=ghcr.io/nebulens-dev/nebulens --set image.pullPolicy=Never`.
 - Private registry that needs a login:
   ```bash
   kubectl -n observability create secret docker-registry regcred \

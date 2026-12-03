@@ -27,7 +27,7 @@ REPO="$REGISTRY/nebulens"
 if [ -n "${NEBULENS_TOKEN:-}" ]; then TOKEN="$NEBULENS_TOKEN"
 elif [ -f .gke-token ]; then TOKEN="$(cat .gke-token)"
 else TOKEN="$(python -c 'import secrets;print(secrets.token_hex(16))' 2>/dev/null || python3 -c 'import secrets;print(secrets.token_hex(16))')"; (umask 077; printf '%s' "$TOKEN" > .gke-token); fi
-TAG="${IMAGE_TAG:-11.9}"   # a published ghcr.io/nebulens-dev/nebulens tag; the image is built upstream, not from local source
+TAG="${IMAGE_TAG:-11.9.10}"   # a published ghcr.io/nebulens-dev/nebulens tag; the image is built upstream, not from local source
 PY=""
 for c in python3 python; do
   if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys' >/dev/null 2>&1; then PY="$c"; break; fi

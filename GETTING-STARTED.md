@@ -79,7 +79,7 @@ TOKEN=<the token from step 4>
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=ghcr.io/nebulens-dev/nebulens \
-  --set-string image.tag=11.9 --set image.pullPolicy=Always \
+  --set-string image.tag=11.9.10 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set collector.traceSamplingPercent=100 \
@@ -98,7 +98,7 @@ agent (here 10 every 5 minutes); everything else stays on eBPF with no restart.
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml -f helm/nebulens/values-full.yaml \
   --set image.repository=ghcr.io/nebulens-dev/nebulens \
-  --set-string image.tag=11.9 --set image.pullPolicy=Always \
+  --set-string image.tag=11.9.10 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set-string collector.clusterName=baremetal \
@@ -190,7 +190,7 @@ and cluster metrics, and the **Kubernetes** page fills, without changing any app
   ```bash
   helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
     -f ./helm/nebulens/values-baremetal.yaml -f ./helm/nebulens/values-full.yaml \
-    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9 \
+    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.10 \
     --set persistence.storageClass=local-path \
     --set auth.token=$(openssl rand -hex 24) \
     --set "autoInstrumentation.autoInject.namespaces={shop,payments}" \

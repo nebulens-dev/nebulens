@@ -45,7 +45,7 @@ On Kubernetes:
 ```bash
 # signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.10
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
-  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9 \
+  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.10 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 

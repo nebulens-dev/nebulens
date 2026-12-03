@@ -1,6 +1,10 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.17`
-> Read the **Behaviour changes** under 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.18`
+> Read the **Behaviour changes** under 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.18** — chart `0.4.27`. Ask NebuLens without an AI key: lists namespaces and pods, says when it cannot
+> answer a question, and reports pod restarts as running totals (11.9.17 wrongly described them as restarts in the
+> selected window and counted at most 8 pods). Questions about logs of a pod show logs again.
 >
 > **v11.9.17** — chart `0.4.26`. Ask NebuLens (no AI key configured, rule-based mode) now understands
 > pod/restart/Kubernetes questions instead of returning an unrelated generic overview, and says plainly on

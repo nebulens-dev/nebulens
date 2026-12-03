@@ -1,6 +1,17 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.11`
-> Read the **Behaviour changes** under 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.12`
+> Read the **Behaviour changes** under 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.12** — chart `0.4.21`. **Security release: upgrade recommended.** Fixes from a QA pass on 11.9.11.
+> - **Masking at ingest** now covers bearer tokens, common cloud, GitHub and AI key formats, and attributes named like
+>   credentials (password, authorization, cookie, token). It applies to new data only; data already stored is unchanged.
+> - Synthetic check addresses containing a password or query values are hidden from read-only callers and error text.
+>   `user:password@` addresses now work (sent as Basic authentication).
+> - With more than one replica, service-map calls can no longer be counted twice and the audit chain stays intact.
+> - A rejected ingest request no longer leaves partial data behind on SQLite. The free daily AI allowance holds when many
+>   questions arrive together.
+> - **Behaviour changes:** an expired licence now drops to Community while the server is running (retention is not
+>   shortened until a restart); log text beyond 256 KB in one value is cut off.
 >
 > **v11.9.11** — chart `0.4.20`. **Security release: upgrade recommended.**
 > - Alert webhook URLs are now hidden from viewers, the read-only token and Ask NebuLens. If you gave anyone read-only

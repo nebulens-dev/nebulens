@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.24
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.24 registry.example.com/nebulens:11.9.24
-docker push registry.example.com/nebulens:11.9.24
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.25
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.25 registry.example.com/nebulens:11.9.25
+docker push registry.example.com/nebulens:11.9.25
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.24
-docker save ghcr.io/nebulens-dev/nebulens:11.9.24 | gzip > nebulens-11.9.24.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.25
+docker save ghcr.io/nebulens-dev/nebulens:11.9.25 | gzip > nebulens-11.9.25.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.24.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.24.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.24.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.25.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.25.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.25.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.24 \
+  --set-string image.tag=11.9.25 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.24 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.25 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -432,3 +432,13 @@ Quick manual check: `curl http://<host>:4318/healthz` returns `{"status":"ok"}`,
 | `NEBULENS_PG_POOL` | `20` | Database connections per replica (readiness uses one more). Keep replicas x this below the server's `max_connections`. |
 | `NEBULENS_BACKGROUND_QUERY_TIMEOUT` | `300` | Seconds a background read (backfill, alert check) may run; `0` = no limit. |
 | `NEBULENS_CACHE_STALE` | `120` | Seconds an expired summary may still be shown while it is recalculated. |
+| `NEBULENS_EDGE_WORK_MEM_MB` | `64` | Working memory for the service map's parent/child join alone (`SET LOCAL work_mem`). Raise it if that join spills to disk: `EXPLAIN (ANALYZE, BUFFERS)` shows `temp written=` on the hash node. `0` leaves the server's own `work_mem` in place. |
+| `NEBULENS_EDGE_TIMEOUT` | `60` | Seconds one slice of the map's background count may run before it is retried smaller. |
+| `NEBULENS_EDGE_PARENT_MINUTES` | `60` | How far back a call's parent span may have started. A child whose parent began earlier than this is not drawn on the map. |
+
+**When the map says it is incomplete.** The Service map page says so above the graph while the background count
+is behind, and `GET /api/map/status?minutes=N` gives the same figures. If a minute's spans cannot be joined even
+at the smallest slice, the map **leaves that minute out permanently** and logs `the map leaves it out`; it is
+subtracted from the coverage, so the page keeps saying the window is incomplete rather than quietly under-counting.
+Those minutes do not come back on their own — the usual cause is a database that cannot serve the join at all, so
+fix the cause (memory, storage, disk space) and the following minutes recover.

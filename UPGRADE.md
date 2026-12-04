@@ -1,6 +1,35 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.24`
-> Read the **Behaviour changes** under 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.25`
+> Read the **Behaviour changes** under 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.25** — chart `0.4.34`. The Service map page says when it is incomplete, and the 60-minute views work again.
+>
+> Two fixes that matter on a busy install.
+>
+> - **Insights, Home and Ask NebuLens answered 503 on any window under three hours**, including the 60-minute view
+>   they open on. Spans switch to their per-minute rollup at 5 minutes, but logs demanded 180, so a 60-minute
+>   window took its spans from the rollup and its logs from a raw scan of every matching row - and the *narrower*
+>   window was the one that timed out. The two thresholds now match. **This has affected every install since
+>   11.9.22**; if your Insights or Home page has been failing while a 24-hour view loaded fine, this is why.
+> - **The Service map now says when it is showing less than you asked for.** 11.9.24 added the figures but nothing
+>   displayed them, so a 24-hour map could still present a few counted minutes as a whole day of traffic. The page
+>   now says so above the graph, for example `Showing 40 min of the 24 h asked for: the service map is still
+>   catching up`. `GET /api/map/status?minutes=N` returns the same figures for scripts and dashboards.
+>
+> Also in this release:
+>
+> - Minutes the database cannot join are recorded and **subtracted from the map's coverage**, so a window with
+>   holes in it no longer reports itself complete. ON-PREM.md explains that those minutes stay missing.
+> - **A service is no longer reported silent because the rollup is behind.** The check read "the last five
+>   minutes" from a rollup that had not written them yet, so a lagging rollup could raise a critical alert for
+>   every service at once while they were all serving normally.
+> - The map's backfill gets its own share of each pass, so a pass spent entirely on new minutes no longer starves
+>   it, and a pass can no longer overrun its time budget.
+> - `NEBULENS_EDGE_WORK_MEM_MB`, `NEBULENS_EDGE_TIMEOUT` and `NEBULENS_EDGE_PARENT_MINUTES` are documented in
+>   ON-PREM.md, which 11.9.24 pointed at without having added them.
+>
+> Upgrade as usual: `git pull`, then
+> `helm -n <namespace> upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.25`
 >
 > **v11.9.24** — chart `0.4.33`. The service map says what it has counted, and stops losing minutes.
 >
@@ -19,8 +48,9 @@
 > - **Recounting cannot double count.** Counting a stretch again replaces it rather than adding to it, so a
 >   restored backup or a reset cursor corrects the map instead of inflating it.
 > - **The map's join gets its own working memory.** `NEBULENS_EDGE_WORK_MEM_MB` (default 64) applies to that query
->   alone. Installs left at the Postgres default `work_mem` of 4MB were spilling the join to disk, which is why a
->   single slice could outlast any timeout it was given. No server-wide setting is changed.
+>   alone; no server-wide setting is changed. Where the planner hash-joins, a 4MB `work_mem` spills it to disk and
+>   64MB holds it in memory. Treat this as one cause to rule out rather than the explanation for a stuck slice:
+>   we have measured the spill, not that removing it fixes a map that will not catch up.
 > - Ask NebuLens no longer offers an AI answer when a configured key has used up its free daily allowance. It says
 >   why instead of promising an answer the assistant would then refuse.
 >

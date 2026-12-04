@@ -1,6 +1,25 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.21`
-> Read the **Behaviour changes** under 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.22`
+> Read the **Behaviour changes** under 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.22** — chart `0.4.31`. Faster 24-hour views on busy installs.
+>
+> - The Logs sidebar counts and histogram, for windows of 3 hours or more without a text search, are answered from
+>   per-minute counts instead of counting every log row.
+> - Insights on those windows takes error-log counts from per-minute data too.
+> - `/readyz` keeps one database connection (with its own time limit) instead of opening one per check.
+>
+> **After upgrading:** logs stored earlier are counted in the background, newest first; the wide views get faster once
+> their window is covered, and the log says `rollups ready: log counts` when all are done. On Postgres, incoming logs
+> wait briefly while each small step is counted (in a test with 3 million logs: 99% of batches under 0.5 s, slowest 5 s).
+> Logs-only ingest was about 6% slower in a stress test. Searches with text still read the log rows.
+>
+> **Known limits:** if a replica on an older version keeps receiving logs for more than a couple of minutes after a new
+> one has started (a stalled rolling upgrade), those logs are missing from the wide-window counts (the logs themselves
+> are stored and listed). Finish multi-replica upgrades promptly.
+>
+> Upgrade as usual: `git pull`, then
+> `helm -n <namespace> upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.22`
 >
 > **v11.9.21** — chart `0.4.30`. Reliability release for installs on Postgres; recommended for everyone on 11.9.x.
 >

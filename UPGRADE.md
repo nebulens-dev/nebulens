@@ -1,6 +1,31 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.25`
-> Read the **Behaviour changes** under 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.26`
+> Read the **Behaviour changes** under 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.26** — chart `0.4.35`. An outage is reported again. **Upgrade if you are on 11.9.25.**
+>
+> 11.9.25 introduced two faults of its own, both found in review and fixed here.
+>
+> - **A service that genuinely stops is reported again.** 11.9.25 added a guard meant to stop a lagging rollup
+>   reporting every service as silent at once. The guard was wrong in the dangerous direction: it keyed off the
+>   newest minute in the span rollup, which is written together with the spans, so it goes stale when traffic
+>   **stops** — the very thing the alert is for. On 11.9.25 a real outage could therefore raise nothing. The check
+>   now confirms against the spans themselves, only for a service that looks silent and only over five minutes,
+>   so a real stop still raises and a rollup that is incomplete for any reason no longer cries outage for every
+>   service at once. **If you are running 11.9.25, upgrade: that release can miss an outage.**
+> - **The map's backfill no longer erases the record of minutes it could not count.** It was clearing those marks
+>   even when it had given up, so a stretch permanently missing from the map was reported as fully covered.
+>
+> Also in this release:
+>
+> - The background count keeps a third of each pass for the backfill. 11.9.25 reserved that time only after the
+>   forward pass had run, which left nothing on exactly the slow database the reservation was meant for.
+> - The Service map keeps its "still catching up" line on installs with more than 400 nodes; it was being
+>   overwritten by the "showing the busiest 400" message on the largest maps.
+> - Minutes inside a stretch still being backfilled are no longer subtracted from the coverage twice.
+>
+> Upgrade as usual: `git pull`, then
+> `helm -n <namespace> upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.26`
 >
 > **v11.9.25** — chart `0.4.34`. The Service map page says when it is incomplete, and the 60-minute views work again.
 >

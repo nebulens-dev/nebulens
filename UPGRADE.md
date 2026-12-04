@@ -1,6 +1,30 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.22`
-> Read the **Behaviour changes** under 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.23`
+> Read the **Behaviour changes** under 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.23** — chart `0.4.32`. The service map keeps up on a busy database.
+>
+> - The map's background job takes steps that shrink when the database is slow, instead of retrying the same five
+>   minutes until it times out. It could get stuck that way and never move again (`edge rollup error: canceling
+>   statement due to statement timeout` repeating in the log).
+> - When it is far behind it counts the newest minutes first, so the map is current within one pass, and fills the
+>   skipped stretch afterwards.
+> - A busy install no longer falls back to joining raw spans for the map. That join is what timed the page out
+>   (`Request timed out: /map?minutes=60`). Small installs still use it while the job catches up.
+> - Ask NebuLens: a question the rule-based analysis cannot answer now leads with how to add an AI key, then gives
+>   the general overview.
+>
+> **New settings:** `NEBULENS_EDGE_PARENT_MINUTES` (60) how far back a parent span is looked for — a child whose
+> parent started earlier than this is not drawn on the map; `NEBULENS_EDGE_TIMEOUT` (60) seconds for one step;
+> `NEBULENS_MAP_RAW_MAX` (100000) requests in the window above which the map waits for its job rather than joining
+> raw spans.
+>
+> **This will not fix a database that is too slow on its own.** If the map's job keeps timing out, check the
+> database: data on network storage (NFS), a small `shared_buffers` (the 128MB default is far too low for tens of
+> GB of spans), and a nearly full disk each cost far more than this release gains.
+>
+> Upgrade as usual: `git pull`, then
+> `helm -n <namespace> upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.23`
 >
 > **v11.9.22** — chart `0.4.31`. Faster 24-hour views on busy installs.
 >
@@ -19,7 +43,7 @@
 > are stored and listed). Finish multi-replica upgrades promptly.
 >
 > Upgrade as usual: `git pull`, then
-> `helm -n <namespace> upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.22`
+> `helm -n <namespace> upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.23`
 >
 > **v11.9.21** — chart `0.4.30`. Reliability release for installs on Postgres; recommended for everyone on 11.9.x.
 >

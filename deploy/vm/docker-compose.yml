@@ -4,7 +4,7 @@
 # UI and OTLP/HTTP: http://<vm-ip>:4318   Apps can also send to the collector on :4317 (gRPC) / :4319 (HTTP).
 services:
   nebulens:
-    image: ${NEBULENS_IMAGE:-ghcr.io/nebulens-dev/nebulens:11.9.23}
+    image: ${NEBULENS_IMAGE:-ghcr.io/nebulens-dev/nebulens:11.9.24}
     restart: unless-stopped
     ports:
       - "4318:4318"

@@ -1,6 +1,41 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.23`
-> Read the **Behaviour changes** under 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.24`
+> Read the **Behaviour changes** under 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.24** — chart `0.4.33`. The service map says what it has counted, and stops losing minutes.
+>
+> 11.9.23 kept the service map answering while its background job was behind, but it answered from whatever few
+> minutes it had counted and gave no sign of it: on a busy install a 24-hour map could return the same numbers as
+> a 15-minute one. This release makes that visible, and fixes the ways minutes could go missing.
+>
+> - **The map reports its own coverage.** `GET /api/map/status?minutes=N` returns how many of the requested
+>   minutes were actually counted, whether the job is catching up or still backfilling, and how far behind it is.
+> - **The skipped stretch is really filled in.** When the job jumps ahead to show recent traffic first, it now
+>   spends part of every pass backfilling what it skipped. Before, that work sat behind the forward pass, so a
+>   database that never caught up with live traffic never backfilled at all.
+> - **Late-arriving spans are no longer dropped.** If the query that recounts a minute times out, that minute goes
+>   back on the queue instead of being lost from the map for good.
+> - **A minute the database cannot join keeps whatever was already counted** instead of being blanked.
+> - **Recounting cannot double count.** Counting a stretch again replaces it rather than adding to it, so a
+>   restored backup or a reset cursor corrects the map instead of inflating it.
+> - **The map's join gets its own working memory.** `NEBULENS_EDGE_WORK_MEM_MB` (default 64) applies to that query
+>   alone. Installs left at the Postgres default `work_mem` of 4MB were spilling the join to disk, which is why a
+>   single slice could outlast any timeout it was given. No server-wide setting is changed.
+> - Ask NebuLens no longer offers an AI answer when a configured key has used up its free daily allowance. It says
+>   why instead of promising an answer the assistant would then refuse.
+>
+> **If your service map has been timing out**, take this together with 11.9.23. It is the fix on the product side,
+> but a Postgres running 128MB of `shared_buffers` against tens of GB of spans, or with its data directory on NFS,
+> will still be slow. The settings table in ON-PREM.md covers what to raise, and a nearly full disk matters more
+> than any of it.
+>
+> **Rolling back** to 11.9.23 or earlier is safe, but older versions do not know about the backfill markers
+> (`edge_gap_lo` / `edge_gap_hi`) that 11.9.23 and this release record. Rolling back while a backfill is open
+> leaves that stretch uncounted on the map until retention ages it out. The same applies to a rolling upgrade left
+> part-way with replicas on mixed versions.
+>
+> Upgrade as usual: `git pull`, then
+> `helm -n <namespace> upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.24`
 >
 > **v11.9.23** — chart `0.4.32`. The service map keeps up on a busy database.
 >
@@ -43,7 +78,7 @@
 > are stored and listed). Finish multi-replica upgrades promptly.
 >
 > Upgrade as usual: `git pull`, then
-> `helm -n <namespace> upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.23`
+> `helm -n <namespace> upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.22`
 >
 > **v11.9.21** — chart `0.4.30`. Reliability release for installs on Postgres; recommended for everyone on 11.9.x.
 >

@@ -10,7 +10,7 @@ your network.
 
 ## What's new
 
-**11.9.23** (chart `0.4.32`) keeps the service map working on a busy database; 11.9.22 makes the 24-hour Logs and Insights views much faster on busy installs; 11.9.21 is a Postgres reliability release with better pod-restart alerts; 11.9.20 fixes Postgres restarts hanging on locks; 11.9.19 stops pages waiting on slow summaries; 11.9.18 improves rule-based Ask NebuLens (namespaces, restart totals, clear "cannot answer"); 11.9.17 lets rule-based Ask NebuLens answer pod/restart questions and say clearly when no AI key is set; 11.9.16 bounded AI tool calls to the query timeout; 11.9.15 fixed a log group-by search filter; 11.9.14 closed the remaining QA findings; 11.9.13 fixed monitoring gaps. 11.9.11 and 11.9.12 were security releases; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
+**11.9.24** (chart `0.4.33`) makes the service map say how much of the window it has counted and stops it losing minutes while it catches up; 11.9.23 keeps the service map working on a busy database; 11.9.22 makes the 24-hour Logs and Insights views much faster on busy installs; 11.9.21 is a Postgres reliability release with better pod-restart alerts; 11.9.20 fixes Postgres restarts hanging on locks; 11.9.19 stops pages waiting on slow summaries; 11.9.18 improves rule-based Ask NebuLens (namespaces, restart totals, clear "cannot answer"); 11.9.17 lets rule-based Ask NebuLens answer pod/restart questions and say clearly when no AI key is set; 11.9.16 bounded AI tool calls to the query timeout; 11.9.15 fixed a log group-by search filter; 11.9.14 closed the remaining QA findings; 11.9.13 fixed monitoring gaps. 11.9.11 and 11.9.12 were security releases; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
 
 - 20 integrations with ready-made dashboards and alert templates, including LLM and GenAI, databases and queues.
 - AI model setup in Settings: no server configuration needed.
@@ -49,15 +49,15 @@ Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](U
 Try it on your laptop:
 
 ```bash
-docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.23   # UI and OTLP endpoint on http://localhost:4318
+docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.24   # UI and OTLP endpoint on http://localhost:4318
 ```
 
 On Kubernetes:
 
 ```bash
-# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.23
+# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.24
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
-  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.23 \
+  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.24 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 

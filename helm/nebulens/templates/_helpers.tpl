@@ -29,6 +29,13 @@ app.kubernetes.io/name: {{ include "nebulens.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
+{{/* Only the NebuLens server. The collectors and eBPF agents share the two labels above, so anything that must
+pick the server alone (disruption budget, anti-affinity) needs the component label too. */}}
+{{- define "nebulens.serverSelectorLabels" -}}
+{{ include "nebulens.selectorLabels" . }}
+app.kubernetes.io/component: server
+{{- end }}
+
 {{/* "true" unless server.enabled is false. Agent-only installs (a remote cluster that sends to another console) turn the server off. */}}
 {{- define "nebulens.serverEnabled" -}}
 {{- $s := default (dict) .Values.server -}}

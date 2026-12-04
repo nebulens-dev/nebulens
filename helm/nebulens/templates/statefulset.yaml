@@ -14,7 +14,7 @@ spec:
     matchLabels: {{- include "nebulens.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels: {{- include "nebulens.selectorLabels" . | nindent 8 }}
+      labels: {{- include "nebulens.serverSelectorLabels" . | nindent 8 }}
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
     spec:
@@ -29,14 +29,14 @@ spec:
           {{- if eq .Values.highAvailability.antiAffinity "hard" }}
           requiredDuringSchedulingIgnoredDuringExecution:
             - labelSelector:
-                matchLabels: {{- include "nebulens.selectorLabels" . | nindent 18 }}
+                matchLabels: {{- include "nebulens.serverSelectorLabels" . | nindent 18 }}
               topologyKey: kubernetes.io/hostname
           {{- else }}
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
               podAffinityTerm:
                 labelSelector:
-                  matchLabels: {{- include "nebulens.selectorLabels" . | nindent 20 }}
+                  matchLabels: {{- include "nebulens.serverSelectorLabels" . | nindent 20 }}
                 topologyKey: kubernetes.io/hostname
           {{- end }}
       {{- if .Values.highAvailability.topologySpreadZones }}
@@ -45,7 +45,7 @@ spec:
           topologyKey: topology.kubernetes.io/zone
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
-            matchLabels: {{- include "nebulens.selectorLabels" . | nindent 14 }}
+            matchLabels: {{- include "nebulens.serverSelectorLabels" . | nindent 14 }}
       {{- end }}
       {{- end }}
       {{- with .Values.podSecurityContext }}

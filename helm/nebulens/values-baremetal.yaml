@@ -8,7 +8,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # or your private registry
-  tag: "11.9.20"
+  tag: "11.9.21"
   pullPolicy: IfNotPresent     # change to Never if the image is already on every node
 
 # STORAGE
@@ -26,7 +26,7 @@ persistence:
 
 # EXPOSE THE UI
 # Option A - ClusterIP + port-forward (dev only):
-#   kubectl -n observability port-forward svc/nebulens 4318:4318
+#   kubectl -n observability port-forward pod/nebulens-0 4318:4318
 # Option B - NodePort (simple prod):
 service:
   type: NodePort               # exposes on every node's IP at a random high port

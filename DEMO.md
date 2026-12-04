@@ -35,8 +35,8 @@ Stop and clear everything (this deletes the demo data): `docker compose down -v`
 **1. Get the image onto the cluster** (details and air-gapped options in [ON-PREM.md](ON-PREM.md#1-get-the-image-onto-your-machines)):
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.20
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.20 registry.example.com/nebulens:demo
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.21
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.21 registry.example.com/nebulens:demo
 docker push registry.example.com/nebulens:demo
 ```
 
@@ -55,7 +55,7 @@ kubectl -n observability rollout status statefulset/nebulens
 **3. Open the UI.**
 
 ```bash
-kubectl -n observability port-forward svc/nebulens 4318:4318      # then http://localhost:4318
+kubectl -n observability port-forward pod/nebulens-0 4318:4318      # then http://localhost:4318
 # or: kubectl -n observability get svc nebulens   (NodePort: http://<node-ip>:<nodePort>)
 ```
 

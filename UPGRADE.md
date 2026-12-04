@@ -1,6 +1,44 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.20`
-> Read the **Behaviour changes** under 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.21`
+> Read the **Behaviour changes** under 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.21** — chart `0.4.30`. Reliability release for installs on Postgres; recommended for everyone on 11.9.x.
+>
+> - Fixes a hang where a query left behind by a killed pod kept a table locked, so the next pod never became ready.
+> - A busy database no longer marks the pod not ready, and incoming data can no longer take every connection.
+> - The startup resource backfill runs in half-hour pieces and only once.
+> - **Pod restarts** (alert template and Ask NebuLens) now means restarts that happened in the window, shown as
+>   `namespace/pod`. Rules you already created keep their old behaviour: delete the rule and add the template again.
+> - Chart: the disruption budget and anti-affinity now apply to the server pods only. Use
+>   `kubectl port-forward pod/nebulens-0 4318:4318` (forwarding the Service could pick a collector pod).
+>
+> **Behaviour changes:** up to 20 database connections per replica (`NEBULENS_PG_POOL`), plus one for readiness;
+> background reads stop after 5 minutes (`NEBULENS_BACKGROUND_QUERY_TIMEOUT`); when no database slot frees up within
+> 20 s, senders get `503` and retry; retention on Postgres deletes in batches; a time index on `metrics` is built in the
+> background after the upgrade (needs free disk space). Incoming-data throughput was about 7% lower in our load test.
+>
+> **Upgrading a Postgres install that is slow or not ready:** old sessions that are already stuck stay until they are
+> ended. Stop NebuLens, end its remaining database sessions (stored data is not affected), then upgrade
+> (namespace and Postgres pod names as in your install):
+>
+> ```bash
+> kubectl -n nebulens scale statefulset nebulens --replicas=0
+> kubectl -n nebulens wait --for=delete pod/nebulens-0 --timeout=120s
+> kubectl -n nebulens exec -i nebulens-pg-0 -- sh -c 'psql -U "$POSTGRES_USER" -d "${POSTGRES_DB:-$POSTGRES_USER}"' <<'SQL'
+> select pid, pg_terminate_backend(pid) from pg_stat_activity
+> where datname = current_database() and pid <> pg_backend_pid() and backend_type = 'client backend';
+> SQL
+> git pull
+> helm -n nebulens upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.21
+> kubectl -n nebulens scale statefulset nebulens --replicas=1
+> kubectl -n nebulens rollout status statefulset/nebulens --timeout=10m
+> ```
+>
+> Run that only if the database is used by NebuLens alone.
+>
+> **Known limits, to be fixed next:** the `metric_increase` alert signal is meant for OpenTelemetry Kubernetes metrics;
+> on other counters whose series differ only in data-point labels (for example scraped Prometheus metrics) it overcounts.
+> During a multi-replica upgrade on a large database an index build may be restarted once.
 >
 > **v11.9.20** — chart `0.4.29`. Fixes restarts on Postgres that could hang on database locks: startup now
 > changes the schema only when something is missing, and waits at most 5 seconds for a lock before retrying.

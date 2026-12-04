@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.20
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.20 registry.example.com/nebulens:11.9.20
-docker push registry.example.com/nebulens:11.9.20
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.21
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.21 registry.example.com/nebulens:11.9.21
+docker push registry.example.com/nebulens:11.9.21
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.20
-docker save ghcr.io/nebulens-dev/nebulens:11.9.20 | gzip > nebulens-11.9.20.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.21
+docker save ghcr.io/nebulens-dev/nebulens:11.9.21 | gzip > nebulens-11.9.21.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.20.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.20.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.20.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.21.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.21.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.21.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.20 \
+  --set-string image.tag=11.9.21 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -66,7 +66,7 @@ helm install nebulens ./helm/nebulens -n observability --create-namespace \
 
 ```bash
 kubectl -n observability get svc nebulens                  # NodePort: open http://<any-node-ip>:<nodePort>
-kubectl -n observability port-forward svc/nebulens 4318:4318   # quick look: http://localhost:4318
+kubectl -n observability port-forward pod/nebulens-0 4318:4318   # quick look: http://localhost:4318
 ```
 
 The bundled collector DaemonSet collects pod logs and node and cluster metrics automatically. Point your applications at `http://nebulens-collector.observability.svc.cluster.local:4319` (OTLP/HTTP).
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.20 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.21 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -424,3 +424,11 @@ Quick manual check: `curl http://<host>:4318/healthz` returns `{"status":"ok"}`,
 | Pod `Pending` | no storage class, or none marked default; set `persistence.storageClass` |
 | UI unreachable from other machines (VM) | `NEBULENS_HOST` still `127.0.0.1`, or the firewall blocks 4318 |
 | `401` from the API or collector | token missing or different from `NEBULENS_TOKEN` |
+
+## Postgres connection and query settings
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NEBULENS_PG_POOL` | `20` | Database connections per replica (readiness uses one more). Keep replicas x this below the server's `max_connections`. |
+| `NEBULENS_BACKGROUND_QUERY_TIMEOUT` | `300` | Seconds a background read (backfill, alert check) may run; `0` = no limit. |
+| `NEBULENS_CACHE_STALE` | `120` | Seconds an expired summary may still be shown while it is recalculated. |

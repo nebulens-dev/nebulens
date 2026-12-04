@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create the "Cluster - CPU & Memory" dashboard in NebuLens and check that every panel has data.
 Usage:  python3 create-dashboards.py [--url http://<nebulens-host>:4318] [--token TOKEN]
-        (default http://localhost:4318, e.g. with: kubectl -n observability port-forward svc/nebulens 4318:4318)
+        (default http://localhost:4318, e.g. with: kubectl -n observability port-forward pod/nebulens-0 4318:4318)
 The token defaults to $NEBULENS_TOKEN, or is read from the nebulens-auth Secret with kubectl. Safe to run again (it updates the
 dashboard by name)."""
 import argparse, json, os, subprocess, sys, urllib.parse, urllib.request

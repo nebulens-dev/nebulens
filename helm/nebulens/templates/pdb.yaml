@@ -11,6 +11,6 @@ metadata:
 spec:
   minAvailable: {{ .Values.highAvailability.podDisruptionBudget.minAvailable }}
   selector:
-    matchLabels: {{- include "nebulens.selectorLabels" . | nindent 6 }}
+    matchLabels: {{- include "nebulens.serverSelectorLabels" . | nindent 6 }}
 {{- end }}
 {{- end }}

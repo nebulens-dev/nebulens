@@ -1,6 +1,16 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.28`
-> Read the **Behaviour changes** under 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.29`
+> Read the **Behaviour changes** under 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.29** — chart `0.4.38`. Found while retesting 11.9.28 on the same cluster.
+>
+> - **Service map on a slow disk:** every step of the background count read an hour of parent spans, which on a large
+>   database could take longer than its time limit however small the step. It now looks 5 minutes back instead.
+> - A deadlock while recording which services were seen is fixed.
+>
+> **Behaviour changes:** while the database is too slow for the full look-back, a call whose parent span started more
+> than 5 minutes before it is not drawn on the map. The server log says when this happens, and the full 60 minutes
+> are tried again later.
 >
 > **v11.9.28** — chart `0.4.37`. From an end-to-end test of 61 microservices on GKE with Postgres.
 >

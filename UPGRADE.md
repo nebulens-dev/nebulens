@@ -1,6 +1,30 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.27`
-> Read the **Behaviour changes** under 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.28`
+> Read the **Behaviour changes** under 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.28** — chart `0.4.37`. From an end-to-end test of 61 microservices on GKE with Postgres.
+>
+> - **Service map on Postgres in a container:** the map's background count could fail for ever with "could not resize
+>   shared memory segment" (`/dev/shm` is 64 MB by default), leaving an empty or frozen map. It no longer needs shared
+>   memory, and a join that keeps failing is left out and reported instead of blocking everything after it.
+> - A NUL character in one log record no longer rejects the sender's whole batch on Postgres.
+> - Quotes or backslashes in an attribute key, NUL in a query string and `minutes=0` no longer return HTTP 500.
+> - Kubernetes pages no longer list every pod and namespace again as an uninstrumented workload.
+>
+> **Behaviour changes**
+> - Under heavy traffic the Service map now says that the newest minutes are not counted yet. Before, it claimed to be
+>   complete while the counts were low. `NEBULENS_MAP_TAIL=1` always includes them, at the price of a slower map.
+> - A failing synthetic check lowers the health score of only the service its URL addresses (the host name, or its
+>   first label). Checks of other addresses no longer lower every service's score; alert on them with `synthetic_down`.
+> - On installs younger than the selected window, request rates and the error-log average are computed over the time
+>   that has data, so rates read higher (correctly) and fewer "error log burst" findings appear.
+>
+> **Postgres inside Kubernetes:** give it a larger `/dev/shm` (an `emptyDir` with `medium: Memory` mounted there); the
+> container default of 64 MB is too small for parallel queries.
+>
+> **Moving an existing install from SQLite to Postgres:** `helm upgrade` is refused because a StatefulSet's volume
+> claims cannot change. Delete the StatefulSet first (`kubectl -n observability delete sts nebulens`), then run the
+> upgrade with `postgres.enabled=true` and `persistence.enabled=false`. History in SQLite is not copied.
 >
 > **v11.9.27** — chart `0.4.36`. **Use this tag, not `v11.9.23`–`v11.9.26`.**
 >

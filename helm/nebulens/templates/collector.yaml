@@ -213,6 +213,11 @@ rules:
   - apiGroups: [""]
     resources: [pods, nodes, nodes/stats, nodes/pods, nodes/metrics, namespaces, services, endpoints, replicationcontrollers, resourcequotas, events]
     verbs: [get, list, watch]
+  # EKS detection (resourcedetection processor) reads this one ConfigMap; no other ConfigMap is readable.
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [aws-auth]
+    verbs: [get]
   {{- if ne (.Values.collector.nodeProxyAccess | toString) "false" }}
   # The kubelet's pod list, needed for the "% of limit" metrics on Kubernetes older than 1.33 (newer clusters accept
   # nodes/pods above). nodes/proxy reaches the whole kubelet API: set collector.nodeProxyAccess=false where you can.

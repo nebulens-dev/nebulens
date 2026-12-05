@@ -1,6 +1,33 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.26`
-> Read the **Behaviour changes** under 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.27`
+> Read the **Behaviour changes** under 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.27** — chart `0.4.36`. **Use this tag, not `v11.9.23`–`v11.9.26`.**
+>
+> **The release tags `v11.9.19` to `v11.9.26` point at the wrong commit.** Each was cut before its own version
+> bump had been pushed, so the tag landed on the previous release: `git clone -b v11.9.26` gives you 11.9.25, and
+> so on back to `v11.9.19`. Pulling `main` and upgrading as the notes describe was never affected — only pinning
+> a tag. `v11.9.27` is correct, and the release job now refuses to publish when the tree it is tagging does not
+> carry the version being released. If you pin tags, move to `v11.9.27`.
+>
+> Two fixes in the code:
+>
+> - **The rollup's time budget is enforced again.** The clamp intended to keep one pass inside its budget was
+>   written `max(b/3, min(b/3, b - spent))`, which is always `b/3`, so it never did anything: the backfill could
+>   take a further third after the forward pass had already spent the whole budget. Measured at 1.00s against a
+>   0.30s budget. This matters most on a slow database, where a pass holding a transaction open for longer than
+>   intended is least welcome.
+> - **A test that was silently proving nothing now proves something.** The 60-minute log equivalence test added in
+>   11.9.26 passed a timestamp to a helper that ignored it, so every row landed in the same minute and the test
+>   never touched the window boundary it existed to defend. That boundary is the code path that broke in 11.9.22
+>   and again in 11.9.25, so it was the worst place to have no cover. The 24-hour histogram path, which nothing
+>   exercised, is covered too.
+>
+> No behaviour changes beyond the budget fix: if you are already on 11.9.26 this is a small, safe upgrade, and
+> **if you pin tags it is the one to take**.
+>
+> Upgrade as usual: `git pull`, then
+> `helm -n <namespace> upgrade nebulens ./helm/nebulens --reset-then-reuse-values --set-string image.tag=11.9.27`
 >
 > **v11.9.26** — chart `0.4.35`. An outage is reported again. **Upgrade if you are on 11.9.25.**
 >

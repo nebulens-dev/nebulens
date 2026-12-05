@@ -29,6 +29,18 @@ jobs:
       - name: Checkout public repo (Helm, scripts, docs)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      # The release tag is cut from this repo's HEAD. If the version bump has not been pushed yet, the tag lands on
+      # the previous release's commit and v<new> then ships <old> to anyone who pins the tag. Refuse to publish.
+      - name: The checked-out tree must be the version being released
+        run: |
+          app=$(grep -E '^appVersion:' helm/nebulens/Chart.yaml | tr -d ' "' | cut -d: -f2)
+          if [ "$app" != "$TAG" ]; then
+            echo "Chart.yaml appVersion is $app but the release asked for $TAG."
+            echo "Push the version-bump commit to this repo first, then run the release."
+            exit 1
+          fi
+          echo "appVersion $app matches the requested tag"
+
       - name: Checkout private source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

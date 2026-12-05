@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.29"
+  tag: "11.9.30"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:
@@ -212,6 +212,8 @@ collector:
   # collector 0.111.0: container.cpu.usage, k8s.node.cpu.usage, k8s.container.cpu_request_utilization,
   # k8s.container.memory_request_utilization, k8s.pod.cpu_limit_utilization, k8s.pod.memory_limit_utilization,
   # container.uptime, k8s.pod.uptime, k8s.node.uptime. A name the collector does not know stops it from starting.
+  # nodes/proxy lets the collector use the whole kubelet API. On Kubernetes 1.33+ it is not needed: set false.
+  nodeProxyAccess: true
   kubeletMetrics:
     - k8s.pod.cpu.usage
     - k8s.container.cpu_limit_utilization

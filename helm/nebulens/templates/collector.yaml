@@ -211,8 +211,15 @@ metadata:
   name: {{ include "nebulens.fullname" . }}-collector
 rules:
   - apiGroups: [""]
-    resources: [pods, nodes, nodes/stats, nodes/proxy, nodes/metrics, namespaces, services, endpoints, replicationcontrollers, resourcequotas, events, configmaps]
+    resources: [pods, nodes, nodes/stats, nodes/pods, nodes/metrics, namespaces, services, endpoints, replicationcontrollers, resourcequotas, events]
     verbs: [get, list, watch]
+  {{- if ne (.Values.collector.nodeProxyAccess | toString) "false" }}
+  # The kubelet's pod list, needed for the "% of limit" metrics on Kubernetes older than 1.33 (newer clusters accept
+  # nodes/pods above). nodes/proxy reaches the whole kubelet API: set collector.nodeProxyAccess=false where you can.
+  - apiGroups: [""]
+    resources: [nodes/proxy]
+    verbs: [get]
+  {{- end }}
   - apiGroups: [apps]
     resources: [deployments, daemonsets, statefulsets, replicasets]
     verbs: [get, list, watch]
@@ -224,10 +231,6 @@ rules:
   - apiGroups: [autoscaling]
     resources: [horizontalpodautoscalers]
     verbs: [get, list, watch]
-  # For Prometheus pod/service scraping discovery
-  - apiGroups: [""]
-    resources: [services/proxy, pods/proxy]
-    verbs: [get, list]
   - nonResourceURLs: [/metrics]
     verbs: [get]
 ---

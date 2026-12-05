@@ -1,6 +1,21 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.29`
-> Read the **Behaviour changes** under 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.30`
+> Read the **Behaviour changes** under 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.30** — chart `0.4.39`. Security and QA follow-ups from the same test.
+>
+> - **Collector permissions reduced:** the chart no longer grants `pods/proxy`, `services/proxy` or `configmaps`.
+>   `nodes/proxy` (access to the kubelet API) is still granted by default for older clusters; on Kubernetes 1.33 or
+>   newer set `--set collector.nodeProxyAccess=false`.
+> - A NUL character in a URL path or a form field is refused with HTTP 400 instead of failing with 500.
+> - A resource attribute sent as a list no longer breaks the Kubernetes pages.
+> - Two more database deadlocks under concurrent ingest are fixed.
+>
+> **Behaviour changes:** if you added your own collector receivers that go through the API server proxy, grant that
+> permission yourself. Pull `main` and run `helm upgrade` to apply the new collector role.
+>
+> **Not yet fixed:** one deployment's logs and traces can appear under two environments when only the application sets
+> `deployment.environment`.
 >
 > **v11.9.29** — chart `0.4.38`. Found while retesting 11.9.28 on the same cluster.
 >

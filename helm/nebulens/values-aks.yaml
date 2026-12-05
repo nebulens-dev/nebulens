@@ -1,14 +1,14 @@
 # NebuLens on Azure Kubernetes Service (AKS)
 #
 #   az acr login --name <registry>
-#   docker pull ghcr.io/nebulens-dev/nebulens:11.9.29 && docker tag ghcr.io/nebulens-dev/nebulens:11.9.29 <registry>.azurecr.io/nebulens:11.9.29 && docker push <registry>.azurecr.io/nebulens:11.9.29
+#   docker pull ghcr.io/nebulens-dev/nebulens:11.9.30 && docker tag ghcr.io/nebulens-dev/nebulens:11.9.30 <registry>.azurecr.io/nebulens:11.9.30 && docker push <registry>.azurecr.io/nebulens:11.9.30
 #   az aks update -n <cluster> -g <rg> --attach-acr <registry>        # lets AKS pull without a secret
 #   helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
 #     -f helm/nebulens/values-aks.yaml --set auth.token=<CHOOSE_A_TOKEN>
 
 image:
   repository: <registry>.azurecr.io/nebulens     # push to ACR; attach ACR to AKS
-  tag: "11.9.29"
+  tag: "11.9.30"
 
 # STORAGE — check what the cluster offers:  kubectl get storageclass
 #   managed-csi            : Standard SSD, cheapest that is still sensible

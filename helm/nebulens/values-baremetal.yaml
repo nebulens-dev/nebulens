@@ -8,7 +8,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # or your private registry
-  tag: "11.9.35"
+  tag: "11.9.36"
   pullPolicy: IfNotPresent     # change to Never if the image is already on every node
 
 # STORAGE

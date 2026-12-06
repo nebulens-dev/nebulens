@@ -16,6 +16,13 @@
 {{- end }}
 {{- end }}
 
+{{- /* "true" when the chart makes its own ingest-only token: a self-hosted install with an auth.token, nothing of its own in
+       auth.ingestToken and no existingSecret (whose keys the chart cannot write). The collectors and the server read it from the
+       -auth Secret; nothing but the Secret ever holds the value. */}}
+{{- define "nebulens.ingestGenerated" -}}
+{{- if and (not .Values.auth.existingSecret) (not .Values.auth.ingestToken) .Values.auth.token .Values.auth.generateIngestToken (ne (.Values.mode | default "selfhosted") "hosted") (include "nebulens.serverEnabled" .) -}}true{{- end -}}
+{{- end }}
+
 {{- define "nebulens.labels" -}}
 helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
 app.kubernetes.io/name: {{ include "nebulens.name" . }}

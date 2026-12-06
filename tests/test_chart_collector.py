@@ -46,10 +46,56 @@ def test_collector_uses_the_ingest_token_when_there_is_one():
     assert secret_values(docs)["token"] == ADMIN and secret_values(docs)["ingestToken"] == INGEST
 
 
-def test_collector_falls_back_to_the_only_token_there_is():
-    docs = render(f"auth.token={ADMIN}")
+def test_collector_falls_back_to_the_admin_token_only_when_asked_to():
+    docs = render(f"auth.token={ADMIN}", "auth.generateIngestToken=false")
     for w in both(docs):
         assert token_ref(w)["key"] == "token"
+    assert "ingestToken" not in secret_values(docs)
+
+
+def server_env(docs):
+    sts = pick(docs, "StatefulSet", "nebulens")
+    return {e["name"]: e for e in sts["spec"]["template"]["spec"]["containers"][0].get("env", [])}
+
+
+def test_an_ingest_only_token_is_made_when_none_is_given():
+    """With only auth.token the collectors used to hold the admin token. Now the chart makes an ingest-only token."""
+    docs = render(f"auth.token={ADMIN}")
+    sec = secret_values(docs)
+    assert sec["token"] == ADMIN and len(sec["ingestToken"]) >= 32 and sec["ingestToken"] != ADMIN
+    for w in both(docs):
+        ref = token_ref(w)
+        assert ref["key"] == "ingestToken" and ref["name"].endswith("-auth"), ref
+        assert ADMIN not in yaml.safe_dump(w)
+    ref = server_env(docs)["NEBULENS_INGEST_TOKEN"]["valueFrom"]["secretKeyRef"]       # the server accepts it on /v1/*
+    assert ref["key"] == "ingestToken" and ref["name"].endswith("-auth")
+
+
+def test_a_given_ingest_token_is_used_as_it_is():
+    docs = render(f"auth.token={ADMIN}", f"auth.ingestToken={INGEST}")
+    assert secret_values(docs)["ingestToken"] == INGEST
+
+
+def test_an_existing_secret_install_is_left_alone():
+    docs = render("auth.existingSecret=my-tokens")
+    assert not [d for d in docs if d["kind"] == "Secret" and d["metadata"]["name"].endswith("-auth")]
+    for w in both(docs):
+        assert token_ref(w) == {"name": "my-tokens", "key": "token"}
+    assert server_env(docs)["NEBULENS_INGEST_TOKEN"]["valueFrom"]["secretKeyRef"]["name"] == "my-tokens"
+
+
+def test_no_ingest_token_is_made_without_any_auth():
+    docs = render("auth.allowNoAuth=true")
+    assert not [d for d in docs if d["kind"] == "Secret" and d["metadata"]["name"].endswith("-auth")]
+    assert "NEBULENS_INGEST_TOKEN" not in server_env(docs)
+
+
+def test_the_kubelet_receiver_collects_volume_metrics():
+    """Without the volume group there is no k8s.volume.available/capacity/inodes*, and Capacity > Storage stays empty."""
+    cfg = yaml.safe_load(pick(render(f"auth.token={ADMIN}"), "ConfigMap", "-collector")["data"]["config.yaml"])
+    assert cfg["receivers"]["kubeletstats"]["metric_groups"] == ["container", "pod", "node", "volume"]
+    off = yaml.safe_load(pick(render(f"auth.token={ADMIN}", "collector.volumeMetrics=false"), "ConfigMap", "-collector")["data"]["config.yaml"])
+    assert "metric_groups" not in off["receivers"]["kubeletstats"]
 
 
 def test_ingest_token_alone_is_enough_to_send():
@@ -118,3 +164,10 @@ def test_host_filesystem_utilization_is_collected_so_the_host_dashboard_and_disk
     fs = host_scrapers()["filesystem"]
     assert fs["metrics"]["system.filesystem.utilization"] == {"enabled": True}
     assert host_scrapers("collector.hostUtilization=false")["filesystem"] == {}      # the documented way to save the series
+
+
+def test_agent_only_mode_does_not_point_at_a_secret_it_does_not_render():
+    docs = render(f"auth.token={ADMIN}", "server.enabled=false")
+    assert not [d for d in docs if d["kind"] == "Secret" and d["metadata"]["name"].endswith("-auth")]
+    for w in both(docs):
+        assert token_ref(w)["key"] != "ingestToken"

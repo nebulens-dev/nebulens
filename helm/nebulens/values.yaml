@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.43"
+  tag: "11.9.44"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:
@@ -76,6 +76,9 @@ auth:
   # Optional separate token that may ONLY write telemetry (/v1/*). Recommended once SSO is on, so apps and
   # collectors never hold an admin credential. When empty, NEBULENS_TOKEN (auth.token) is also the ingest token.
   ingestToken: ""
+  # With auth.token set and neither auth.ingestToken nor existingSecret, the chart makes an ingest-only token itself (kept
+  # across upgrades) so the collectors never hold the admin token. Set false to keep the old behaviour (collectors use auth.token).
+  generateIngestToken: true
   # Use a Secret you manage yourself instead of putting tokens in values (Azure Key Vault CSI,
   # AWS Secrets Store CSI, Sealed Secrets, External Secrets...). It must contain the keys below.
   # When set, auth.token / auth.ingestToken are ignored and no Secret is created by this chart.
@@ -223,6 +226,9 @@ collector:
   # nodes/proxy lets the collector use the whole kubelet API. "auto" grants it only below Kubernetes 1.33, which needs it
   # for the "% of limit" metrics; true or false decides it yourself.
   nodeProxyAccess: auto
+  # Per-volume metrics (k8s.volume.available, capacity, inodes*) for the Capacity > Storage dashboard. The kubelet receiver
+  # leaves its "volume" group off unless asked.
+  volumeMetrics: true
   kubeletMetrics:
     - k8s.pod.cpu.usage
     - k8s.container.cpu_limit_utilization

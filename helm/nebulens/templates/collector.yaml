@@ -14,6 +14,7 @@
 {{- $found := lookup "v1" "Secret" .Release.Namespace .Values.auth.existingSecret -}}
 {{- if and $found $found.data (hasKey $found.data .Values.auth.existingSecretIngestKey) -}}{{- $ingestFromSecret = true -}}{{- end -}}
 {{- end -}}
+{{- $hasIngest := or .Values.auth.ingestToken (include "nebulens.ingestGenerated" .) -}}
 {{- $localAuth := or .Values.auth.token .Values.auth.existingSecret .Values.auth.ingestToken -}}
 {{- /* Container logs are read from the node's /var/log (a hostPath mount). Turn them off (collector.logs.enabled=false) and the
        mount, the filelog receiver and the OpenShift hostPath need disappear from the DaemonSet. */ -}}
@@ -60,6 +61,11 @@ data:
         # every scrape fail with "lookup <node> ... no such host".
         endpoint: "${env:K8S_NODE_IP}:10250"
         insecure_skip_verify: true
+        # The receiver's default groups are container, pod and node: without "volume" there are no k8s.volume.* metrics at all, and
+        # the Capacity > Storage panels stay empty. Turn the group off (collector.volumeMetrics=false) to save the series.
+        {{- if .Values.collector.volumeMetrics }}
+        metric_groups: [container, pod, node, volume]
+        {{- end }}
         {{- $km := default (list) .Values.collector.kubeletMetrics }}
         {{- if $km }}
         # Extra kubelet metrics that the collector leaves off by default (see collector.kubeletMetrics).
@@ -321,7 +327,7 @@ spec:
             {{- else if .Values.auth.existingSecret }}
             - name: NEBULENS_TOKEN
               valueFrom: { secretKeyRef: { name: {{ .Values.auth.existingSecret }}, key: {{ if $ingestFromSecret }}{{ .Values.auth.existingSecretIngestKey }}{{ else }}{{ .Values.auth.existingSecretTokenKey }}{{ end }} } }
-            {{- else if .Values.auth.ingestToken }}
+            {{- else if $hasIngest }}
             - name: NEBULENS_TOKEN
               valueFrom: { secretKeyRef: { name: {{ include "nebulens.fullname" . }}-auth, key: ingestToken } }
             {{- else if .Values.auth.token }}
@@ -456,7 +462,7 @@ spec:
           env:
             - name: NEBULENS_TOKEN
               valueFrom: { secretKeyRef: { name: {{ .Values.auth.existingSecret }}, key: {{ if $ingestFromSecret }}{{ .Values.auth.existingSecretIngestKey }}{{ else }}{{ .Values.auth.existingSecretTokenKey }}{{ end }} } }
-          {{- else if .Values.auth.ingestToken }}
+          {{- else if $hasIngest }}
           env:
             - name: NEBULENS_TOKEN
               valueFrom: { secretKeyRef: { name: {{ include "nebulens.fullname" . }}-auth, key: ingestToken } }

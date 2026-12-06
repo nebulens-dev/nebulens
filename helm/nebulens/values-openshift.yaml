@@ -15,7 +15,7 @@
 
 image:
   repository: image-registry.openshift-image-registry.svc:5000/nebulens/nebulens   # or your Quay/ECR/ACR
-  tag: "11.9.34"
+  tag: "11.9.35"
   pullPolicy: IfNotPresent
 
 # STORAGE — check what the cluster offers:  oc get storageclass

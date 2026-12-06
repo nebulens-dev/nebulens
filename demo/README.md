@@ -26,7 +26,7 @@ Then open **http://localhost:4318** and you will see:
 docker compose build
 
 # 2. Install NebuLens via Helm
-helm install nebulens ../helm/nebulens --create-namespace -n observability
+helm install nebulens ../helm/nebulens --create-namespace -n observability --set auth.token=$(openssl rand -hex 24)   # keep the token: it is the login
 
 # 3. Deploy the demo apps, pointing OTLP at the bundled collector
 kubectl apply -f k8s-demo.yaml

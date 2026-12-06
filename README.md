@@ -10,7 +10,7 @@ your network.
 
 ## What's new
 
-**11.9.33** (chart `0.4.43`) fixes "See matching logs" on the Errors page; 11.9.32 (chart `0.4.42`) makes removed environments stay removed, files a deployment's logs under the same environment as its traces, requires a token on first install, and closes the other open test findings ([behaviour changes](UPGRADE.md)); 11.9.31 (chart `0.4.41`) fixes the free edition's dashboard limit after a restart and a rejected batch when a service or environment name is sent as a list; 11.9.30 (chart `0.4.40`) narrows the collector's cluster permissions and fixes further crashes on malformed input and two ingest deadlocks; 11.9.29 (chart `0.4.38`) keeps the Service map counting on large Postgres databases on slow disks and fixes a deadlock; 11.9.28 (chart `0.4.37`) fixes a Service map that could stall on Postgres or undercount while claiming to be complete, a dropped batch caused by a NUL character, several HTTP 500s, the Kubernetes workload inventory and rates on new installs; 11.9.27 (chart `0.4.36`) enforces the rollup's time budget and is the first tag that points at its own release — `v11.9.19` to `v11.9.26` were cut one commit early, so pin `v11.9.27` if you pin tags; 11.9.26 restores the alert for a service that stops reporting, which 11.9.25 could miss; 11.9.25 fixes Insights, Home and Ask returning errors on windows under three hours and makes the Service map say when it is still catching up; 11.9.24 makes the service map say how much of the window it has counted and stops it losing minutes while it catches up; 11.9.23 keeps the service map working on a busy database; 11.9.22 makes the 24-hour Logs and Insights views much faster on busy installs; 11.9.21 is a Postgres reliability release with better pod-restart alerts; 11.9.20 fixes Postgres restarts hanging on locks; 11.9.19 stops pages waiting on slow summaries; 11.9.18 improves rule-based Ask NebuLens (namespaces, restart totals, clear "cannot answer"); 11.9.17 lets rule-based Ask NebuLens answer pod/restart questions and say clearly when no AI key is set; 11.9.16 bounded AI tool calls to the query timeout; 11.9.15 fixed a log group-by search filter; 11.9.14 closed the remaining QA findings; 11.9.13 fixed monitoring gaps. 11.9.11 and 11.9.12 were security releases; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
+**11.9.34** (chart `0.4.44`) stops trusting the unused online licence key and corrects the install instructions; 11.9.33 (chart `0.4.43`) fixes "See matching logs" on the Errors page; 11.9.32 (chart `0.4.42`) makes removed environments stay removed, files a deployment's logs under the same environment as its traces, requires a token on first install, and closes the other open test findings ([behaviour changes](UPGRADE.md)); 11.9.31 (chart `0.4.41`) fixes the free edition's dashboard limit after a restart and a rejected batch when a service or environment name is sent as a list; 11.9.30 (chart `0.4.40`) narrows the collector's cluster permissions and fixes further crashes on malformed input and two ingest deadlocks; 11.9.29 (chart `0.4.38`) keeps the Service map counting on large Postgres databases on slow disks and fixes a deadlock; 11.9.28 (chart `0.4.37`) fixes a Service map that could stall on Postgres or undercount while claiming to be complete, a dropped batch caused by a NUL character, several HTTP 500s, the Kubernetes workload inventory and rates on new installs; 11.9.27 (chart `0.4.36`) enforces the rollup's time budget and is the first tag that points at its own release — `v11.9.19` to `v11.9.26` were cut one commit early, so pin `v11.9.27` if you pin tags; 11.9.26 restores the alert for a service that stops reporting, which 11.9.25 could miss; 11.9.25 fixes Insights, Home and Ask returning errors on windows under three hours and makes the Service map say when it is still catching up; 11.9.24 makes the service map say how much of the window it has counted and stops it losing minutes while it catches up; 11.9.23 keeps the service map working on a busy database; 11.9.22 makes the 24-hour Logs and Insights views much faster on busy installs; 11.9.21 is a Postgres reliability release with better pod-restart alerts; 11.9.20 fixes Postgres restarts hanging on locks; 11.9.19 stops pages waiting on slow summaries; 11.9.18 improves rule-based Ask NebuLens (namespaces, restart totals, clear "cannot answer"); 11.9.17 lets rule-based Ask NebuLens answer pod/restart questions and say clearly when no AI key is set; 11.9.16 bounded AI tool calls to the query timeout; 11.9.15 fixed a log group-by search filter; 11.9.14 closed the remaining QA findings; 11.9.13 fixed monitoring gaps. 11.9.11 and 11.9.12 were security releases; [upgrading](UPGRADE.md) is recommended. Recent 11.9.x patches added:
 
 - 20 integrations with ready-made dashboards and alert templates, including LLM and GenAI, databases and queues.
 - AI model setup in Settings: no server configuration needed.
@@ -49,17 +49,19 @@ Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](U
 Try it on your laptop:
 
 ```bash
-docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.27   # UI and OTLP endpoint on http://localhost:4318
+TOKEN=$(openssl rand -hex 24) && echo "token: $TOKEN" && docker run --rm -p 127.0.0.1:4318:4318 -e NEBULENS_TOKEN=$TOKEN ghcr.io/nebulens-dev/nebulens:11.9.34   # UI and OTLP endpoint on http://localhost:4318
 ```
 
 On Kubernetes:
 
 ```bash
-# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.27
+# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.34
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
-  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.33 \
+  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.34 \
   --set auth.token=$(openssl rand -hex 24)
 ```
+
+The token is your login. To read it back later: `kubectl -n observability get secret nebulens-auth -o jsonpath='{.data.token}' | base64 -d`.
 
 Then point any OpenTelemetry SDK or collector at `http://<host>:4318`, and check it end to end:
 

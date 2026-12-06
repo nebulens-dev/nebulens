@@ -50,7 +50,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;height:58px;font:14px var(--m
 .mark svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}.mark .core{fill:#fff;stroke:none}.mark .glint{stroke-width:1.6;opacity:.85}
 nav .links{display:flex;gap:20px;color:var(--muted)}nav .links a{text-decoration:none}nav .links a:hover{color:var(--text)}
 nav .gh{margin-left:auto;text-decoration:none;color:var(--accent);border:1px solid var(--line-2);padding:6px 12px;border-radius:8px}
-@media (max-width:700px){nav .links{display:none}}
+@media (max-width:700px){nav .wrap{flex-wrap:wrap;height:auto;padding-block:8px;gap:8px 16px}nav .links{display:flex;order:3;flex-basis:100%;gap:18px;margin-left:0;overflow-x:auto;white-space:nowrap;padding-bottom:4px}nav .links a{display:inline}}
 
 header{padding-block:84px 64px;border-bottom:1px solid var(--line)}
 .prompt{font:13px var(--mono);color:var(--dim)}
@@ -135,11 +135,11 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
       <button role="tab" aria-selected="false" aria-controls="i-laptop" id="t-laptop">laptop</button>
     </div>
     <div class="panel" role="tabpanel" id="i-helm" aria-labelledby="t-helm"><button class="copy" type="button">copy</button><pre><span class="c"># signed image from the release; or mirror it to your own registry first</span>
-docker pull <span class="s">ghcr.io/nebulens-dev/nebulens:11.9.33</span>
+docker pull <span class="s">ghcr.io/nebulens-dev/nebulens:11.9.34</span>
 
 <span class="c"># install the server, collectors and Kubernetes metrics in one release</span>
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
-  --set image.repository=<span class="s">ghcr.io/nebulens-dev/nebulens</span> --set-string image.tag=<span class="s">11.9.33</span> \
+  --set image.repository=<span class="s">ghcr.io/nebulens-dev/nebulens</span> --set-string image.tag=<span class="s">11.9.34</span> \
   --set auth.token=<span class="a">$(openssl rand -hex 24)</span></pre></div>
     <div class="panel" role="tabpanel" id="i-vm" aria-labelledby="t-vm" hidden><button class="copy" type="button">copy</button><pre><span class="c"># on any Linux VM with Docker</span>
 cd deploy/vm
@@ -148,10 +148,11 @@ docker compose up -d
 
 <span class="c"># UI and OTLP endpoint</span>
 open <span class="s">http://your-vm:4318</span></pre></div>
-    <div class="panel" role="tabpanel" id="i-laptop" aria-labelledby="t-laptop" hidden><button class="copy" type="button">copy</button><pre>docker run --rm -p 4318:4318 -e NEBULENS_TOKEN=devtoken ghcr.io/nebulens-dev/nebulens:11.9.33                <span class="c"># http://localhost:4318</span>
+    <div class="panel" role="tabpanel" id="i-laptop" aria-labelledby="t-laptop" hidden><button class="copy" type="button">copy</button><pre>TOKEN=$(openssl rand -hex 24); echo "token: $TOKEN"
+docker run --rm -p 127.0.0.1:4318:4318 -e NEBULENS_TOKEN=$TOKEN ghcr.io/nebulens-dev/nebulens:11.9.34   <span class="c"># http://localhost:4318</span>
 
 <span class="c"># send some demo traffic from 23 services</span>
-NEBULENS_URL=<span class="s">http://localhost:4318</span> NEBULENS_TOKEN=<span class="s">devtoken</span> python demo/multi_service_load.py</pre></div>
+NEBULENS_URL=<span class="s">http://localhost:4318</span> NEBULENS_TOKEN=<span class="s">$TOKEN</span> python demo/multi_service_load.py</pre></div>
   </div>
   <p class="note">Check it end to end: python scripts/smoke.py http://&lt;host&gt;:4318 --token &lt;token&gt;</p>
 </div></section>

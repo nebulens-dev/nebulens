@@ -8,7 +8,7 @@
 
 image:
   repository: <region>-docker.pkg.dev/<project>/nebulens/nebulens   # push to Artifact Registry
-  tag: "11.9.30"
+  tag: "11.9.31"
 
 # PD-backed persistent storage via the GKE Persistent Disk CSI driver (on by default on every
 # GKE cluster since 1.18). standard-rwo = balanced PD; premium-rwo = SSD PD for heavier write load.

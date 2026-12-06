@@ -1,7 +1,14 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.30`
-> Read the **Behaviour changes** under 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.31`
+> Read the **Behaviour changes** under 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
 >
+> **v11.9.31** — chart `0.4.41`. Two fixes from testing the free edition.
+>
+> - **Free edition dashboard limit:** after a server restart, dashboards that came with an integration counted against the limit of 10, so you could
+>   not create your own, and uninstalling an integration left them behind. Existing installs are corrected by upgrading; nothing needs reinstalling.
+> - **Ingest:** a `service.name`, environment, cluster or Kubernetes name sent as a list or object rejected the whole batch with HTTP 400. It is now
+>   stored as text and the rest of the batch is kept.
+
 > **v11.9.30** — chart `0.4.40` (image unchanged since `0.4.39`). Security and QA follow-ups from the same test.
 >
 > - **Collector permissions reduced:** the chart no longer grants `pods/proxy`, `services/proxy` or cluster-wide `configmaps` (only the `aws-auth`

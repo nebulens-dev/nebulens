@@ -3,7 +3,7 @@
 
 image:
   repository: <acct>.dkr.ecr.<region>.amazonaws.com/nebulens   # push to ECR
-  tag: "11.9.40"
+  tag: "11.9.41"
 
 # EBS-backed persistent storage via the AWS EBS CSI driver.
 # Requires the aws-ebs-csi-driver addon on the cluster.

@@ -1,7 +1,15 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.40`
-> Read the **Behaviour changes** under 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.41`
+> Read the **Behaviour changes** under 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
 >
+> **v11.9.41** — chart `0.4.51`. Security release.
+>
+> - **Behaviour change:** synthetic checks and an AI endpoint typed into Settings refuse private, loopback and in-cluster addresses. To check an internal URL or use a local Ollama from Settings, set `NEBULENS_ALLOW_PRIVATE_TARGETS=1` (`--set-string env.NEBULENS_ALLOW_PRIVATE_TARGETS=1`). Cloud metadata and link-local addresses stay blocked. An AI address set by Helm (`ai.baseUrl`) or the environment is unaffected.
+> - **Behaviour change:** users limited to an environment (Pro) now get an exact read-only list of pages: traces, metrics, services, stats, logs, environments. Everything else, including the service map, Errors and PromQL, answers 403 for them. Before, they could read other environments' traces and metrics.
+> - The bundled collector uses `auth.ingestToken` when it is set, instead of the admin token. `collector.logs.enabled=false` removes the `/var/log` host mount.
+> - The AI test button no longer shows the provider's response body. The audit CSV export escapes spreadsheet formulas. The Gemini preset uses `gemini-3.5-flash-lite`.
+> - Hardening of the release workflow (a read-only test job) follows once its change can be pushed.
+
 > **v11.9.40** — chart `0.4.50`.
 >
 > - New: **Ask NebuLens usage**, on the free and the Pro edition. Every AI answer is now recorded (time, who asked, model, tokens in and out, success or failure, whether the rule-based analysis took over). The question and the answer are not stored. Tokens are the AI provider's own counts; a provider that reports none shows as "not reported", not as zero.

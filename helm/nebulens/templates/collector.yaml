@@ -4,6 +4,21 @@
 {{- $remoteSecret := default (printf "%s-remote" (include "nebulens.fullname" .)) $remote.tokenSecret -}}
 {{- $remoteKey := default "token" $remote.tokenSecretKey -}}
 {{- $clusterName := default (index (default (dict) .Values.env) "NEBULENS_CLUSTER_NAME") .Values.collector.clusterName -}}
+{{- /* The collector only ever WRITES telemetry, so it gets the ingest token whenever there is one and never the admin token (a
+       token that can read everything, change settings and create users must not sit in a DaemonSet on every node). An
+       existingSecret that holds the ingest key (auth.existingSecretIngestKey) is detected with lookup; where lookup cannot see the
+       Secret (helm template, a Secret created later by an operator) say so with auth.existingSecretHasIngestKey=true. */ -}}
+{{- $ingestFromSecret := false -}}
+{{- if .Values.auth.existingSecret -}}
+{{- $ingestFromSecret = default false .Values.auth.existingSecretHasIngestKey -}}
+{{- $found := lookup "v1" "Secret" .Release.Namespace .Values.auth.existingSecret -}}
+{{- if and $found $found.data (hasKey $found.data .Values.auth.existingSecretIngestKey) -}}{{- $ingestFromSecret = true -}}{{- end -}}
+{{- end -}}
+{{- $localAuth := or .Values.auth.token .Values.auth.existingSecret .Values.auth.ingestToken -}}
+{{- /* Container logs are read from the node's /var/log (a hostPath mount). Turn them off (collector.logs.enabled=false) and the
+       mount, the filelog receiver and the OpenShift hostPath need disappear from the DaemonSet. */ -}}
+{{- $logsOn := true -}}
+{{- if hasKey (default (dict) .Values.collector.logs) "enabled" -}}{{- $logsOn = .Values.collector.logs.enabled -}}{{- end -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -49,6 +64,7 @@ data:
           {{ . }}: { enabled: true }
           {{- end }}
         {{- end }}
+      {{- if $logsOn }}
       filelog:
         # Only read logs of the namespaces listed in collector.logs.namespaces (empty = every namespace).
         # Pod log directories are named <namespace>_<pod>_<uid>.
@@ -80,6 +96,7 @@ data:
             combine_with: "\n"
             max_log_size: 1048576
             force_flush_period: 2s
+      {{- end }}
       # Prometheus auto-scrape: any pod with the standard annotations
       #   prometheus.io/scrape: "true"
       #   prometheus.io/port:   "9090"
@@ -181,7 +198,7 @@ data:
         {{- else if eq .Values.mode "hosted" }}
         headers:
           x-nebulens-key: "${env:NEBULENS_INGEST_KEY}"
-        {{- else if .Values.auth.token }}
+        {{- else if $localAuth }}
         headers:
           Authorization: "Bearer ${env:NEBULENS_TOKEN}"
         {{- end }}
@@ -195,7 +212,7 @@ data:
         metrics: { receivers: [otlp, hostmetrics, kubeletstats, prometheus],
                    processors: [memory_limiter, {{ if $mns }}filter/metrics-ns, {{ end }}k8sattributes, resourcedetection, {{ if $clusterName }}resource/cluster, {{ end }}batch],
                    exporters: [otlphttp/nebulens] }
-        logs:    { receivers: [otlp, filelog],
+        logs:    { receivers: [otlp{{ if $logsOn }}, filelog{{ end }}],
                    processors: [memory_limiter, filter/noise, k8sattributes, resourcedetection, {{ if $clusterName }}resource/cluster, {{ end }}batch],
                    exporters: [otlphttp/nebulens] }
 ---
@@ -299,7 +316,10 @@ spec:
               valueFrom: { secretKeyRef: { name: {{ required "hosted.collectorKeySecret is required when mode=hosted and collector.enabled=true (or set collector.enabled=false)" .Values.hosted.collectorKeySecret }}, key: {{ .Values.hosted.collectorKeyKey }} } }
             {{- else if .Values.auth.existingSecret }}
             - name: NEBULENS_TOKEN
-              valueFrom: { secretKeyRef: { name: {{ .Values.auth.existingSecret }}, key: {{ .Values.auth.existingSecretTokenKey }} } }
+              valueFrom: { secretKeyRef: { name: {{ .Values.auth.existingSecret }}, key: {{ if $ingestFromSecret }}{{ .Values.auth.existingSecretIngestKey }}{{ else }}{{ .Values.auth.existingSecretTokenKey }}{{ end }} } }
+            {{- else if .Values.auth.ingestToken }}
+            - name: NEBULENS_TOKEN
+              valueFrom: { secretKeyRef: { name: {{ include "nebulens.fullname" . }}-auth, key: ingestToken } }
             {{- else if .Values.auth.token }}
             - name: NEBULENS_TOKEN
               valueFrom: { secretKeyRef: { name: {{ include "nebulens.fullname" . }}-auth, key: token } }
@@ -309,11 +329,15 @@ spec:
             - { name: otlp-http, containerPort: 4319 }
           volumeMounts:
             - { name: config, mountPath: /etc/otel }
+            {{- if $logsOn }}
             - { name: varlog, mountPath: /var/log, readOnly: true }
+            {{- end }}
           resources: {{- toYaml .Values.collector.resources | nindent 12 }}
       volumes:
         - { name: config, configMap: { name: {{ include "nebulens.fullname" . }}-collector } }
+        {{- if $logsOn }}
         - { name: varlog, hostPath: { path: /var/log } }
+        {{- end }}
 ---
 apiVersion: v1
 kind: Service
@@ -376,7 +400,7 @@ data:
         {{- else if eq .Values.mode "hosted" }}
         headers:
           x-nebulens-key: "${env:NEBULENS_INGEST_KEY}"
-        {{- else if .Values.auth.token }}
+        {{- else if $localAuth }}
         headers:
           Authorization: "Bearer ${env:NEBULENS_TOKEN}"
         {{- end }}
@@ -427,7 +451,11 @@ spec:
           {{- else if .Values.auth.existingSecret }}
           env:
             - name: NEBULENS_TOKEN
-              valueFrom: { secretKeyRef: { name: {{ .Values.auth.existingSecret }}, key: {{ .Values.auth.existingSecretTokenKey }} } }
+              valueFrom: { secretKeyRef: { name: {{ .Values.auth.existingSecret }}, key: {{ if $ingestFromSecret }}{{ .Values.auth.existingSecretIngestKey }}{{ else }}{{ .Values.auth.existingSecretTokenKey }}{{ end }} } }
+          {{- else if .Values.auth.ingestToken }}
+          env:
+            - name: NEBULENS_TOKEN
+              valueFrom: { secretKeyRef: { name: {{ include "nebulens.fullname" . }}-auth, key: ingestToken } }
           {{- else if .Values.auth.token }}
           env:
             - name: NEBULENS_TOKEN

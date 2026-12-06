@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.40
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.40 registry.example.com/nebulens:11.9.40
-docker push registry.example.com/nebulens:11.9.40
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.41
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.41 registry.example.com/nebulens:11.9.41
+docker push registry.example.com/nebulens:11.9.41
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.40
-docker save ghcr.io/nebulens-dev/nebulens:11.9.40 | gzip > nebulens-11.9.40.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.41
+docker save ghcr.io/nebulens-dev/nebulens:11.9.41 | gzip > nebulens-11.9.41.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.40.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.40.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.40.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.41.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.41.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.41.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.40 \
+  --set-string image.tag=11.9.41 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.40 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.41 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -204,6 +204,9 @@ Rules apply to SSO sessions only, matched against the group claim in `NEBULENS_O
 
 - **The API is same-origin only.** `/api/*` sends no CORS headers, so a page on another site (or another host under the same parent domain) cannot read NebuLens data with a signed-in user's session. Only `/v1/*` (OTLP ingest) accepts cross-origin browser requests, for browser RUM, and it still requires the ingest token.
 - **Response headers:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive `Permissions-Policy`, and `Strict-Transport-Security` over HTTPS (also behind a proxy when `NEBULENS_TRUST_PROXY=1` and it sends `X-Forwarded-Proto: https`). Set `NEBULENS_ALLOW_FRAMING=1` only if you embed NebuLens in another page. A Content-Security-Policy is not set yet: the UI builds styles inline, so a policy that actually protects needs testing in a real browser first.
+- **Internal addresses are blocked for outbound checks.** Synthetic checks and an AI endpoint entered in Settings refuse loopback, private (RFC 1918), CGNAT and in-cluster addresses, and always refuse cloud metadata addresses. The name is resolved once and the connection goes to that checked address, and redirects are re-checked. Set `NEBULENS_ALLOW_PRIVATE_TARGETS=1` to monitor internal URLs or use a local Ollama from Settings.
+- **Environment-restricted users (Pro)** can read only the pages that can be limited to their environments (traces, metrics, services, stats, logs, environments). Other pages answer 403 for them.
+- **The collector** authenticates with `auth.ingestToken` when you set one, so a compromised node cannot use the admin token. `collector.logs.enabled=false` drops the `/var/log` mount.
 - **The container runs as uid 1000**, not root, and has a health check. Dependencies are pinned and scanned on every release.
 
 ## Integrations catalog (v9)

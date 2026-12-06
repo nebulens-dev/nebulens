@@ -1,0 +1,108 @@
+"""The bundled collector writes telemetry, so it must carry the ingest token (never the admin token) and mount the node's
+/var/log only when it reads container logs. Renders the chart with `helm template`; skipped where helm is missing.
+
+    python -m pytest tests/test_chart_collector.py -q
+"""
+import pathlib, shutil, subprocess
+import pytest
+yaml = pytest.importorskip("yaml")
+
+CHART = pathlib.Path(__file__).resolve().parent.parent / "helm" / "nebulens"
+pytestmark = pytest.mark.skipif(not shutil.which("helm"), reason="helm not installed")
+ADMIN, INGEST = "admin-token-" + "a" * 32, "ingest-token-" + "b" * 32
+
+
+def render(*sets):
+    cmd = ["helm", "template", "nb", str(CHART), "-n", "observability"]
+    for s in sets:
+        cmd += ["--set", s]
+    out = subprocess.run(cmd, capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    return [d for d in yaml.safe_load_all(out.stdout) if d]
+
+
+def pick(docs, kind, suffix):
+    return next(d for d in docs if d["kind"] == kind and d["metadata"]["name"].endswith(suffix))
+
+
+def token_ref(workload):
+    env = {e["name"]: e for e in workload["spec"]["template"]["spec"]["containers"][0].get("env", [])}
+    return env["NEBULENS_TOKEN"]["valueFrom"]["secretKeyRef"]
+
+
+def secret_values(docs):
+    return pick(docs, "Secret", "-auth")["stringData"]
+
+
+def both(docs):
+    return (pick(docs, "DaemonSet", "-collector"), pick(docs, "Deployment", "-cluster-collector"))
+
+
+def test_collector_uses_the_ingest_token_when_there_is_one():
+    docs = render(f"auth.token={ADMIN}", f"auth.ingestToken={INGEST}")
+    for w in both(docs):
+        ref = token_ref(w)
+        assert ref["key"] == "ingestToken" and ref["name"].endswith("-auth"), ref
+    assert secret_values(docs)["token"] == ADMIN and secret_values(docs)["ingestToken"] == INGEST
+
+
+def test_collector_falls_back_to_the_only_token_there_is():
+    docs = render(f"auth.token={ADMIN}")
+    for w in both(docs):
+        assert token_ref(w)["key"] == "token"
+
+
+def test_ingest_token_alone_is_enough_to_send():
+    docs = render(f"auth.ingestToken={INGEST}", "auth.allowNoAuth=true")
+    for w in both(docs):
+        assert token_ref(w)["key"] == "ingestToken"
+    cm = yaml.safe_load(pick(docs, "ConfigMap", "-collector")["data"]["config.yaml"])
+    assert cm["exporters"]["otlphttp/nebulens"]["headers"]["Authorization"] == "Bearer ${env:NEBULENS_TOKEN}"
+
+
+def test_existing_secret_uses_its_ingest_key_when_told_it_has_one():
+    plain = render("auth.existingSecret=my-tokens")
+    for w in both(plain):
+        assert token_ref(w) == {"name": "my-tokens", "key": "token"}          # nothing says the ingest key exists: unchanged
+    ingest = render("auth.existingSecret=my-tokens", "auth.existingSecretHasIngestKey=true", "auth.existingSecretIngestKey=ing")
+    for w in both(ingest):
+        assert token_ref(w) == {"name": "my-tokens", "key": "ing"}
+    cm = yaml.safe_load(pick(ingest, "ConfigMap", "-collector")["data"]["config.yaml"])
+    assert "headers" in cm["exporters"]["otlphttp/nebulens"]                 # the header used to be left out for an existingSecret
+
+
+def test_the_admin_token_value_never_reaches_a_collector_object():
+    docs = render(f"auth.token={ADMIN}", f"auth.ingestToken={INGEST}")
+    for d in docs:
+        if d["metadata"]["name"].endswith("collector") or d["metadata"]["name"].endswith("cluster-collector"):
+            assert ADMIN not in yaml.safe_dump(d)
+
+
+def host_paths(ds):
+    return [v for v in ds["spec"]["template"]["spec"].get("volumes", []) if "hostPath" in v]
+
+
+def test_var_log_is_mounted_by_default_because_logs_are_collected():
+    docs = render(f"auth.token={ADMIN}")
+    ds = pick(docs, "DaemonSet", "-collector")
+    assert [v["hostPath"]["path"] for v in host_paths(ds)] == ["/var/log"]
+    cfg = yaml.safe_load(pick(docs, "ConfigMap", "-collector")["data"]["config.yaml"])
+    assert "filelog" in cfg["receivers"] and "filelog" in cfg["service"]["pipelines"]["logs"]["receivers"]
+
+
+def test_no_host_mount_when_container_logs_are_off():
+    docs = render(f"auth.token={ADMIN}", "collector.logs.enabled=false")
+    ds = pick(docs, "DaemonSet", "-collector")
+    assert not host_paths(ds)
+    c = ds["spec"]["template"]["spec"]["containers"][0]
+    assert all(m["name"] != "varlog" for m in c["volumeMounts"])
+    cfg = yaml.safe_load(pick(docs, "ConfigMap", "-collector")["data"]["config.yaml"])
+    assert "filelog" not in cfg["receivers"] and cfg["service"]["pipelines"]["logs"]["receivers"] == ["otlp"]
+    assert "otlp" in cfg["service"]["pipelines"]["traces"]["receivers"]       # everything else is untouched
+
+
+@pytest.mark.parametrize("overlay", sorted(p.name for p in CHART.glob("values-*.yaml")))
+def test_every_overlay_still_renders(overlay):
+    out = subprocess.run(["helm", "template", "nb", str(CHART), "-n", "observability", "-f", str(CHART / overlay),
+                          "--set", f"auth.token={ADMIN}"], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr

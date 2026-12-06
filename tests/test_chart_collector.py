@@ -106,3 +106,15 @@ def test_every_overlay_still_renders(overlay):
     out = subprocess.run(["helm", "template", "nb", str(CHART), "-n", "observability", "-f", str(CHART / overlay),
                           "--set", f"auth.token={ADMIN}"], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
+
+
+def host_scrapers(*sets):
+    docs = render(f"auth.token={ADMIN}", *sets)
+    cfg = yaml.safe_load(pick(docs, "ConfigMap", "-collector")["data"]["config.yaml"])
+    return cfg["receivers"]["hostmetrics"]["scrapers"]
+
+
+def test_host_filesystem_utilization_is_collected_so_the_host_dashboard_and_disk_alert_get_data():
+    fs = host_scrapers()["filesystem"]
+    assert fs["metrics"]["system.filesystem.utilization"] == {"enabled": True}
+    assert host_scrapers("collector.hostUtilization=false")["filesystem"] == {}      # the documented way to save the series

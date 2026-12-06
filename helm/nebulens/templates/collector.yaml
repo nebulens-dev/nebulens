@@ -45,6 +45,10 @@ data:
           memory:
             metrics:
               system.memory.utilization: { enabled: true }    # off by default in the collector; the UI's host memory gauge needs it
+          {{- else if and $hu (eq . "filesystem") }}
+          filesystem:
+            metrics:
+              system.filesystem.utilization: { enabled: true }  # off by default in the collector; the Host dashboard and the "Filesystem above 90%" alert need it
           {{- else }}
           {{ . }}: {}
           {{- end }}

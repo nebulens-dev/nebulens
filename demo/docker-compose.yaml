@@ -1,6 +1,6 @@
 services:
   nebulens:
-    image: ghcr.io/nebulens-dev/nebulens:11.9.41
+    image: ghcr.io/nebulens-dev/nebulens:11.9.42
     ports: ["4318:4318"]
     volumes: [nebulens_data:/data]
     environment:

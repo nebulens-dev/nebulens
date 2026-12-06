@@ -5,6 +5,7 @@
 > **v11.9.39** — chart `0.4.49`.
 >
 > - Settings > AI assistant now has presets for Google Gemini, Mistral, xAI (Grok), DeepSeek, OpenRouter, Together AI and Azure OpenAI, next to Claude, OpenAI, Groq and Ollama. Models stay editable.
+> - Fixed: the Logs page Groups tab (group by service and others) failed with "unknown query parameter(s): limit" since 11.9.32.
 
 > **v11.9.38** — chart `0.4.48`.
 >

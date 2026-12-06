@@ -1,7 +1,15 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.39`
-> Read the **Behaviour changes** under 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.40`
+> Read the **Behaviour changes** under 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
 >
+> **v11.9.40** — chart `0.4.50`.
+>
+> - New: **Ask NebuLens usage**, on the free and the Pro edition. Every AI answer is now recorded (time, who asked, model, tokens in and out, success or failure, whether the rule-based analysis took over). The question and the answer are not stored. Tokens are the AI provider's own counts; a provider that reports none shows as "not reported", not as zero.
+> - `GET /api/assistant/usage` returns today, 7 days and 30 days: answers used, the Community allowance left ("unlimited" on Pro), tokens, and the split by provider and model. Viewers can read it; the per-user split is for admins. Settings > AI assistant and the Ask NebuLens footer show the same numbers ("X of Y free answers left today", tokens today).
+> - New metrics under the service `nebulens-assistant`: `nebulens.assistant.answers`, `.failures`, `.failure_rate`, `.answers.today`, `.tokens.input`, `.tokens.output`, `.tokens.total`, `.tokens.today`, `.quota.remaining`, `.quota.used_percent`. They are computed from the usage log, so nothing is ingested and nothing appears under your own LLM integration.
+> - New dashboard **NebuLens AI · Usage** (added once, from the new free "NebuLens AI usage" integration; it does not use up your Community dashboards, and if you uninstall it, it stays uninstalled) and four alert templates: free AI answers nearly used up (over 80%), free AI answers used up, Ask NebuLens failing, and token spike. Rules made from the templates use your alert allowance like any other template; none are created for you. On Pro the allowance alerts never fire (unlimited).
+> - **Behaviour changes**: one new table (`assistant_usage`, rows kept 40 days) is created on the first start; the Dashboards list gains the new dashboard the first time it is opened. Installs with no AI model configured record nothing (the rule-based analysis is not logged). `POST /api/assistant` responses are unchanged.
+
 > **v11.9.39** — chart `0.4.49`.
 >
 > - Settings > AI assistant now has presets for Google Gemini, Mistral, xAI (Grok), DeepSeek, OpenRouter, Together AI and Azure OpenAI, next to Claude, OpenAI, Groq and Ollama. Models stay editable.

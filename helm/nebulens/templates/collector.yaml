@@ -218,7 +218,8 @@ rules:
     resources: [configmaps]
     resourceNames: [aws-auth]
     verbs: [get]
-  {{- if ne (.Values.collector.nodeProxyAccess | toString) "false" }}
+  {{- $proxy := .Values.collector.nodeProxyAccess | toString }}
+  {{- if or (eq $proxy "true") (and (ne $proxy "false") (semverCompare "<1.33.0-0" .Capabilities.KubeVersion.Version)) }}
   # The kubelet's pod list, needed for the "% of limit" metrics on Kubernetes older than 1.33 (newer clusters accept
   # nodes/pods above). nodes/proxy reaches the whole kubelet API: set collector.nodeProxyAccess=false where you can.
   - apiGroups: [""]

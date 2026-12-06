@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.31"
+  tag: "11.9.32"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:
@@ -69,9 +69,10 @@ license:
   key: ""                   # or paste the key here (the chart stores it in a Secret); never commit it to git
 
 auth:
-  # Optional bearer token enforced on /v1/* and /api/*.
-  # Leave empty to disable auth (dev/internal only).
+  # Bearer token enforced on /v1/* and /api/*. A first install needs one:  --set auth.token=$(openssl rand -hex 24)
   token: ""
+  # Set true to install without any authentication (anyone who can reach NebuLens is then an admin; local trials only).
+  allowNoAuth: false
   # Optional separate token that may ONLY write telemetry (/v1/*). Recommended once SSO is on, so apps and
   # collectors never hold an admin credential. When empty, NEBULENS_TOKEN (auth.token) is also the ingest token.
   ingestToken: ""
@@ -212,12 +213,15 @@ collector:
   # collector 0.111.0: container.cpu.usage, k8s.node.cpu.usage, k8s.container.cpu_request_utilization,
   # k8s.container.memory_request_utilization, k8s.pod.cpu_limit_utilization, k8s.pod.memory_limit_utilization,
   # container.uptime, k8s.pod.uptime, k8s.node.uptime. A name the collector does not know stops it from starting.
-  # nodes/proxy lets the collector use the whole kubelet API. On Kubernetes 1.33+ it is not needed: set false.
-  nodeProxyAccess: true
+  # nodes/proxy lets the collector use the whole kubelet API. "auto" grants it only below Kubernetes 1.33, which needs it
+  # for the "% of limit" metrics; true or false decides it yourself.
+  nodeProxyAccess: auto
   kubeletMetrics:
     - k8s.pod.cpu.usage
     - k8s.container.cpu_limit_utilization
     - k8s.container.memory_limit_utilization
+    - k8s.container.cpu_request_utilization
+    - k8s.container.memory_request_utilization
   # Send this cluster's telemetry to a NebuLens console in ANOTHER cluster instead of the in-cluster server.
   # In the console, open Clusters -> Add cluster to get the endpoint and the token for this cluster.
   remote:

@@ -1,7 +1,31 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.31`
-> Read the **Behaviour changes** under 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.32`
+> Read the **Behaviour changes** under 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
 >
+> **v11.9.32** — chart `0.4.42`. Removing environments, and the rest of the open items from end-to-end testing.
+>
+> **Behaviour changes**
+> - **Removed environments stay removed.** Both "Remove from list" and "Remove and delete its data" now take effect at once and are not undone by
+>   telemetry that keeps arriving (it is still stored). Removed environments are listed under the Environments page with a **Restore** button.
+>   Environments removed before this upgrade need removing once more.
+> - **One deployment, one environment.** Logs and Kubernetes metrics that carry no `deployment.environment` now take the one reported by the same
+>   service, or by its namespace, when there is exactly one. Data stored earlier keeps its old environment. Turn off with `env.NEBULENS_ENV_INHERIT=0`.
+> - **A first install needs a token:** `--set auth.token=$(openssl rand -hex 24)`, or `--set auth.allowNoAuth=true` for a local trial. Upgrades are
+>   not affected; tools that render the chart as a fresh install (Argo CD, `helm template`) need one of the two.
+> - **`collector.nodeProxyAccess` now defaults to `auto`:** `nodes/proxy` is granted only below Kubernetes 1.33.
+> - Dashboard panels need a title or a source, and saved views refuse unknown fields.
+> - The collector also gathers the two "% of request" container metrics used by the Capacity dashboards.
+>
+> **Fixes**
+> - Log search understands quoted phrases and `key="two words"`; the CSV export is sent in blocks and no longer takes about a minute for 36,000 rows.
+> - Ask narrows to a namespace you name, and answers "what depends on <service>".
+> - PromQL accepts underscore metric names, adds Kubernetes labels, and says plainly when a function is not supported.
+> - Service map: windows under 5 minutes no longer time out on a busy database, and the banner says when only the newest minutes are missing.
+> - Kubernetes page: no duplicate workloads for data that arrived without a namespace, static pods count as one workload, and the overview count
+>   matches the list.
+> - An SLO with no traffic shows "no data". NUL characters inside dashboards or views are refused, requests refused for them are still audited, and
+>   a broken unicode character no longer rejects an ingest batch.
+
 > **v11.9.31** — chart `0.4.41`. Two fixes from testing the free edition.
 >
 > - **Free edition dashboard limit:** after a server restart, dashboards that came with an integration counted against the limit of 10, so you could

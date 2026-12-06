@@ -2,8 +2,8 @@ apiVersion: v2
 name: nebulens
 description: NebuLens - OpenTelemetry-native personal observability platform
 type: application
-version: 0.4.52
-appVersion: "11.9.42"
+version: 0.4.53
+appVersion: "11.9.43"
 keywords: [observability, opentelemetry, tracing, logs, metrics, apm]
 home: https://github.com/nebulens-dev/nebulens
 maintainers:

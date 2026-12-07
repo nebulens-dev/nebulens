@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%238b5cf6%27/%3E%3Cstop offset=%271%27 stop-color=%27%233d6df2%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%277%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272.8%27 fill=%27white%27/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0b14">
+<title>Terms of use · NebuLens</title>
+<meta name="description" content="Terms for using nebulens.dev and the NebuLens software.">
+<link rel="canonical" href="https://nebulens.dev/terms.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Standalone page chrome: same tokens as the home page. Absolute asset paths so it also works as a 404 on any URL. */
+:root{
+  color-scheme:dark;
+  --bg:#0a0b14; --bg-2:#0f1120; --panel:#141729; --line:#262a44; --line-2:#343a5c;
+  --text:#e8e9f5; --muted:#a3a7c4; --dim:#8286ac;
+  --accent:#8b7cf6; --accent-2:#bcb2fd; --glow:rgba(139,124,246,.32);
+  --display:"Sora","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  --max:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--max);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.02em}
+p{margin:0}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;font:600 15px var(--body);text-decoration:none;border:1px solid var(--line-2);color:var(--text);background:transparent;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:#6f5fe6;border-color:#6f5fe6;color:#fff;box-shadow:0 8px 30px var(--glow)}
+.btn.primary:hover{background:#7d6ef0}
+nav.top{position:sticky;top:0;z-index:20;background:rgba(10,11,20,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 19px var(--display);letter-spacing:-.01em}
+.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#8b5cf6,#3d6df2);display:grid;place-items:center;box-shadow:0 0 14px var(--glow);flex:none}
+.mark svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.mark .core{fill:#fff;stroke:none}.mark .glint{stroke-width:1.6;opacity:.85}
+.links{display:flex;gap:24px;font-size:15px;color:var(--muted);margin-left:auto}
+.links a{text-decoration:none}.links a:hover{color:var(--text)}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(600px 380px at 78% 42%,rgba(139,124,246,.18),transparent 70%),radial-gradient(500px 300px at 12% 10%,rgba(61,109,242,.12),transparent 70%)}
+.hero .wrap{padding-block:110px 120px}
+.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.06;font-weight:700;margin-top:18px}
+.hero h1 em{font-style:normal;color:var(--accent-2)}
+.hero .lede{font-size:19px;color:var(--muted);margin-top:22px;max-width:34em}
+.cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.code{font:500 clamp(72px,16vw,180px)/1 var(--mono);color:rgba(188,178,253,.16);letter-spacing:-.04em;margin-bottom:-.1em;user-select:none}
+footer{padding-block:36px;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;align-items:center}
+footer .fl{display:flex;gap:6px 22px;flex-wrap:wrap}
+footer a{text-decoration:none}footer a:hover{color:var(--text)}
+@media (max-width:640px){nav.top .wrap{flex-wrap:wrap;height:auto;padding-block:8px;gap:8px 16px}.links{flex-basis:100%;order:3;margin-left:0;gap:18px}.hero .wrap{padding-block:64px 72px}}
+.tpl-banner{background:rgba(233,171,62,.12);border-bottom:1px solid rgba(233,171,62,.5);color:#f1c06a;font:500 13px/1.5 var(--mono);text-align:center;padding:10px 16px}
+.doc{max-width:760px;margin:0 auto;padding-block:64px 96px}
+.doc h1{font-size:clamp(32px,5vw,48px);line-height:1.1;font-weight:700;margin-top:14px}
+.doc .meta{color:var(--dim);font:500 13px var(--mono);margin-top:14px}
+.doc h2{font-size:clamp(20px,2.6vw,26px);margin-top:44px}
+.doc h3{font-size:18px;margin-top:28px}
+.doc p,.doc li{color:var(--muted);margin-top:12px}
+.doc ul,.doc ol{padding-left:22px;margin:0}
+.doc a{color:var(--accent-2);text-underline-offset:3px}
+.doc .ph{border:1px dashed var(--line-2);border-radius:10px;padding:14px 16px;background:var(--bg-2)}
+.doc nav.toc{margin-top:32px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.doc nav.toc ol{margin-top:6px}.doc nav.toc li{margin-top:6px}
+</style>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="NebuLens home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle class="core" cx="12" cy="12" r="3"/><path class="glint" d="M7.6 9.4a5 5 0 0 1 2.6-2.5"/></svg></span>NebuLens</a>
+    <div class="links"><a href="/">Home</a><a href="/compare.html">Compare</a><a href="/pricing.html">Pricing</a><a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Docs</a></div>
+  </div>
+</nav>
+<main id="main" tabindex="-1">
+  <article class="wrap doc">
+    <span class="eyebrow">Terms</span>
+    <h1>Terms of use</h1>
+    <p class="meta">Last updated: December 8, 2026</p>
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#s1">About these terms</a></li><li><a href="#s2">The software and plans</a></li><li><a href="#s3">Early-stage software, no warranty</a></li><li><a href="#s4">Prices and paying</a></li><li><a href="#s5">Limit of liability</a></li><li><a href="#s6">Names and comparisons</a></li><li><a href="#s7">Governing law</a></li><li><a href="#s8">Changes and contact</a></li></ol></nav>
+<h2 id="s1">About these terms</h2>
+<p>These terms cover this website and the documentation. NebuLens is a product of Syed Ammar Suhail, a sole proprietor in Canada (&ldquo;I&rdquo;). The NebuLens software itself is licensed under the <a href="https://github.com/nebulens-dev/nebulens/blob/main/LICENSE">Business Source License 1.1</a>, which is the legal licence for using it. If anything here conflicts with that licence, the licence wins for the software.</p>
+<h2 id="s2">The software and plans</h2>
+<ul><li><b>Community</b> is free to self-host within the limits shown on the pricing page.</li><li><b>Pro</b> and <b>Enterprise</b> features need a licence key. You may not remove, disable or bypass the licence check or the Community limits.</li><li><b>Trial keys</b> are for evaluating Pro features, not for production use. I may decline, shorten or end a trial, and a trial ends on its expiry date.</li><li>The software is not offered to third parties as a commercial observability service, and may not be embedded in a competing product, as the licence describes.</li></ul>
+<h2 id="s3">Early-stage software, no warranty</h2>
+<p>NebuLens is early-stage software. It is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;, without warranties of any kind, to the extent the law allows. Support is by email on a best-effort basis, with no guaranteed response time, uptime guarantee or service level unless we agree one in writing. You are responsible for your own backups, for sizing your disks and for testing before you rely on it in production.</p>
+<h2 id="s4">Prices and paying</h2>
+<p>Prices on the website are for information and can change. A paid licence is agreed in a written quote or order, which will state the price, taxes, payment terms and any refund terms. Prices are in US dollars. Taxes such as GST/HST are extra where they apply.</p>
+<h2 id="s5">Limit of liability</h2>
+<p>To the extent permitted by law, I am not liable for indirect or consequential loss, lost profits, lost data or business interruption arising from your use of NebuLens or this website. My total liability for any claim is limited to the amount you paid me in the 12 months before the claim, or CAD 100 if you paid nothing. Nothing here limits liability that cannot be limited by law.</p>
+<h2 id="s6">Names and comparisons</h2>
+<p>NebuLens is the name of this product. Other product names, such as Datadog, Grafana, New Relic and Coroot, belong to their owners and are used only to describe them. Comparisons are based on public sources dated on the page, may become out of date, and are not endorsed by those companies.</p>
+<h2 id="s7">Governing law</h2>
+<p>These terms are governed by the laws of the Province of Ontario and the federal laws of Canada that apply there. Courts in Ontario have jurisdiction, unless the law gives you the right to go elsewhere.</p>
+<h2 id="s8">Changes and contact</h2>
+<p>I may update these terms and will change the date above when I do. Questions: <a href="mailto:sales@nebulens.dev">sales@nebulens.dev</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="NebuLens home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle class="core" cx="12" cy="12" r="3"/><path class="glint" d="M7.6 9.4a5 5 0 0 1 2.6-2.5"/></svg></span>NebuLens</a>
+    <div class="fl">
+      <a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Getting started</a>
+      <a href="https://github.com/nebulens-dev/nebulens/blob/main/LICENSE">License (BSL 1.1)</a>
+      <span>© 2026 Syed Ammar Suhail, Canada</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

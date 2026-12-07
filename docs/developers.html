@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NebuLens">
 <meta property="og:title" content="NebuLens for Developers">
-<meta property="og:description" content="Self-hosted, OpenTelemetry-native observability on Postgres. No ClickHouse, no SaaS, works air-gapped.">
+<meta property="og:description" content="Self-hosted, OpenTelemetry-native observability on Postgres. No ClickHouse, no SaaS, runs entirely on your own infrastructure.">
 <meta property="og:url" content="https://nebulens.dev/developers.html">
 <meta property="og:image" content="https://nebulens.dev/img/og-card.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,8 +19,7 @@
 <meta property="og:image:alt" content="NebuLens: observability that stays inside your network">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://nebulens.dev/developers.html">
-<meta name="description" content="Self-hosted, OpenTelemetry-native observability on Postgres. No ClickHouse, no SaaS, works air-gapped.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Self-hosted, OpenTelemetry-native observability on Postgres. No ClickHouse, no SaaS, runs entirely on your own infrastructure.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap">
@@ -127,6 +126,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
   <h1>Observability you can install before your coffee cools.<span class="cur" aria-hidden="true"></span></h1>
   <p class="lede">NebuLens is a self-hosted OpenTelemetry backend with a UI that's actually nice to use. One container, one port, one environment variable in your app. Traces, logs and metrics show up seconds later.</p>
   <div class="envline"><small># the whole integration, for any OpenTelemetry SDK</small><span class="k">OTEL_EXPORTER_OTLP_ENDPOINT</span>=<span class="s">http://nebulens:4318</span></div>
+  <div class="envline"><small># ingest needs your token (the same token as the login)</small><span class="k">OTEL_EXPORTER_OTLP_HEADERS</span>=<span class="s">"Authorization=Bearer &lt;your token&gt;"</span></div>
   <div class="row"><a class="btn p" href="#install">$ install</a><a class="btn" href="https://github.com/nebulens-dev/nebulens">view source</a></div>
 </div></header>
 
@@ -180,16 +180,19 @@ opentelemetry-bootstrap -a install
 
 <span class="k">OTEL_SERVICE_NAME</span>=<span class="s">checkout</span> \
 <span class="k">OTEL_EXPORTER_OTLP_ENDPOINT</span>=<span class="s">http://nebulens:4318</span> \
+<span class="k">OTEL_EXPORTER_OTLP_HEADERS</span>=<span class="s">"Authorization=Bearer &lt;your token&gt;"</span> \
 <span class="k">OTEL_EXPORTER_OTLP_PROTOCOL</span>=<span class="s">http/protobuf</span> \
 opentelemetry-instrument python app.py</pre></div>
     <div class="panel" role="tabpanel" id="l-node" aria-labelledby="tl-node" hidden><button class="copy" type="button">copy</button><pre>npm install @opentelemetry/auto-instrumentations-node
 
 <span class="k">OTEL_SERVICE_NAME</span>=<span class="s">cart</span> \
 <span class="k">OTEL_EXPORTER_OTLP_ENDPOINT</span>=<span class="s">http://nebulens:4318</span> \
+<span class="k">OTEL_EXPORTER_OTLP_HEADERS</span>=<span class="s">"Authorization=Bearer &lt;your token&gt;"</span> \
 node --require @opentelemetry/auto-instrumentations-node/register app.js</pre></div>
     <div class="panel" role="tabpanel" id="l-java" aria-labelledby="tl-java" hidden><button class="copy" type="button">copy</button><pre><span class="c"># download opentelemetry-javaagent.jar from the OpenTelemetry releases page</span>
 <span class="k">OTEL_SERVICE_NAME</span>=<span class="s">orders</span> \
 <span class="k">OTEL_EXPORTER_OTLP_ENDPOINT</span>=<span class="s">http://nebulens:4318</span> \
+<span class="k">OTEL_EXPORTER_OTLP_HEADERS</span>=<span class="s">"Authorization=Bearer &lt;your token&gt;"</span> \
 <span class="k">OTEL_EXPORTER_OTLP_PROTOCOL</span>=<span class="s">http/protobuf</span> \
 java -javaagent:opentelemetry-javaagent.jar -jar orders.jar</pre></div>
     <div class="panel" role="tabpanel" id="l-go" aria-labelledby="tl-go" hidden><button class="copy" type="button">copy</button><pre><span class="c">// go get go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp</span>
@@ -198,7 +201,7 @@ tp := sdktrace.NewTracerProvider(sdktrace.WithBatcher(exp))
 otel.SetTracerProvider(tp)
 
 <span class="c">// run with</span>
-<span class="k">OTEL_SERVICE_NAME</span>=<span class="s">pricing</span> <span class="k">OTEL_EXPORTER_OTLP_ENDPOINT</span>=<span class="s">http://nebulens:4318</span> ./pricing</pre></div>
+<span class="k">OTEL_SERVICE_NAME</span>=<span class="s">pricing</span> <span class="k">OTEL_EXPORTER_OTLP_ENDPOINT</span>=<span class="s">http://nebulens:4318</span> <span class="k">OTEL_EXPORTER_OTLP_HEADERS</span>=<span class="s">"Authorization=Bearer &lt;your token&gt;"</span> ./pricing</pre></div>
     <div class="panel" role="tabpanel" id="l-k8s" aria-labelledby="tl-k8s" hidden><button class="copy" type="button">copy</button><pre><span class="c"># every app in every namespace, no code and no restart (eBPF, one agent per node)</span>
 helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set ebpf.enabled=true
 

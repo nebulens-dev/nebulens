@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NebuLens">
 <meta property="og:title" content="NebuLens">
-<meta property="og:description" content="NebuLens: self-hosted, OpenTelemetry-native observability for regulated teams. Traces, logs, metrics and a service map on Postgres: no ClickHouse, no SaaS, works air-gapped.">
+<meta property="og:description" content="NebuLens: self-hosted, OpenTelemetry-native observability for regulated teams. Traces, logs, metrics and a service map on Postgres: no ClickHouse, no SaaS, runs entirely on your own infrastructure.">
 <meta property="og:url" content="https://nebulens.dev/">
 <meta property="og:image" content="https://nebulens.dev/img/og-card.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,8 +19,7 @@
 <meta property="og:image:alt" content="NebuLens: observability that stays inside your network">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://nebulens.dev/">
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="NebuLens: self-hosted, OpenTelemetry-native observability for regulated teams. Traces, logs, metrics and a service map on Postgres: no ClickHouse, no SaaS, works air-gapped.">
+<meta name="description" content="NebuLens: self-hosted, OpenTelemetry-native observability for regulated teams. Traces, logs, metrics and a service map on Postgres: no ClickHouse, no SaaS, runs entirely on your own infrastructure.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -266,7 +265,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn" href="mailto:sales@nebulens.dev?subject=20-minute%20architecture%20call&body=Company%3A%0ACluster%20size%20(nodes)%3A%0AWhat%20you%20want%20to%20check%3A%0ATimes%20that%20suit%20you%20(with%20time%20zone)%3A%0A">Book a 20-minute call</a>
       </div>
-      <div class="facts"><span>One OTLP endpoint, :4318</span><span>Kubernetes or a single VM</span><span>SQLite or Postgres</span><a class="fact-gh" href="https://github.com/nebulens-dev/nebulens" aria-label="NebuLens on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><img src="https://img.shields.io/github/stars/nebulens-dev/nebulens?style=flat-square&amp;label=stars&amp;color=8b7cf6&amp;labelColor=141729" alt="GitHub stars" width="86" height="18" loading="lazy"></a></div>
+      <div class="facts"><span>One OTLP endpoint, :4318</span><span>Kubernetes or a single VM</span><span>SQLite or Postgres</span><a class="fact-gh" href="https://github.com/nebulens-dev/nebulens" aria-label="NebuLens on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a></div>
     </div>
 
     <div class="lens">
@@ -433,7 +432,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
       </ul>
     </div>
     <pre class="gate" aria-label="Output of the release check"><span class="h">$ bash scripts/release-check.sh</span>
-=== 1/7 tests ===         <span class="ok">381 passed</span>
+=== 1/7 tests ===         <span class="ok">all passing</span>
 === 2/7 dependencies ===  <span class="ok">No known vulnerabilities found</span>
 === 3/7 code scan ===     <span class="ok">0 high severity</span>
 === 4/7 secrets ===       <span class="ok">no secrets found</span>

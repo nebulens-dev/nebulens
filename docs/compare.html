@@ -196,6 +196,8 @@ header .wrap p{max-width:44em}
   <pre class="code">exporters:
   otlphttp/nebulens:
     endpoint: http://nebulens.observability:4318
+    headers:
+      Authorization: "Bearer <your token>"
 service:
   pipelines:
     traces:

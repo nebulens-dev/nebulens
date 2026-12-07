@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%238b5cf6%27/%3E%3Cstop offset=%271%27 stop-color=%27%233d6df2%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%277%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272.8%27 fill=%27white%27/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0b14">
+<title>Privacy notice · NebuLens</title>
+<meta name="description" content="How NebuLens and nebulens.dev handle information. The software is self-hosted and sends nothing to us.">
+<link rel="canonical" href="https://nebulens.dev/privacy.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Standalone page chrome: same tokens as the home page. Absolute asset paths so it also works as a 404 on any URL. */
+:root{
+  color-scheme:dark;
+  --bg:#0a0b14; --bg-2:#0f1120; --panel:#141729; --line:#262a44; --line-2:#343a5c;
+  --text:#e8e9f5; --muted:#a3a7c4; --dim:#8286ac;
+  --accent:#8b7cf6; --accent-2:#bcb2fd; --glow:rgba(139,124,246,.32);
+  --display:"Sora","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  --max:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--max);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.02em}
+p{margin:0}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;font:600 15px var(--body);text-decoration:none;border:1px solid var(--line-2);color:var(--text);background:transparent;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:#6f5fe6;border-color:#6f5fe6;color:#fff;box-shadow:0 8px 30px var(--glow)}
+.btn.primary:hover{background:#7d6ef0}
+nav.top{position:sticky;top:0;z-index:20;background:rgba(10,11,20,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 19px var(--display);letter-spacing:-.01em}
+.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#8b5cf6,#3d6df2);display:grid;place-items:center;box-shadow:0 0 14px var(--glow);flex:none}
+.mark svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.mark .core{fill:#fff;stroke:none}.mark .glint{stroke-width:1.6;opacity:.85}
+.links{display:flex;gap:24px;font-size:15px;color:var(--muted);margin-left:auto}
+.links a{text-decoration:none}.links a:hover{color:var(--text)}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(600px 380px at 78% 42%,rgba(139,124,246,.18),transparent 70%),radial-gradient(500px 300px at 12% 10%,rgba(61,109,242,.12),transparent 70%)}
+.hero .wrap{padding-block:110px 120px}
+.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.06;font-weight:700;margin-top:18px}
+.hero h1 em{font-style:normal;color:var(--accent-2)}
+.hero .lede{font-size:19px;color:var(--muted);margin-top:22px;max-width:34em}
+.cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.code{font:500 clamp(72px,16vw,180px)/1 var(--mono);color:rgba(188,178,253,.16);letter-spacing:-.04em;margin-bottom:-.1em;user-select:none}
+footer{padding-block:36px;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;align-items:center}
+footer .fl{display:flex;gap:6px 22px;flex-wrap:wrap}
+footer a{text-decoration:none}footer a:hover{color:var(--text)}
+@media (max-width:640px){nav.top .wrap{flex-wrap:wrap;height:auto;padding-block:8px;gap:8px 16px}.links{flex-basis:100%;order:3;margin-left:0;gap:18px}.hero .wrap{padding-block:64px 72px}}
+.tpl-banner{background:rgba(233,171,62,.12);border-bottom:1px solid rgba(233,171,62,.5);color:#f1c06a;font:500 13px/1.5 var(--mono);text-align:center;padding:10px 16px}
+.doc{max-width:760px;margin:0 auto;padding-block:64px 96px}
+.doc h1{font-size:clamp(32px,5vw,48px);line-height:1.1;font-weight:700;margin-top:14px}
+.doc .meta{color:var(--dim);font:500 13px var(--mono);margin-top:14px}
+.doc h2{font-size:clamp(20px,2.6vw,26px);margin-top:44px}
+.doc h3{font-size:18px;margin-top:28px}
+.doc p,.doc li{color:var(--muted);margin-top:12px}
+.doc ul,.doc ol{padding-left:22px;margin:0}
+.doc a{color:var(--accent-2);text-underline-offset:3px}
+.doc .ph{border:1px dashed var(--line-2);border-radius:10px;padding:14px 16px;background:var(--bg-2)}
+.doc nav.toc{margin-top:32px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.doc nav.toc ol{margin-top:6px}.doc nav.toc li{margin-top:6px}
+</style>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="NebuLens home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle class="core" cx="12" cy="12" r="3"/><path class="glint" d="M7.6 9.4a5 5 0 0 1 2.6-2.5"/></svg></span>NebuLens</a>
+    <div class="links"><a href="/">Home</a><a href="/compare.html">Compare</a><a href="/pricing.html">Pricing</a><a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Docs</a></div>
+  </div>
+</nav>
+<main id="main" tabindex="-1">
+  <article class="wrap doc">
+    <span class="eyebrow">Privacy</span>
+    <h1>Privacy notice</h1>
+    <p class="meta">Last updated: December 8, 2026</p>
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#s1">Who I am</a></li><li><a href="#s2">The NebuLens software</a></li><li><a href="#s3">This website</a></li><li><a href="#s4">When you contact me</a></li><li><a href="#s5">Your choices and rights</a></li><li><a href="#s6">Children</a></li><li><a href="#s7">Changes</a></li></ol></nav>
+<h2 id="s1">Who I am</h2>
+<p>NebuLens is a product of Syed Ammar Suhail, a sole proprietor in Canada. In this notice, &ldquo;I&rdquo; means Syed Ammar Suhail operating NebuLens. You can reach me at <a href="mailto:sales@nebulens.dev">sales@nebulens.dev</a>.</p>
+<h2 id="s2">The NebuLens software</h2>
+<p>NebuLens is self-hosted: you run it on your own servers, and the traces, logs, metrics and other data it collects stay there. The software does not send your telemetry, usage statistics or licence checks to me. Licence keys and trial keys are signed files that the software checks offline.</p><p>The software only makes outbound connections to places you set up yourself, such as alert webhooks, synthetic checks, an AI model provider you choose, your single sign-on provider and a syslog destination. I do not receive or have access to data inside your installation.</p>
+<h2 id="s3">This website</h2>
+<p>This site is a set of static pages. It has no accounts, no forms, no cookies, no advertising and no analytics scripts of its own.</p><ul><li>The pages currently load fonts from Google Fonts, so Google receives your IP address and browser details when a page loads. I plan to host the fonts myself.</li><li>The site is hosted on GitHub Pages. GitHub handles your requests under its own privacy statement and may keep standard server logs.</li><li>Links to GitHub and other sites are governed by those sites&rsquo; own policies.</li></ul>
+<h2 id="s4">When you contact me</h2>
+<p>If you email me, for example to ask a question or request a trial key, I receive your email address and whatever you choose to include, such as your name, your company and your install ID. The install ID is a random identifier shown in Settings &rarr; Plan; it does not contain personal data.</p><p>I use this only to reply, to issue and track trial and licence keys, and to keep a record of what I have agreed with you. I do not sell it or share it for marketing. My email provider processes the messages for me. I keep correspondence for up to 24 months after our last message, or longer where I must keep a billing record, and then delete it. You can ask me to delete it sooner.</p><p>GitHub issues and discussions are public, so please do not post private information there.</p>
+<h2 id="s5">Your choices and rights</h2>
+<p>Under Canadian privacy law you can ask to see the personal information I hold about you, ask me to correct it, ask me to delete it, or withdraw your consent to my using it. Write to <a href="mailto:sales@nebulens.dev">sales@nebulens.dev</a> and I will answer within 30 days. If you are not satisfied you can complain to the Office of the Privacy Commissioner of Canada.</p>
+<h2 id="s6">Children</h2>
+<p>NebuLens and this website are for businesses and are not directed at children.</p>
+<h2 id="s7">Changes</h2>
+<p>If this notice changes I will update the date above. For significant changes I will say so on the home page.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="NebuLens home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle class="core" cx="12" cy="12" r="3"/><path class="glint" d="M7.6 9.4a5 5 0 0 1 2.6-2.5"/></svg></span>NebuLens</a>
+    <div class="fl">
+      <a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Getting started</a>
+      <a href="https://github.com/nebulens-dev/nebulens/blob/main/LICENSE">License (BSL 1.1)</a>
+      <span>© 2026 Syed Ammar Suhail, Canada</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

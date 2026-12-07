@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.44"
+  tag: "11.9.45"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:

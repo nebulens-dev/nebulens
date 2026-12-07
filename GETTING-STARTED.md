@@ -45,13 +45,13 @@ Run every command below from this folder.
 and a vulnerability report on its [GitHub release](https://github.com/nebulens-dev/nebulens/releases):
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.46
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.47
 # optional: check the signature before you deploy
-cosign verify ghcr.io/nebulens-dev/nebulens:11.9.46   --certificate-identity-regexp '^https://github.com/nebulens-dev/nebulens/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/nebulens-dev/nebulens:11.9.47   --certificate-identity-regexp '^https://github.com/nebulens-dev/nebulens/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 The Helm chart uses this image by default. To use your own registry instead, mirror it
-(`docker tag ghcr.io/nebulens-dev/nebulens:11.9.46 registry.example.com/nebulens:11.9.46 && docker push registry.example.com/nebulens:11.9.46`)
+(`docker tag ghcr.io/nebulens-dev/nebulens:11.9.47 registry.example.com/nebulens:11.9.47 && docker push registry.example.com/nebulens:11.9.47`)
 and pass `--set image.repository=registry.example.com/nebulens`.
 
 No registry (air-gapped)? Save the image to a file and import it on each node: see [ON-PREM.md](ON-PREM.md) section 1.
@@ -79,7 +79,7 @@ TOKEN=<the token from step 4>
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=ghcr.io/nebulens-dev/nebulens \
-  --set-string image.tag=11.9.46 --set image.pullPolicy=Always \
+  --set-string image.tag=11.9.47 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set collector.traceSamplingPercent=100 \
@@ -98,7 +98,7 @@ agent (here 10 every 5 minutes); everything else stays on eBPF with no restart.
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml -f helm/nebulens/values-full.yaml \
   --set image.repository=ghcr.io/nebulens-dev/nebulens \
-  --set-string image.tag=11.9.46 --set image.pullPolicy=Always \
+  --set-string image.tag=11.9.47 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set-string collector.clusterName=baremetal \
@@ -134,7 +134,7 @@ kubectl -n observability port-forward pod/nebulens-0 4318:4318      # then http:
 
 ```bash
 cd deploy/vm
-cp .env.example .env        # set NEBULENS_TOKEN to your token, and NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.46
+cp .env.example .env        # set NEBULENS_TOKEN to your token, and NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.47
 docker compose up -d
 docker compose ps           # both services should be running / healthy
 ```
@@ -154,7 +154,7 @@ away. Stop it and delete the data with `docker compose down -v`.
 ## 6. First login
 
 1. Open the UI. If it asks for a token, go to **Settings → Access**, paste your token and click **Save token**.
-2. A new install starts a **14-day Pro trial**: every feature is unlocked. You will see a banner with the days left.
+2. A new install runs on the free **Community** plan, which is fully usable without a key. To try Pro, open **Settings → Plan**, copy the install ID and use **Request a 14-day Pro trial key** (it opens an email to sales@nebulens.dev that you send yourself; NebuLens sends nothing). Paste the key you get back into the same panel. The key only unlocks Pro features for 14 days; then the install is back on Community with all its data.
 3. The **Get started** page shows the commands to connect data sources from this point on.
 
 ## 7. Get data in
@@ -190,7 +190,7 @@ and cluster metrics, and the **Kubernetes** page fills, without changing any app
   ```bash
   helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
     -f ./helm/nebulens/values-baremetal.yaml -f ./helm/nebulens/values-full.yaml \
-    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.46 \
+    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.47 \
     --set persistence.storageClass=local-path \
     --set auth.token=$(openssl rand -hex 24) \
     --set "autoInstrumentation.autoInject.namespaces={shop,payments}" \
@@ -274,15 +274,15 @@ messages, log lines) are sent to that provider.
 |---|---|---|---|
 | Traces, logs, metrics, service map, Kubernetes, eBPF tracing, built-in metrics, Live Insights, website monitoring | Yes | Yes | Yes |
 | PII redaction, mTLS, signed images | Yes | Yes | Yes |
-| Footprint | 1 cluster, up to 5 nodes | Licensed nodes, unlimited clusters | Licensed nodes |
-| Dashboards / alert rules / SLOs / synthetic checks | 10 / 15 / 3 / 3 | Unlimited | Unlimited |
-| AI answers with your own model | 30 in total (`NEBULENS_COMMUNITY_AI_ANSWERS`); rule-based answers unlimited | Unlimited | Unlimited |
-| Retention | Up to 7 days | Your choice | Your choice |
+| Footprint | Up to 15 nodes across 2 clusters | Licensed nodes, unlimited clusters | Licensed nodes |
+| Dashboards / alert rules / SLOs / synthetic checks | Unlimited / 50 / 5 / 10 | Unlimited | Unlimited |
+| AI answers with your own model | 100 a month (`NEBULENS_COMMUNITY_AI_ANSWERS`); rule-based answers unlimited | Unlimited | Unlimited |
+| Retention | Up to 14 days | Your choice | Your choice |
 | SSO (OIDC) with viewer / editor / admin roles, audit log | No | Yes | Yes |
 | Per-environment access, audit log streamed to a SIEM (syslog) | No | No | Yes |
 | Support | Community | Email | Priority, response targets in your contract |
 
-Prices: [pricing page](https://nebulens.dev/pricing.html). A new install gets a 14-day Pro trial; afterwards NebuLens keeps running as Community and
+Prices: [pricing page](https://nebulens.dev/pricing.html). A 14-day Pro trial is available as a signed key on request (Settings → Plan); when it ends NebuLens keeps running as Community and
 nothing is deleted. Going over your node count shows a banner; data is never refused.
 
 **Licence key.** Pro and Enterprise keys start with `NBL1.` and carry the plan, the node count and the expiry date. They are
@@ -325,7 +325,7 @@ Your data is kept. New tables are created automatically.
 | Pod `Pending` | No storage class: set `persistence.storageClass` |
 | UI unreachable from other machines (VM) | Firewall blocks port 4318 |
 | No data | Run `scripts/smoke.py`; check `kubectl -n observability logs nebulens-0` and the collector pods |
-| `403 tier_limit` when adding something | Community allows 10 dashboards, 15 alert rules, 3 SLOs and 3 synthetic checks; the trial or a licence lifts that. There is no service limit |
+| `403 tier_limit` when adding something | Community allows 2 clusters, 50 alert rules, 5 SLOs and 10 synthetic checks; a Pro trial key or a licence lifts that. There is no service limit |
 | Old-looking page after an upgrade | Reload with Ctrl+Shift+R |
 | AI answers not working | Settings → AI assistant shows the reason; the pod must be able to reach the model's address |
 

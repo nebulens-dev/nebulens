@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.46"
+  tag: "11.9.47"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:
@@ -61,7 +61,7 @@ postgres:
   secretKey: database-url
   schema: ""           # Postgres schema for all NebuLens tables (created automatically). Empty: "nebulens", or "pulse0" on a database Pulse0 filled
 
-# Pro / Enterprise licence key (NBL1....). Without one NebuLens runs as Community (after the 14-day Pro trial).
+# Pro / Enterprise licence key (NBL1....). Without one NebuLens runs as Community (a 14-day Pro trial key can be requested in Settings > Plan).
 # Prefer a Secret you create yourself:  kubectl -n observability create secret generic nebulens-license --from-literal=license-key=NBL1....
 license:
   existingSecret: ""        # e.g. nebulens-license

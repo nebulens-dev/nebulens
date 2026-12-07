@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.46
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.46 registry.example.com/nebulens:11.9.46
-docker push registry.example.com/nebulens:11.9.46
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.47
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.47 registry.example.com/nebulens:11.9.47
+docker push registry.example.com/nebulens:11.9.47
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.46
-docker save ghcr.io/nebulens-dev/nebulens:11.9.46 | gzip > nebulens-11.9.46.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.47
+docker save ghcr.io/nebulens-dev/nebulens:11.9.47 | gzip > nebulens-11.9.47.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.46.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.46.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.46.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.47.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.47.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.47.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.46 \
+  --set-string image.tag=11.9.47 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.46 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.47 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -189,7 +189,7 @@ What the console guarantees:
 
 Hosted (multi-tenant) mode manages data separation with organizations and projects instead; the Clusters page is for self-hosted consoles.
 
-**Per-environment access control (Pro).** Limit an SSO group to certain environments:
+**Per-environment access control (Enterprise).** Limit an SSO group to certain environments:
 
 ```bash
 curl -X PUT http://<nebulens>/api/environments/access -H "Authorization: Bearer $ADMIN_TOKEN" \
@@ -385,22 +385,24 @@ Old data is removed in small batches so a large backlog never stalls ingest, and
 
 ## Editions: Community and Pro
 
-Every install starts with a 14-day Pro trial. After that it runs as Community unless a Pro licence is configured (`NEBULENS_LICENSE_KEY`).
+A new install runs as Community; there is no automatic trial. The trial is a signed key that you request in **Settings → Plan**: copy the install ID, email it to sales@nebulens.dev (you choose to send it; NebuLens never sends anything on its own) and paste the key you get back. The key only unlocks Pro features for 14 days; the free Community plan is fully usable without it, and when a trial ends nothing is deleted. A Pro licence is configured with `NEBULENS_LICENSE_KEY`. Installs that were already part-way through the old automatic trial keep their remaining days, then drop to Community.
 
 | | Community | Pro |
 |---|---|---|
 | Traces, logs, metrics, service map, dashboards, alerts, SLOs, synthetics | Yes | Yes |
-| Footprint | 1 cluster, up to 5 nodes | Licensed nodes, unlimited clusters |
-| Dashboards | 10 | Unlimited |
-| Alert rules | 15 | Unlimited |
-| SLOs | 3 | Unlimited |
-| Synthetic checks | 3 | Unlimited |
-| Data retention | Up to 7 days | Configurable |
+| Footprint | Up to 15 nodes across 2 clusters | Licensed nodes, unlimited clusters |
+| Dashboards | Unlimited | Unlimited |
+| Alert rules | 50 | Unlimited |
+| SLOs | 5 | Unlimited |
+| Synthetic checks | 10 | Unlimited |
+| Data retention | Up to 14 days | Configurable |
 | Admin, read-only and ingest API tokens | Yes | Yes |
 | SSO (OIDC) with viewer / editor / admin roles | No | Yes |
-| Per-environment access control | No | Yes |
-| Audit log: source IP, read auditing, tamper-evident hash chain, CSV export, syslog/SIEM feed | No | Yes |
-| AI assistant (with your own model: Claude, OpenAI, or a self-hosted model via any OpenAI-compatible endpoint) | 30 answers in total | Unlimited |
+| Per-environment access control | No | Enterprise only |
+| Audit log: source IP, read auditing, tamper-evident hash chain, CSV export, syslog/SIEM feed (the SIEM feed is Enterprise only) | No | Yes |
+| AI assistant (with your own model: Claude, OpenAI, or a self-hosted model via any OpenAI-compatible endpoint) | 100 answers a month | Unlimited |
+
+**The free plan in writing.** Community has no limit on data volume, retention beyond 14 days is a Pro setting, and there is no per-user or per-GB charge. It covers up to **15 Kubernetes nodes in total, across at most 2 registered clusters** (the cluster the console itself runs in is not a registered cluster, but its nodes count). Going over the node limit shows a banner; it never stops data. Registering a third cluster, or a 51st alert rule, is refused with the `403` below. AI answers use your own model key and cost you only what your model provider charges: **100 a month** on Community, counted per calendar month (UTC), failed answers not counted, the rule-based analysis always free. Pro and the 14-day trial are unlimited. These limits are enforced in the product and can change only with a release that says so in `UPGRADE.md`; the legal terms of use are published separately.
 
 Over a limit, the API answers `403` with `"error": "tier_limit"` and says which limit was hit. Telemetry keeps flowing. The audit log is still recorded on Community, so the history is there when you upgrade.
 

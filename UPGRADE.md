@@ -1,7 +1,22 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.46`
-> Read the **Behaviour changes** under 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.47`
+> Read the **Behaviour changes** under 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
 >
+> **v11.9.47** — chart `0.4.57`. Signed Pro trial keys, new free-plan limits. **Behaviour change: there is no automatic 14-day Pro trial any more.**
+> - A **new install starts on Community** (15 nodes across 2 clusters, 14-day retention, 50 alerts, 5 SLOs, 10 synthetic checks,
+>   100 AI answers a month): no countdown, no banner, nothing locked. Wiping the database used to start a fresh 14 days; it no longer does.
+> - The trial is now a **signed trial key** (`NBT1....`, 14 days by default, 30 at most) that NebuLens emails on request. Each install has a
+>   random **install ID** (kept in the `meta` table, shown in Settings → Plan with a Copy button). Settings → Plan → *Request a 14-day Pro
+>   trial key* opens an email to sales@nebulens.dev with that ID; you send it yourself, NebuLens never sends anything. Paste the key
+>   returned into the same panel. It is checked offline, only for that install ID, and is never accepted as a paid licence (and a paid licence is never accepted as a trial).
+> - A banner appears 3 days before a trial key ends; at the end the install drops to Community with all data kept (nothing is deleted).
+> - **Installs part-way through the old automatic trial** (a `trial_start` row exists) keep their remaining days, then drop to Community.
+> - API: `GET/POST/DELETE /api/settings/trial` (admin); `/api/license` now returns `install_id` and `trial_ends`; `/api/mode` returns `trial: null` on a new install.
+> - Operators: `scripts/trial_keys.py` (keygen / sign / verify). The trial public keys are a list (`_TRIAL_PUBKEYS`) so a leaked signing key can be replaced.
+>
+> - **Free plan limits changed:** 15 nodes across 2 registered clusters, unlimited dashboards, 50 alerts, 5 SLOs, 10 synthetic checks, 14-day retention and **100 AI answers per calendar month** (UTC) instead of 30 in total; Pro and trial keys stay unlimited. An install that had used up its 30 lifetime answers gets 100 again at the start of the next month's counting, i.e. straight away. Failed answers are not counted. The node limit is a soft banner: ingest never stops.
+> - To remove an applied trial key early: `DELETE /api/settings/trial` with the admin token (there is no button yet); the install returns to Community and keeps all its data.
+
 > **v11.9.46** — chart `0.4.56`.
 >
 > - **Behaviour change:** the free Community plan now has **30 AI answers in total**, not 30 per day. Answers already used count towards the 30 (the per-day counts of the last 40 days are added up), so an install that has used 30 or more answers over the last weeks gets the "used all 30 free AI answers" message straight after the upgrade; the rule-based analysis keeps working and Pro (and the 14-day trial) stays unlimited and uncounted. Failed answers are still not counted. `NEBULENS_COMMUNITY_AI_ANSWERS` sets the number (the old name `NEBULENS_COMMUNITY_AI_DAILY` is still read; `0` makes AI answers Pro-only). The usage endpoint's `quota` no longer has a `resets` field, and the `nebulens.assistant.quota.*` metrics are totals instead of daily figures. No new tables.

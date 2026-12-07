@@ -127,16 +127,16 @@ footer a{color:var(--dim);text-decoration:none}
     <div class="price">Free<small>self-hosted, forever</small></div>
     <ul>
       <li><span><b>The full platform:</b> traces, logs, metrics, service map, Kubernetes, eBPF tracing, built-in metrics, Live Insights</span></li>
-      <li><span><b>1 cluster, up to 5 nodes</b></span></li>
-      <li><span><b>10</b> dashboards, <b>15</b> alerts, <b>3</b> SLOs, <b>3</b> synthetic checks</span></li>
-      <li><span><b>7 days</b> of retention</span></li>
-      <li><span><b>30 AI answers</b> in total with your own model</span></li>
+      <li><span><b>Up to 15 nodes</b> across 2 clusters</span></li>
+      <li><span><b>Unlimited</b> dashboards, <b>50</b> alerts, <b>5</b> SLOs, <b>10</b> synthetic checks</span></li>
+      <li><span><b>14 days</b> of retention</span></li>
+      <li><span><b>100 AI answers</b> a month with your own model</span></li>
       <li><span>PII redaction, mTLS, signed images</span></li>
     </ul>
     <a class="btn" href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Install Community</a>
   </div>
   <div class="plan pro">
-    <h3>Pro <span class="badge">14-DAY TRIAL</span></h3>
+    <h3>Pro <span class="badge">14-DAY TRIAL ON REQUEST</span></h3>
     <div class="price">$99 / month<small>billed annually · includes 5 nodes, then $12 per node<br>or $129 / month billed monthly, then $15 per node</small></div>
     <ul>
       <li><span><b>Everything in Community</b></span></li>
@@ -221,10 +221,10 @@ footer a{color:var(--dim);text-decoration:none}
       <tr><td>SLO &amp; error budget template pack</td><td class="n">No</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       <tr><td>Error-budget burn-rate alerting</td><td class="n">No</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       <tr><td>Ask NebuLens, rule-based</td><td class="y">Unlimited</td><td class="y">Unlimited</td><td class="y">Unlimited</td></tr>
-      <tr><td>Ask NebuLens with your own AI model</td><td>30 in total</td><td class="y">Unlimited</td><td class="y">Unlimited</td></tr>
-      <tr><td>Nodes</td><td>5 (1 cluster)</td><td>Per node</td><td>Per node</td></tr>
-      <tr><td>Dashboards (your own; integration dashboards are extra) / alerts / SLOs / synthetic checks</td><td>10 / 15 / 3 / 3</td><td class="y">Unlimited</td><td class="y">Unlimited</td></tr>
-      <tr><td>Retention</td><td>7 days</td><td class="y">Your choice</td><td class="y">Your choice</td></tr>
+      <tr><td>Ask NebuLens with your own AI model</td><td>100 a month</td><td class="y">Unlimited</td><td class="y">Unlimited</td></tr>
+      <tr><td>Nodes</td><td>15 (2 clusters)</td><td>Per node</td><td>Per node</td></tr>
+      <tr><td>Dashboards (your own; integration dashboards are extra) / alerts / SLOs / synthetic checks</td><td>Unlimited / 50 / 5 / 10</td><td class="y">Unlimited</td><td class="y">Unlimited</td></tr>
+      <tr><td>Retention</td><td>14 days</td><td class="y">Your choice</td><td class="y">Your choice</td></tr>
       <tr><td>PII redaction at ingest, mTLS, signed images, SBOM</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       <tr><td>SSO (OIDC), viewer / editor / admin roles, audit log</td><td class="n">No</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       <tr><td>Per-environment access control</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td></tr>
@@ -241,7 +241,8 @@ footer a{color:var(--dim);text-decoration:none}
     <details open><summary>What counts as a node?</summary><p>One Kubernetes node or one virtual machine whose workloads send data to NebuLens. On Kubernetes, Settings → Plan counts the nodes that reported in the last 24 hours; for VMs you tell us how many you run.</p></details>
     <details><summary>What happens if I go over my node count?</summary><p>A banner tells you, and nothing else changes. NebuLens never refuses or deletes your data because of the licence.</p></details>
     <details><summary>Does the licence phone home?</summary><p>No. Keys are signed and checked offline inside your install, so NebuLens works in air-gapped networks and never reports usage.</p></details>
-    <details><summary>What happens after the 14-day trial?</summary><p>NebuLens keeps running as Community. Nothing is deleted; limits above Community stop applying to new items until you add a licence.</p></details>
+    <details><summary>How do I get the 14-day Pro trial?</summary><p>New installs start on the free Community plan, which is fully usable without a key. To try Pro, open <b>Settings &rarr; Plan</b>, copy your install ID and click <b>Request a 14-day Pro trial key</b>: it opens an email to <b>sales@nebulens.dev</b> that you send yourself (NebuLens never sends anything on its own). We reply with a signed trial key that you paste into the same screen; it is checked offline and only unlocks Pro features for the trial. Wiping the database does not restart a trial, because a new database is a new install ID.</p></details>
+    <details><summary>What happens after the 14-day trial?</summary><p>NebuLens keeps running as Community with all your data. Nothing is deleted and there is no lock screen; limits above Community stop applying to new items until you add a licence.</p></details>
     <details><summary>Do you charge for data volume or users?</summary><p>No. Pro and Enterprise are priced by node only. Send as many traces, logs and metrics as your hardware can store, with as many users as you like.</p></details>
     <details><summary>How do I buy or ask a question?</summary><p>Email <b>sales@nebulens.dev</b> with your company, node count and needs; you get a quote and a licence key, usually within one business day. Prefer GitHub? <a href="https://github.com/nebulens-dev/nebulens/issues/new?template=pro-enquiry.yml">Open a request there</a> (public).</p></details>
     <details><summary>Can I pay monthly?</summary><p>Yes. Pro is $129 a month billed monthly (5 nodes included, then $15 per node), or $99 a month billed annually (then $12 per node). Cancel a monthly plan any time; the licence runs to the end of the month you paid for.</p></details>

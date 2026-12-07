@@ -16,7 +16,7 @@ Every setup ends the same way: open the UI, log in with the **token** you chose,
 ## Before any demo
 
 1. **Pick a token.** It protects the API and ingest. Make one per demo: `openssl rand -hex 24` (or `python -c "import secrets;print(secrets.token_hex(24))"`). Never reuse a token between clients and never use a shared default.
-2. **Know the edition.** Every fresh install starts a **14-day Pro trial**, which is enough for a demo (SSO, per-environment access, audit log, AI assistant, unlimited dashboards/alerts/SLOs/synthetics). After 14 days it drops to Community (1 cluster, up to 5 nodes, 10 dashboards, 15 alert rules, 3 SLOs, 3 synthetic checks, 7-day retention). A Pro **license** is separate and is **not part of this repository**; see [Community and Pro](#community-and-pro).
+2. **Know the edition.** A fresh install runs on **Community** (15 nodes across 2 clusters, 14-day retention, 50 alert rules, 5 SLOs, 10 synthetic checks, 100 AI answers a month). To show Pro features in a demo, ask for a **14-day Pro trial key** a few days ahead: Settings → Plan shows the install ID, email it to sales@nebulens.dev, paste the key you get back (SSO, per-environment access, audit log, unlimited AI answers and limits unlocked). After 14 days it drops back to Community with all data kept. A Pro **license** is separate and is **not part of this repository**; see [Community and Pro](#community-and-pro).
 3. **Storage.** Do not run the demo database on NFS: it is many times slower. Use a local disk, or Postgres (`NEBULENS_DATABASE_URL`).
 
 ## A. Laptop with Docker Compose
@@ -35,8 +35,8 @@ Stop and clear everything (this deletes the demo data): `docker compose down -v`
 **1. Get the image onto the cluster** (details and air-gapped options in [ON-PREM.md](ON-PREM.md#1-get-the-image-onto-your-machines)):
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.46
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.46 registry.example.com/nebulens:demo
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.47
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.47 registry.example.com/nebulens:demo
 docker push registry.example.com/nebulens:demo
 ```
 
@@ -100,7 +100,7 @@ RDS_IN_VPC=1 SKIP_SHOP=1 bash scripts/eks.sh all    # ~30 minutes; prints the UI
 5. **Logs**: switch to *Errors only*, expand a row to show the stack trace, the pod, namespace and node, and the linked trace. Drag across the volume bar at the bottom to zoom in time.
 6. **Insights, Alerts, SLOs**: rule-based findings ("error rate spike on search-service"), alert templates, error budget.
 7. **Kubernetes**: nodes, pods and workloads with their logs.
-8. **Ask NebuLens** (Pro trial; connect any AI model in Settings → AI assistant: Claude, OpenAI, or a local model such as Ollama): "why is checkout slow?"
+8. **Ask NebuLens** (Community has 100 answers a month, unlimited with a Pro trial key; connect any AI model in Settings → AI assistant: Claude, OpenAI, or a local model such as Ollama): "why is checkout slow?"
 
 ## New demo for another client
 
@@ -111,17 +111,17 @@ RDS_IN_VPC=1 SKIP_SHOP=1 bash scripts/eks.sh all    # ~30 minutes; prints the UI
 | A separate instance next to the first | `helm install nebulens-clientb ./helm/nebulens -n clientb --create-namespace ...` with its own token |
 | A clean cloud cluster | `bash scripts/eks.sh teardown`, then `CLUSTER_NAME=clientb bash scripts/eks.sh all`. A new token is generated |
 
-A trial starts when a database is first created, so a fresh database gets a fresh 14-day Pro trial. To show Pro features after a trial has run out, use a new database (see above) or a licensed install.
+A trial is a signed key tied to one install ID, and a new database is a new install with a new ID, so a fresh database does not restart a trial. To show Pro features after a trial has run out, ask for another trial key for the install ID, or use a licensed install.
 
 ## Community and Pro
 
 | | Community (free) | Pro (paid) |
 |---|---|---|
 | Traces, logs, metrics, service map, dashboards, alerts, SLOs, synthetics | Yes | Yes |
-| Nodes / clusters | 5 / 1 | Licensed nodes / unlimited |
-| Dashboards / alert rules / SLOs / synthetics | 10 / 15 / 3 / 3 | Unlimited |
-| Retention | up to 7 days | Configurable |
-| AI answers, with your own model | 30 in total | Unlimited |
+| Nodes / clusters | 15 / 2 | Licensed nodes / unlimited |
+| Dashboards / alert rules / SLOs / synthetics | Unlimited / 50 / 5 / 10 | Unlimited |
+| Retention | up to 14 days | Configurable |
+| AI answers, with your own model | 100 a month | Unlimited |
 | SSO (OIDC) with roles, audit log, burn-rate alerting | No | Yes |
 | Per-environment access, audit streaming to a SIEM | No | Enterprise |
 

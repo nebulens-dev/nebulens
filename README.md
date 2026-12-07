@@ -69,6 +69,34 @@ Then point any OpenTelemetry SDK or collector at `http://<host>:4318`, and check
 python scripts/smoke.py http://<host>:4318 --token <your token>
 ```
 
+## Bare metal (Postgres on a local disk, short retention for dev)
+
+Do **not** put the NebuLens database on NFS. The default SQLite database runs in WAL mode, which SQLite does not support over network
+filesystems: you risk "database is locked" errors and corruption, not only slow pages. On bare metal either keep SQLite on a node-local
+disk (`local-path`, OpenEBS hostpath, Longhorn) or, recommended, use Postgres on a local or block volume as below. NFS is fine for backups only.
+
+```bash
+kubectl create namespace observability
+PGPW=$(openssl rand -hex 16)
+kubectl -n observability create secret generic nebulens-pg --from-literal=password=$PGPW
+kubectl -n observability create secret generic nebulens-db   --from-literal=database-url="postgresql://postgres:$PGPW@nebulens-pg:5432/nebulens"
+
+# Postgres on a local volume: edit storageClassName in the file first (local-path, openebs-hostpath, longhorn; never NFS)
+kubectl apply -f examples/postgres-baremetal.yaml
+kubectl -n observability rollout status statefulset/nebulens-pg
+
+# NebuLens, using that Postgres, 2 hours of logs and traces and 12 hours of metrics (a small dev environment)
+helm install nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml   --set-string image.tag=11.9.47 --set auth.token=$(openssl rand -hex 24)   --set postgres.enabled=true --set postgres.existingSecret=nebulens-db --set persistence.enabled=false   --set-string env.NEBULENS_RETENTION_HOURS=2 --set-string env.NEBULENS_METRICS_RETENTION_HOURS=12
+
+kubectl -n observability rollout status statefulset/nebulens
+kubectl -n observability get svc nebulens          # NodePort: open http://<node-ip>:<nodePort>
+kubectl -n observability get secret nebulens-auth -o jsonpath='{.data.token}' | base64 -d   # your login token
+```
+
+Change retention later with `helm upgrade nebulens ./helm/nebulens -n observability --reuse-values --set-string env.NEBULENS_RETENTION_HOURS=24`.
+Retention is time-based only (it has no size cap yet), so size the Postgres volume for your ingest: see [ON-PREM.md](ON-PREM.md).
+An air-gapped site imports the image on every node and adds `--set image.repository=ghcr.io/nebulens-dev/nebulens --set image.pullPolicy=Never`.
+
 ## Community and Pro
 
 Community is free to self-host on up to 15 nodes across 2 clusters, with the full product: traces, logs, metrics, the service map,

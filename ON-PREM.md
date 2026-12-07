@@ -381,7 +381,7 @@ Dropped records are not stored and are not reported as rejected, so exporters do
 
 Old data is removed in small batches so a large backlog never stalls ingest, and the table has a timestamp index (built in the background on first start of an older database, so startup is never blocked).
 
-**Storage matters.** The default database is SQLite. On network storage such as NFS every read and write crosses the network, so large scans are many times slower than on a local disk. For anything beyond evaluation use local or SSD-backed storage for the volume, or move to Postgres (see High availability). If pages become slow as data grows, shorten retention first, then check the storage class.
+**Storage matters.** The default database is SQLite. Do not put it on NFS or other network storage: every read and write crosses the network, so large scans are many times slower, and the SQLite WAL mode that NebuLens uses is not supported over network filesystems (risk of lock errors and corruption). Use a node-local or block volume, or Postgres on one (see [README](README.md#bare-metal-postgres-on-a-local-disk-short-retention-for-dev) for a bare-metal example). For anything beyond evaluation use local or SSD-backed storage for the volume, or move to Postgres (see High availability). If pages become slow as data grows, shorten retention first, then check the storage class.
 
 ## Editions: Community and Pro
 

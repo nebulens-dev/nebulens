@@ -24,7 +24,7 @@ This guide takes you from nothing to a working install with data. It takes about
   - one Linux VM or server with Docker and the Compose plugin, **or**
   - a laptop with Docker, just to try it.
 - **Git** to download the chart and files. The NebuLens image is published ready to run; there is nothing to build.
-- **Storage on a local disk or SSD.** Do not put the database on NFS or other network storage: pages become many times slower. If you
+- **Storage on a local disk or SSD.** Do not put the database on NFS or other network storage: pages become many times slower, and SQLite's WAL mode is not supported over network filesystems (risk of lock errors and corruption). If you
   must use network storage, use Postgres instead (see [Storage and performance](#9-storage-and-performance)).
 - **Memory roughly equal to the database size** for fast dashboards. The Helm chart requests 1 GiB and allows 2 GiB by default.
 
@@ -308,7 +308,7 @@ Your data is kept. New tables are created automatically.
 
 ## 9. Storage and performance
 
-- **Use local disk or SSD for the database.** NFS makes every page slow; this is the most common cause of a slow install.
+- **Use local disk or SSD for the database.** NFS makes every page slow and is unsafe for SQLite (WAL); this is the most common cause of a slow install.
 - **Or use Postgres:** set `NEBULENS_DATABASE_URL` (Helm: `--set postgres.enabled=true --set postgres.existingSecret=<secret>`), with a
   properly sized Postgres; a small free-tier database is too slow. See [ON-PREM.md](ON-PREM.md).
 - **Give it memory:** roughly the size of the database.

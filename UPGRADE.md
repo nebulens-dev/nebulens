@@ -1,7 +1,11 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.45`
-> Read the **Behaviour changes** under 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.46`
+> Read the **Behaviour changes** under 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
 >
+> **v11.9.46** — chart `0.4.56`.
+>
+> - **Behaviour change:** the free Community plan now has **30 AI answers in total**, not 30 per day. Answers already used count towards the 30 (the per-day counts of the last 40 days are added up), so an install that has used 30 or more answers over the last weeks gets the "used all 30 free AI answers" message straight after the upgrade; the rule-based analysis keeps working and Pro (and the 14-day trial) stays unlimited and uncounted. Failed answers are still not counted. `NEBULENS_COMMUNITY_AI_ANSWERS` sets the number (the old name `NEBULENS_COMMUNITY_AI_DAILY` is still read; `0` makes AI answers Pro-only). The usage endpoint's `quota` no longer has a `resets` field, and the `nebulens.assistant.quota.*` metrics are totals instead of daily figures. No new tables.
+
 > **v11.9.45** — chart `0.4.55`.
 >
 > - Fixed: the Service map for windows of 1-3 minutes still came back empty on a heavily loaded install, because the edge rollup there trails live traffic by 6-10 minutes, longer than the fixed 4 minute fallback. The server now measures how far behind the rollup really is and widens a short window to just past that (up to 30 minutes); `/api/map/status` reports the window actually shown in `effective_minutes`. No behaviour change on a quiet install, no new tables.

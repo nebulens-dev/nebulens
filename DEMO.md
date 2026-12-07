@@ -35,8 +35,8 @@ Stop and clear everything (this deletes the demo data): `docker compose down -v`
 **1. Get the image onto the cluster** (details and air-gapped options in [ON-PREM.md](ON-PREM.md#1-get-the-image-onto-your-machines)):
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.45
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.45 registry.example.com/nebulens:demo
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.46
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.46 registry.example.com/nebulens:demo
 docker push registry.example.com/nebulens:demo
 ```
 
@@ -121,7 +121,7 @@ A trial starts when a database is first created, so a fresh database gets a fres
 | Nodes / clusters | 5 / 1 | Licensed nodes / unlimited |
 | Dashboards / alert rules / SLOs / synthetics | 10 / 15 / 3 / 3 | Unlimited |
 | Retention | up to 7 days | Configurable |
-| AI answers, with your own model | 30 a day | Unlimited |
+| AI answers, with your own model | 30 in total | Unlimited |
 | SSO (OIDC) with roles, audit log, burn-rate alerting | No | Yes |
 | Per-environment access, audit streaming to a SIEM | No | Enterprise |
 

@@ -161,30 +161,9 @@ footer a{color:var(--dim);text-decoration:none}
       <li><span><b>Everything in Pro</b></span></li>
       <li><span><b>Per-environment access</b>: who sees production and who sees test</span></li>
       <li><span><b>Audit log streamed to your SIEM</b> (Splunk, QRadar, syslog)</span></li>
-      <li><span><b>Air-gapped install</b> with an offline licence</span></li>
       <li><span>Priority support with response targets agreed in your contract, and a named contact</span></li>
     </ul>
-    <a class="btn" href="mailto:sales@nebulens.dev?subject=NebuLens%20Enterprise&body=Company%3A%0ANodes%3A%0ARequirements%20(SSO%2C%20air-gapped%2C%20compliance)%3A%0A">Talk to us about Enterprise</a>
-  </div>
-</div>
-
-<div class="wrap">
-  <div class="managed">
-    <div>
-      <span class="kicker">For teams who don't want to run it</span>
-      <h3>NebuLens Cloud (Managed, by request)</h3>
-      <p>Same product as Pro, hosted and operated by us. You get your own isolated project with scoped API keys; no server for you to patch, back up or scale.</p>
-      <ul>
-        <li><span><b>Everything in Pro</b>: unlimited dashboards, alerts, SLOs, synthetic checks, SSO, audit log</span></li>
-        <li><span>Your data kept in its own isolated project, separate from every other customer's</span></li>
-        <li><span>We handle upgrades and backups. Early access: no uptime SLA yet</span></li>
-        <li><span>Early-access concierge rollout: we provision your account by hand and agree a data-residency region with you before you send a byte</span></li>
-      </ul>
-    </div>
-    <div class="side">
-      <div class="price">Custom<small>priced on your node count and retention; ask for a quote</small></div>
-      <a class="btn primary" href="mailto:sales@nebulens.dev?subject=NebuLens%20Cloud%20(managed)&body=Company%3A%0AApprox.%20nodes%2Fdata%20volume%3A%0APreferred%20region%3A%0AWhat%20we%20need%3A%0A">Ask about managed hosting</a>
-    </div>
+    <a class="btn" href="mailto:sales@nebulens.dev?subject=NebuLens%20Enterprise&body=Company%3A%0ANodes%3A%0ARequirements%20(SSO%2C%20compliance)%3A%0A">Talk to us about Enterprise</a>
   </div>
 </div>
 
@@ -234,7 +213,6 @@ footer a{color:var(--dim);text-decoration:none}
       <tr><td>SSO (OIDC), viewer / editor / admin roles, audit log</td><td class="n">No</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       <tr><td>Per-environment access control</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td></tr>
       <tr><td>Audit log streamed to a SIEM (syslog)</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td></tr>
-      <tr><td>Air-gapped install with offline licence and support</td><td class="n">Self-serve</td><td class="n">Self-serve</td><td class="y">Supported</td></tr>
       <tr><td>Support</td><td>Community</td><td>Email</td><td>Priority, targets in your contract</td></tr>
     </tbody>
   </table></div>
@@ -245,14 +223,14 @@ footer a{color:var(--dim);text-decoration:none}
   <div class="faq">
     <details open><summary>What counts as a node?</summary><p>One Kubernetes node or one virtual machine whose workloads send data to NebuLens. On Kubernetes, Settings → Plan counts the nodes that reported in the last 24 hours; for VMs you tell us how many you run.</p></details>
     <details><summary>What happens if I go over my node count?</summary><p>A banner tells you, and nothing else changes. NebuLens never refuses or deletes your data because of the licence.</p></details>
-    <details><summary>Does the licence phone home?</summary><p>No. Keys are signed and checked offline inside your install, so NebuLens works in air-gapped networks and never reports usage.</p></details>
+    <details><summary>Does the licence phone home?</summary><p>No. Keys are signed and checked offline inside your install, and NebuLens never reports usage.</p></details>
     <details><summary>How do I get the 14-day Pro trial?</summary><p>New installs start on the free Community plan, which is fully usable without a key. To try Pro, open <b>Settings &rarr; Plan</b>, copy your install ID and click <b>Request a 14-day Pro trial key</b>: it opens an email to <b>sales@nebulens.dev</b> that you send yourself (NebuLens never sends anything on its own). We reply with a signed trial key that you paste into the same screen as one line; it is checked offline and only unlocks Pro features for the trial. Trial keys are for evaluation, not production use. A wiped database is a new install with a new install ID, so a repeat trial is only issued when you ask for it, and we may decline repeat requests.</p></details>
     <details><summary>What happens after the 14-day trial?</summary><p>NebuLens keeps running as Community with all your data. Nothing is deleted and there is no lock screen; limits above Community stop applying to new items until you add a licence.</p></details>
     <details><summary>Do you charge for data volume or users?</summary><p>No. Pro and Enterprise are priced by node only. Send as many traces, logs and metrics as your hardware can store, with as many users as you like.</p></details>
     <details><summary>How do I buy or ask a question?</summary><p>Email <b>sales@nebulens.dev</b> with your company, node count and needs; you get a quote and a licence key by email. Prefer GitHub? <a href="https://github.com/nebulens-dev/nebulens/issues/new?template=pro-enquiry.yml">Open a request there</a> (public).</p></details>
     <details><summary>Can I pay monthly?</summary><p>Yes. Pro is $129 a month billed monthly (5 nodes included, then $15 per node), or $99 a month billed annually (then $12 per node). Cancel a monthly plan any time; the licence runs to the end of the month you paid for.</p></details>
     <details><summary>Are there discounts?</summary><p>No discounts at the moment. Pricing is the per-node price shown above. Community stays free.</p></details>
-    <details><summary>Do you offer a hosted/managed option?</summary><p>Yes, by request: <a href="mailto:sales@nebulens.dev?subject=NebuLens%20Cloud%20(managed)">email us</a> and we provision an isolated, managed instance for you and agree a data-residency region together. This is a limited early-access concierge rollout right now (we set it up by hand, not instant self-serve signup, and there is no uptime SLA yet), priced on your node count and retention. Self-hosting stays the default, free-forever option for everyone else.</p></details>
+    <details><summary>Do you offer a hosted option?</summary><p>Not at the moment. NebuLens is self-hosted only: you run it on your own infrastructure.</p></details>
   </div>
 </div></section>
 

@@ -196,7 +196,6 @@ footer a{color:var(--ink-3);text-decoration:none}footer a:hover{color:var(--ink)
   <div class="deploy">
     <div class="opt"><span class="tag">Kubernetes</span><h3>Helm chart</h3><p>EKS, AKS, OpenShift or bare metal. Includes collectors and Kubernetes metrics. Overlays for each platform.</p></div>
     <div class="opt"><span class="tag">Virtual machine</span><h3>Docker Compose</h3><p>A single Linux VM running two containers. Good for smaller sites and edge locations.</p></div>
-    <div class="opt"><span class="tag">Disconnected</span><h3>Air-gapped</h3><p>One offline bundle with every image, the chart and a checksum manifest. Carry it in, load it, install.</p></div>
     <div class="opt"><span class="tag">Data store</span><h3>SQLite or Postgres</h3><p>Local disk for a single node, or your managed Postgres for scale and your existing backup policy.</p></div>
   </div>
 </div></section>
@@ -241,7 +240,7 @@ footer a{color:var(--ink-3);text-decoration:none}footer a:hover{color:var(--ink)
   <div class="faq">
     <details open><summary>Does any telemetry leave our network?</summary><p>No. NebuLens stores everything in your own database and makes no calls home. The only optional outbound connection is to an AI provider you configure, which can be a model you host yourself. Without one, the assistant uses built-in rule-based analysis.</p></details>
     <details><summary>How is personal data handled?</summary><p>Common sensitive values are masked when telemetry arrives, before anything is stored. You choose which patterns apply, can add your own, and set how long data is kept.</p></details>
-    <details><summary>How is the Pro license checked?</summary><p>With a license key validated locally. No license server, no usage reporting, and it works in air-gapped sites.</p></details>
+    <details><summary>How is the Pro license checked?</summary><p>With a license key validated locally. No license server, no usage reporting, and it never reports usage to us.</p></details>
     <details><summary>Can we run it without internet access?</summary><p>Yes. Build the offline bundle on a connected machine, carry it in, and install with the same Helm chart.</p></details>
     <details><summary>What happens to our instrumentation if we leave?</summary><p>Nothing changes in your code. NebuLens uses standard OpenTelemetry, so you point the same SDKs and collectors at another backend.</p></details>
   </div>

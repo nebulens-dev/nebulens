@@ -127,7 +127,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
   <p class="lede">NebuLens is a self-hosted OpenTelemetry backend with a UI that's actually nice to use. One container, one port, one environment variable in your app. Traces, logs and metrics show up seconds later.</p>
   <div class="envline"><small># the whole integration, for any OpenTelemetry SDK</small><span class="k">OTEL_EXPORTER_OTLP_ENDPOINT</span>=<span class="s">http://nebulens:4318</span></div>
   <div class="envline"><small># ingest needs your token (the same token as the login)</small><span class="k">OTEL_EXPORTER_OTLP_HEADERS</span>=<span class="s">"Authorization=Bearer &lt;your token&gt;"</span></div>
-  <div class="row"><a class="btn p" href="#install">$ install</a><a class="btn" href="https://github.com/nebulens-dev/nebulens">view source</a></div>
+  <div class="row"><a class="btn p" href="#install">$ install</a><a class="btn" href="https://github.com/nebulens-dev/nebulens">GitHub</a></div>
 </div></header>
 
 <section id="install"><div class="wrap">
@@ -247,7 +247,7 @@ helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values
     </div>
   </div>
   <div class="grid3">
-    <div class="card"><h3>RED for every service</h3><p>Rate, errors and p50/p95/p99 latency with a health score, pre-computed every minute so pages stay fast at millions of spans.</p></div>
+    <div class="card"><h3>RED for every service</h3><p>Rate, errors and p50/p95/p99 latency with a health score, pre-computed every minute so pages stay fast.</p></div>
     <div class="card"><h3>Kubernetes built in</h3><p>The chart ships collectors for host, kubelet and cluster metrics plus container logs. Pods, nodes and workloads appear without extra setup.</p></div>
     <div class="card"><h3>Your database</h3><p>SQLite on local disk for one node, or point <code>NEBULENS_DATABASE_URL</code> at your own Postgres.</p></div>
   </div>

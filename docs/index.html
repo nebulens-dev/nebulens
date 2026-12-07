@@ -246,7 +246,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
     <a class="brand" href="#top" aria-label="NebuLens home">
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle class="core" cx="12" cy="12" r="3"/><path class="glint" d="M7.6 9.4a5 5 0 0 1 2.6-2.5"/></svg></span>NebuLens
     </a>
-    <div class="links"><a href="#platform">Platform</a><a href="#how">How it works</a><a href="#performance">Performance</a><a href="compare.html">Compare</a><a href="pricing.html">Pricing</a><a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Docs</a></div>
+    <div class="links"><a href="#platform">Platform</a><a href="#how">How it works</a><a href="compare.html">Compare</a><a href="pricing.html">Pricing</a><a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Docs</a></div>
     <a class="btn primary navcall" href="mailto:sales@nebulens.dev?subject=20-minute%20architecture%20call">Book a call</a>
     <a class="btn" href="https://github.com/nebulens-dev/nebulens"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a>
   </div>
@@ -259,7 +259,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
     <div>
       <span class="eyebrow">For regulated teams · Self-hosted · OpenTelemetry-native</span>
       <h1>Observability that stays <em>inside your network.</em></h1>
-      <p class="lede">Traces, logs, metrics and a live service map built for teams in healthcare, finance and government running up to about 25 nodes. It runs on Postgres, a database you already know how to secure and back up: no ClickHouse cluster to operate, nothing sent to a SaaS vendor, and it works air-gapped.</p>
+      <p class="lede">Traces, logs, metrics and a live service map built for teams that need their data to stay on their own infrastructure. It runs on Postgres, a database you already know how to secure and back up: no ClickHouse cluster to operate, and nothing sent to a SaaS vendor.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Install in 20 minutes
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -385,7 +385,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
     <figure class="arch" role="img" aria-label="Architecture: inside your network, your services send OpenTelemetry data to the collector, then to the NebuLens server, which stores it in its own Postgres or SQLite. Nothing crosses the network boundary unless you connect an outside AI model or alert webhook.">
       <svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg">
         <rect x="10" y="22" width="940" height="236" rx="18" fill="none" stroke="#8b7cf6" stroke-width="2" stroke-dasharray="8 7"/>
-        <text x="34" y="52" fill="#bcb2fd" font-size="15" font-family="Sora, sans-serif" font-weight="600">Your network (VPC, data centre or air-gapped site)</text>
+        <text x="34" y="52" fill="#bcb2fd" font-size="15" font-family="Sora, sans-serif" font-weight="600">Your network (VPC or data centre)</text>
         <g font-family="IBM Plex Sans, sans-serif" font-size="15" text-anchor="middle">
           <rect x="40" y="110" width="180" height="84" rx="12" fill="#141729" stroke="#343a5c"/><text x="130" y="146" fill="#e8e9f5" font-weight="600">Your services</text><text x="130" y="170" fill="#a3a7c4" font-size="13">OTel SDKs or eBPF</text>
           <rect x="270" y="110" width="180" height="84" rx="12" fill="#141729" stroke="#343a5c"/><text x="360" y="146" fill="#e8e9f5" font-weight="600">OTel Collector</text><text x="360" y="170" fill="#a3a7c4" font-size="13">from the Helm chart</text>
@@ -400,24 +400,6 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
   </div>
 </section>
 
-<section id="performance">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Measured, not promised</span>
-      <h2>Fast at millions of spans.</h2>
-      <p>Page load times before and after the rollup work in v10.11–v10.16, measured on AWS EKS with 3.1 million spans stored. One instance ingests about 1,500–2,500 spans per second: plenty for clusters up to about 25–50 nodes, not for very high volume.</p>
-    </div>
-    <div class="bench" id="bench" role="table" aria-label="Page load times before and after">
-      <div class="bench-row" role="row"><span class="name" role="cell">Services</span><div class="bar" role="cell"><i style="width:0.3%"></i></div><span class="t" role="cell"><s>36.5 s</s><b>0.1 s</b></span></div>
-      <div class="bench-row" role="row"><span class="name" role="cell">Environments</span><div class="bar" role="cell"><i style="width:0.03%"></i></div><span class="t" role="cell"><s>27.9 s</s><b>9 ms</b></span></div>
-      <div class="bench-row" role="row"><span class="name" role="cell">Service map</span><div class="bar" role="cell"><i style="width:0.9%"></i></div><span class="t" role="cell"><s>9.9 s</s><b>90 ms</b></span></div>
-      <div class="bench-row" role="row"><span class="name" role="cell">Traces</span><div class="bar" role="cell"><i style="width:0.24%"></i></div><span class="t" role="cell"><s>8 s</s><b>19 ms</b></span></div>
-      <div class="bench-row" role="row"><span class="name" role="cell">Kubernetes</span><div class="bar" role="cell"><i style="width:0.38%"></i></div><span class="t" role="cell"><s>5 s</s><b>19 ms</b></span></div>
-      <p class="note">Bar = new load time as a share of the old one. Lower is better.</p>
-    </div>
-  </div>
-</section>
-
 <section id="security">
   <div class="wrap trust">
     <div class="sec-head" style="margin-bottom:0">
@@ -425,7 +407,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
       <h2>Your telemetry. Your servers. Your rules.</h2>
       <p>NebuLens runs inside your network. Nothing is sent to us, and every release is scanned before it ships.</p>
       <ul class="checks">
-        <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Data never leaves your network</b><span>Runs on your Kubernetes cluster or a VM, including air-gapped sites.</span></div></li>
+        <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Data never leaves your network</b><span>Runs on your Kubernetes cluster or a VM.</span></div></li>
         <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Access you control</b><span>Tokens for ingest and API, OIDC single sign-on, viewer, editor and admin roles, and an audit log.</span></div></li>
         <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Scanned on every release</b><span>Tests, dependency audit, static analysis and secret scanning run on every release, and the image is scanned before it ships.</span></div></li>
         <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Signed image, SBOM and vulnerability report</b><span>Every release image is signed with Sigstore; the SBOM and scan report are attached to the <a href="https://github.com/nebulens-dev/nebulens/releases">GitHub release</a>.</span></div></li>
@@ -478,7 +460,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
         <a class="btn primary" href="pricing.html">See all plans and prices</a>
       </div>
     </div>
-    <p class="muted" style="margin-top:22px;font-size:15px">Need per-environment access, SIEM audit export or an air-gapped install? <a href="enterprise.html" style="color:var(--accent-2);font-weight:600;text-decoration:none">See Enterprise →</a> · <a href="compare.html" style="color:var(--accent-2);font-weight:600;text-decoration:none">Compare with Coroot, SigNoz, OpenObserve and Grafana →</a></p>
+    <p class="muted" style="margin-top:22px;font-size:15px">Need per-environment access or SIEM audit export? <a href="enterprise.html" style="color:var(--accent-2);font-weight:600;text-decoration:none">See Enterprise →</a> · <a href="compare.html" style="color:var(--accent-2);font-weight:600;text-decoration:none">Compare with Coroot, SigNoz, OpenObserve and Grafana →</a></p>
   </div>
 </section>
 

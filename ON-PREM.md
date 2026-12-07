@@ -143,6 +143,10 @@ Upgrade: load or pull the new image, set `NEBULENS_IMAGE`, then `docker compose 
 
 `NEBULENS_HOST=0.0.0.0` in the env file is required for other machines to connect; the default is localhost only.
 
+## Reinstalling: wait for the old Service to go
+
+If you `helm uninstall` and then `helm install` again at once with `service.type=LoadBalancer`, the cloud keeps the old `nebulens` Service for a minute or more while it releases the load balancer. Helm sees that Service, treats it as present, and the cloud then finishes deleting it: the release shows `deployed` but there is no `nebulens` Service and no external address. This is Helm and cloud behaviour, not something the chart does. Wait until `kubectl -n observability get svc nebulens` says not found before reinstalling, or run `helm upgrade` with the same values afterwards, which creates the Service again.
+
 ## Optional: use your own Postgres
 
 Set `NEBULENS_DATABASE_URL=postgresql://user:password@host:5432/dbname?sslmode=require`. NebuLens creates its own schema (`nebulens`, change with `NEBULENS_PG_SCHEMA`) and tables on first start, so you only need an empty database and a user that can create schemas. SQLite is simpler and faster for a single instance, so use Postgres only if you need it. Use a Postgres with real disks and memory; a small shared or free-tier instance makes the dashboards slow.

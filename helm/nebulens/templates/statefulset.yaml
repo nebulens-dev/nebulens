@@ -95,6 +95,34 @@ spec:
               value: "1"
             {{- end }}
             {{- end }}
+            {{- /* Disk guard. A key the user also sets under env: is NOT rendered here, so there is never a duplicate entry (which
+                     makes helm upgrade fail); the env: value wins and the server reports its source as "env". */}}
+            {{- $dg := default (dict) .Values.diskGuard }}
+            {{- $userEnv := default (dict) .Values.env }}
+            {{- $cap := "" }}
+            {{- $src := "chart" }}
+            {{- if not (kindIs "invalid" $dg.maxDbGb) }}{{- $cap = printf "%v" $dg.maxDbGb }}{{- end }}
+            {{- if and (eq $cap "") .Values.persistence.enabled (not .Values.postgres.enabled) (ne .Values.mode "hosted") }}
+            {{- $cap = include "nebulens.maxDbGb" . }}{{- $src = "persistence" }}
+            {{- end }}
+            {{- if and .Values.persistence.enabled (not .Values.postgres.enabled) (ne .Values.mode "hosted") (not (hasKey $userEnv "NEBULENS_PERSISTENCE_CAP_GB")) }}
+            - name: NEBULENS_PERSISTENCE_CAP_GB
+              value: {{ include "nebulens.maxDbGb" . | quote }}
+            {{- end }}
+            {{- if and $cap (not (hasKey $userEnv "NEBULENS_MAX_DB_GB")) }}
+            - name: NEBULENS_MAX_DB_GB
+              value: {{ $cap | quote }}
+            - name: NEBULENS_MAX_DB_GB_SOURCE
+              value: {{ $src | quote }}
+            {{- end }}
+            {{- if and $dg.mode (ne (toString $dg.mode) "on") (not (hasKey $userEnv "NEBULENS_DISK_GUARD")) }}
+            - name: NEBULENS_DISK_GUARD
+              value: {{ $dg.mode | quote }}
+            {{- end }}
+            {{- if and (not (kindIs "invalid" $dg.minFreePercent)) (not (hasKey $userEnv "NEBULENS_MIN_FREE_PERCENT")) }}
+            - name: NEBULENS_MIN_FREE_PERCENT
+              value: {{ printf "%v" $dg.minFreePercent | quote }}
+            {{- end }}
             {{- range $k, $v := .Values.env }}
             - name: {{ $k }}
               value: {{ $v | quote }}

@@ -45,13 +45,13 @@ Run every command below from this folder.
 and a vulnerability report on its [GitHub release](https://github.com/nebulens-dev/nebulens/releases):
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.47
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.48
 # optional: check the signature before you deploy
-cosign verify ghcr.io/nebulens-dev/nebulens:11.9.47   --certificate-identity-regexp '^https://github.com/nebulens-dev/nebulens/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/nebulens-dev/nebulens:11.9.48   --certificate-identity-regexp '^https://github.com/nebulens-dev/nebulens/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 The Helm chart uses this image by default. To use your own registry instead, mirror it
-(`docker tag ghcr.io/nebulens-dev/nebulens:11.9.47 registry.example.com/nebulens:11.9.47 && docker push registry.example.com/nebulens:11.9.47`)
+(`docker tag ghcr.io/nebulens-dev/nebulens:11.9.48 registry.example.com/nebulens:11.9.48 && docker push registry.example.com/nebulens:11.9.48`)
 and pass `--set image.repository=registry.example.com/nebulens`.
 
 No registry (air-gapped)? Save the image to a file and import it on each node: see [ON-PREM.md](ON-PREM.md) section 1.
@@ -66,6 +66,38 @@ openssl rand -hex 24
 
 Use a different token for every install. Never use a shared or example value.
 
+## 4a. Size the disk (before you install)
+
+Retention used to be time-only, so on a small disk the database could fill before old data aged out. NebuLens now has a **disk guard**:
+retention is **time and size based**. When the database reaches its size cap, the guard deletes the **oldest** data first, in small
+batches, down to 90% of the cap. It also protects the volume itself: if the volume is nearly full NebuLens answers new data with HTTP 429 (collectors retry) until it has made room, and it keeps an emergency reserve so it can always delete. Work out the size first so the cap is a safety net, not the normal state.
+
+**Formula:** `disk = GB per node per day x nodes x retention days x 1.3` (the 1.3 is headroom for indexes, WAL and vacuum space; it is
+our suggestion, not a measurement). Add Postgres WAL and vacuum space if you use Postgres.
+
+**What we measured, and what we did not.** One synthetic, **trace-heavy** run (3 nodes, 61 services, a load generator, unsampled
+traces, Postgres, about 1.5 hours, 7.8 GB) wrote about **5 GB an hour for the cluster, roughly 40 GB per node per day**; spans were about
+1.3 KB per stored row (6.6 of the 7.8 GB). That is the only profile we have measured. **We have not measured a typical or a chatty
+cluster, so there is no published figure for them: measure yours.** Install, wait 24 hours, then read **Storage** in the console
+(growth per hour, projected days until the cap) and size from that.
+
+**Safe starting defaults** (recommendations, from that one run, until you have measured your own):
+
+| Setting | Start with | Why |
+|---|---|---|
+| Traces / logs retention | `env.NEBULENS_RETENTION_HOURS=24` (traces and logs share this one setting today; there is no separate trace retention yet) | Traces are the largest and least reused data. 72 h of the trace-heavy demo would need about 360 GB for 3 nodes. |
+| Metrics retention | `env.NEBULENS_METRICS_RETENTION_HOURS=72` is fine; use `24` on a busy cluster | Metrics were 1.1 GB of the 7.8 GB. |
+| Log severity | `env.NEBULENS_MIN_LOG_SEVERITY=13` (WARN and up) and `collector.logs.namespaces=[your app namespaces]` | Keeps system and operator namespaces and DEBUG noise out of the database. |
+| Size cap | the default (below) or `diskGuard.maxDbGb` | The safety net. |
+
+**The size cap.** Helm sets `NEBULENS_MAX_DB_GB` to **80% of `persistence.size`** when SQLite persistence is on. With Postgres, or with no
+persistence, nothing tells NebuLens how big the disk is, so the default is **20 GB**: set it yourself to about 80% of the volume
+Postgres uses (`--set diskGuard.maxDbGb=<GiB>`). The Storage page shows the cap and where it came from. `0` means no size cap.
+
+Settings (Helm `diskGuard.*` or `env.*`): `NEBULENS_MAX_DB_GB` (GiB), `NEBULENS_MIN_FREE_PERCENT` (SQLite only; also prune when less
+than this share of the data volume is free, default 10, `0` off), `NEBULENS_DISK_GUARD` (`on`, `warn` = measure and warn but never
+delete, `off`). Details, behaviour on SQLite and Postgres and the upgrade notes: [ON-PREM.md](ON-PREM.md) "Disk guard and the Storage page".
+
 ## 5. Install
 
 Pick **one**.
@@ -79,7 +111,7 @@ TOKEN=<the token from step 4>
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=ghcr.io/nebulens-dev/nebulens \
-  --set-string image.tag=11.9.47 --set image.pullPolicy=Always \
+  --set-string image.tag=11.9.48 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set collector.traceSamplingPercent=100 \
@@ -98,7 +130,7 @@ agent (here 10 every 5 minutes); everything else stays on eBPF with no restart.
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml -f helm/nebulens/values-full.yaml \
   --set image.repository=ghcr.io/nebulens-dev/nebulens \
-  --set-string image.tag=11.9.47 --set image.pullPolicy=Always \
+  --set-string image.tag=11.9.48 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set-string collector.clusterName=baremetal \
@@ -134,7 +166,7 @@ kubectl -n observability port-forward pod/nebulens-0 4318:4318      # then http:
 
 ```bash
 cd deploy/vm
-cp .env.example .env        # set NEBULENS_TOKEN to your token, and NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.47
+cp .env.example .env        # set NEBULENS_TOKEN to your token, and NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.48
 docker compose up -d
 docker compose ps           # both services should be running / healthy
 ```
@@ -190,7 +222,7 @@ and cluster metrics, and the **Kubernetes** page fills, without changing any app
   ```bash
   helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
     -f ./helm/nebulens/values-baremetal.yaml -f ./helm/nebulens/values-full.yaml \
-    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.47 \
+    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.48 \
     --set persistence.storageClass=local-path \
     --set auth.token=$(openssl rand -hex 24) \
     --set "autoInstrumentation.autoInject.namespaces={shop,payments}" \
@@ -312,7 +344,7 @@ Your data is kept. New tables are created automatically.
 - **Or use Postgres:** set `NEBULENS_DATABASE_URL` (Helm: `--set postgres.enabled=true --set postgres.existingSecret=<secret>`), with a
   properly sized Postgres; a small free-tier database is too slow. See [ON-PREM.md](ON-PREM.md).
 - **Give it memory:** roughly the size of the database.
-- **Retention:** `NEBULENS_RETENTION_HOURS` (default 72). Shorter retention means a smaller, faster database.
+- **Retention and the disk guard:** `NEBULENS_RETENTION_HOURS` (default 72) removes data by age; the disk guard (section 4a) also removes the **oldest** data when the database reaches its size cap, so a small disk does not fill. Watch **Storage** in the console.
 - NebuLens is a single instance: keep one replica.
 
 ## Troubleshooting

@@ -56,3 +56,15 @@ app.kubernetes.io/component: server
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/* The disk guard's default size cap in GiB: 80% of persistence.size (the SQLite volume). Empty when the size cannot be read
+     (the server then uses its own default of 20). */}}
+{{- define "nebulens.maxDbGb" -}}
+{{- $units := dict "Ki" 0.00000095367 "Mi" 0.0009765625 "Gi" 1.0 "Ti" 1024.0 "Pi" 1048576.0 "K" 0.00000093132 "M" 0.00093132257 "G" 0.93132257461 "T" 931.32257461 -}}
+{{- $s := toString .Values.persistence.size -}}
+{{- $num := regexFind "^[0-9]+([.][0-9]+)?" $s -}}
+{{- $unit := trimPrefix $num $s -}}
+{{- if and $num (hasKey $units $unit) -}}
+{{- printf "%.2f" (mulf (float64 $num) (get $units $unit) 0.8) -}}
+{{- end -}}
+{{- end }}

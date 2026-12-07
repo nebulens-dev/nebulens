@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.47"
+  tag: "11.9.48"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:
@@ -49,6 +49,14 @@ persistence:
   size: 10Gi
   storageClass: ""
   accessMode: ReadWriteOnce
+
+# Disk guard: keeps the database under a size cap by deleting the OLDEST data first (and asking senders to retry with HTTP 429 if a small volume is about to fill), on top of time retention.
+# Default cap with SQLite persistence: 80% of persistence.size. With Postgres, or no persistence: 20 GB unless you set one here,
+# so set it from the size of the volume Postgres uses. GB means GiB. See ON-PREM.md "Disk guard and the Storage page".
+diskGuard:
+  maxDbGb: ""          # size cap in GiB; "" = 80% of persistence.size (else 20); 0 = no size cap
+  minFreePercent: 10   # SQLite: also prune when less than this share of the data volume is free; 0 = off
+  mode: "on"           # on = prune; warn = measure and warn but never delete; off = disabled
 
 # External Postgres database (Supabase, RDS, etc.). When enabled, all telemetry and metadata go to
 # Postgres instead of local SQLite. Disable persistence above to skip the PVC entirely.

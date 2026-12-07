@@ -1,6 +1,42 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.47`
-> Read the **Behaviour changes** under 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.48`
+> Read the **Behaviour changes** under 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.48** — chart `0.4.58`. Disk guard and Storage page. **Behaviour change: retention is now time- AND size-based.**
+> - A new **disk guard** keeps the database under a size cap (`NEBULENS_MAX_DB_GB`, GiB, units such as `8GB` accepted) by deleting the **oldest** data first (healthy spans
+>   and logs before errors, the newest 60 minutes last), in small batches, down to 90% of the cap. **New behaviour: if the volume is nearly full (under ~16 MB free) or the database is far over its cap and still growing, the OTLP endpoints answer HTTP 429 with `Retry-After` until the guard has made room (collectors retry), and SQLite keeps a reserve file `<database>.reserve` (2% of the volume, 32 to 256 MB) next to the database.** `NEBULENS_GUARD_BACKPRESSURE=off` / `NEBULENS_GUARD_RESERVE_MB=0` switch these off. It also prunes SQLite
+>   when the data volume has less than `NEBULENS_MIN_FREE_PERCENT` (10) free.
+> - **On an existing install with no setting the default cap applies: 80% of `persistence.size` with the Helm chart and SQLite persistence,
+>   otherwise 20 GB. If your database is already larger than that, the oldest data WILL be deleted.** The first time the guard runs over the cap
+>   it only warns for 60 minutes (`NEBULENS_GUARD_GRACE_MINUTES`; banner and Storage page show the countdown and the amount), then prunes gently.
+>   Before upgrading, check the size of your database. To keep your data, set `diskGuard.maxDbGb` (or `NEBULENS_MAX_DB_GB`) above it; `0` = no cap.
+>   **Opt out:** `diskGuard.mode=warn` (`NEBULENS_DISK_GUARD=warn`) measures and warns but never deletes; `off` disables the guard.
+> - SQLite: new files use `auto_vacuum=INCREMENTAL`, and an **existing file of 1 GiB or less is rebuilt once at the first start** (`VACUUM`; a
+>   short start-up delay; needs about 2.5x the file size free, otherwise it is skipped and logged). Larger files are not touched unless you set
+>   `NEBULENS_SQLITE_COMPACT=force`; they stay under the cap by live bytes but do not shrink. `off` never rebuilds. Time retention now also returns freed pages.
+> - **What gets pruned after the grace period:** only the data above 90% of the cap, oldest first: healthy spans and logs first, then error data, and the newest 60 minutes last. If your database was far over the cap (over 115% and still growing), the OTLP endpoints can answer HTTP 429 (collectors retry) until the guard has caught up, which takes minutes; nothing is refused while the volume has room and the database is shrinking. The disk guard never refuses data in `warn` mode.
+> - A `NEBULENS_MAX_DB_GB` that is not a size (typo) is shown as an error on the Storage page; with SQLite persistence the cap falls back to 80% of `persistence.size`, otherwise to 20 GB.
+> - PostgreSQL: freed space is reused and often (not always) returned by the VACUUM that follows; the guard budgets the estimated live size and runs a plain `VACUUM (ANALYZE)` after pruning.
+> - Chart: an `env.NEBULENS_MAX_DB_GB` (or `_MIN_FREE_PERCENT`, `_DISK_GUARD`) you set yourself now overrides the chart's value and is rendered once (the 11.9.48 release candidates rendered it twice and `helm upgrade` failed). The Storage page names the cap source: env / chart / persistence / default.
+> - New: **Storage** page (Configure, admin) and `GET /api/storage`; `storage` summary in `/api/stats`; banner from 80%; built-in metrics
+>   `nebulens.storage.used_percent` and `nebulens.storage.pruned_bytes`; alert templates *Storage above 80% of its limit* and *Disk guard is deleting data*.
+>   New tables `guard_samples` and `guard_log` (created automatically). New chart values `diskGuard.maxDbGb`, `diskGuard.minFreePercent`, `diskGuard.mode`.
+> - New docs: disk-sizing step in GETTING-STARTED.md 4a and ON-PREM.md "Disk guard and the Storage page" (disk = GB per node per day x nodes x days x 1.3;
+>   only a trace-heavy profile, about 40 GB per node per day, has been measured).
+>
+> - **Before upgrading, make sure the data volume is not already full.** A 11.9.47 or older install whose volume is at 100% has no reserve file, and the new pod cannot start (`database or disk is full` while creating its tables). Free some space or expand the volume first (for example `kubectl patch pvc ...` to a larger size, if your storage class allows it), then upgrade.
+>
+> **Previous (signed Pro trial keys)** — rebuild the image. **Behaviour change: there is no automatic 14-day Pro trial any more.**
+> - A **new install starts on Community** (15 nodes across 2 clusters, 14-day retention, 50 alerts, 5 SLOs, 10 synthetic checks,
+>   100 AI answers a month): no countdown, no banner, nothing locked. Wiping the database used to start a fresh 14 days; it no longer does.
+> - The trial is now a **signed trial key** (`NBT1....`, 14 days by default, 30 at most) that NebuLens emails on request. Each install has a
+>   random **install ID** (kept in the `meta` table, shown in Settings → Plan with a Copy button). Settings → Plan → *Request a 14-day Pro
+>   trial key* opens an email to sales@nebulens.dev with that ID; you send it yourself, NebuLens never sends anything. Paste the key
+>   returned into the same panel. It is checked offline, only for that install ID, and is never accepted as a paid licence (and a paid licence is never accepted as a trial).
+> - A banner appears 3 days before a trial key ends; at the end the install drops to Community with all data kept (nothing is deleted).
+> - **Installs part-way through the old automatic trial** (a `trial_start` row exists) keep their remaining days, then drop to Community.
+> - API: `GET/POST/DELETE /api/settings/trial` (admin); `/api/license` now returns `install_id` and `trial_ends`; `/api/mode` returns `trial: null` on a new install.
+> - Operators: `scripts/trial_keys.py` (keygen / sign / verify). The trial public keys are a list (`_TRIAL_PUBKEYS`) so a leaked signing key can be replaced.
 >
 > **v11.9.47** — chart `0.4.57`. Signed Pro trial keys, new free-plan limits. **Behaviour change: there is no automatic 14-day Pro trial any more.**
 > - A **new install starts on Community** (15 nodes across 2 clusters, 14-day retention, 50 alerts, 5 SLOs, 10 synthetic checks,

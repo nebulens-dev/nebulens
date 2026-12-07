@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.47
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.47 registry.example.com/nebulens:11.9.47
-docker push registry.example.com/nebulens:11.9.47
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.48
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.48 registry.example.com/nebulens:11.9.48
+docker push registry.example.com/nebulens:11.9.48
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.47
-docker save ghcr.io/nebulens-dev/nebulens:11.9.47 | gzip > nebulens-11.9.47.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.48
+docker save ghcr.io/nebulens-dev/nebulens:11.9.48 | gzip > nebulens-11.9.48.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.47.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.47.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.47.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.48.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.48.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.48.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.47 \
+  --set-string image.tag=11.9.48 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.47 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.48 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -354,6 +354,62 @@ cosign verify ghcr.io/nebulens-dev/nebulens:<tag> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
+## Disk guard and the Storage page
+
+**Retention is time- and size-based.** Time retention (`NEBULENS_RETENTION_HOURS`, default 72; Community is limited to 14 days) removes data by
+age. It cannot protect a small disk: a trace-heavy demo wrote about 5 GB an hour on three nodes. The **disk guard** adds a size cap. At 100% of
+the cap it deletes the **oldest data first** (spans, logs and metrics by time), in batches of 2,000 rows, each its own short transaction, down to
+90% of the cap. The guard is built so the volume does not fill and the guard itself can always run (see "Staying alive on a small volume" below). It removes healthy spans and logs before error ones, and it
+leaves the newest 60 minutes alone until nothing else is left; if the database is still over the cap after that, it removes those too, because
+the alternative is a full disk.
+
+| Setting | Default | Effect |
+|---|---|---|
+| `diskGuard.maxDbGb` or `env.NEBULENS_MAX_DB_GB` | 80% of `persistence.size` (SQLite), else **20** | Size cap in GiB; a unit is accepted (`8`, `8GB`, `8GiB`, `500MB`, `1TB`; GB and GiB both mean 1024^3 bytes). `0` = no size cap. A value that cannot be read (`inf`, `lots`, `-1`) is **shown as an error on the Storage page and the banner** and the fallback applies meanwhile: 80% of the volume with SQLite persistence, otherwise the 20 GB default. Use one of the two, not both: if both are set, `env.` wins and the chart renders it once. The page shows where the cap came from: `env`, `chart` (diskGuard), `persistence` or `default`. |
+| `diskGuard.minFreePercent` / `env.NEBULENS_MIN_FREE_PERCENT` | `10` | SQLite only: also prune when less than this share of the data volume is free. Never prunes NebuLens below 25% of the cap (at least 256 MB) for this reason, because the space may be taken by something else on the volume. `0` = off. |
+| `diskGuard.mode` / `env.NEBULENS_DISK_GUARD` | `on` | `warn`: measure, show the banner and the Storage page, **never delete**. `off`: switch the guard off. |
+| `env.NEBULENS_GUARD_GRACE_MINUTES` | `60` | See "After an upgrade". |
+| `env.NEBULENS_GUARD_KEEP_MINUTES` | `60` | The newest data the guard avoids touching. |
+| `env.NEBULENS_GUARD_RESERVE_MB` | 2% of the volume, 32 to 256 | SQLite: size of the emergency reserve file (`<database>.reserve`) kept next to the database. `0` = none. |
+| `env.NEBULENS_GUARD_BACKPRESSURE` | `on` | `off`: never refuse data (the volume can then fill and wedge the database). |
+| `env.NEBULENS_SQLITE_COMPACT` | `auto` | `auto`: an existing SQLite file of 1 GiB or less is rebuilt once at start (needs about 2.5x its size free); `force`: any size; `off`: never. |
+
+GiB: `NEBULENS_MAX_DB_GB=16` means 16 x 1024^3 bytes. The guard is off in hosted (multi-tenant) mode.
+
+### What the Storage page shows
+
+**Storage** (rail, under Configure; the menu item, the page and `GET /api/storage` are for administrators only; the banner is shown to every signed-in user, and the two metrics can be read by anyone who is not limited to some environments) show: database size now, the cap and where it came from, percent
+used, size by table (spans, logs, metrics, rollups), the span of data held (oldest and newest timestamp), net growth per hour over the last hours,
+projected days until the cap and until the volume is full, the guard state, how much it has removed since start and when it last pruned. States:
+**ok** (below 80% of the cap), **warning** (80% and above, or short of free space), **pruning** (the guard is removing data, or did in the last 10 minutes),
+**critical** (at or over the cap and not coming down, refusing data, or the volume nearly full), **error** (the guard tried to remove data and could not; the page shows the database error). A banner appears on every page from 80%: *"Storage is 87% of its
+20 GB limit; ..."*. Two alert templates use the new built-in metrics `nebulens.storage.used_percent` and `nebulens.storage.pruned_bytes` (service
+`nebulens-storage`): *Storage above 80% of its limit* and *Disk guard is deleting data*. Callers limited to some environments do not see the page, the metrics or the banner.
+
+Projections are a guide: the first days look steep because time retention has not started deleting yet.
+
+### What really happens to the disk
+
+- **SQLite.** Deleted rows free no file space until a vacuum. New database files use `auto_vacuum=INCREMENTAL`; after every batch the guard returns the freed pages in small steps and checkpoints the WAL, so the **file really shrinks** (we measured it, see below). Time retention also returns its freed pages now. An **existing** file created by an older NebuLens is in the old mode: at 1 GiB or less NebuLens rebuilds it once at start (`VACUUM`, a short start-up delay, needs about 2.5x the file's size free); a larger file is left alone and the Storage page says so. Then the guard still holds the database under the cap by **live bytes** (pages in use), freed pages are reused and the file stops growing, but it does not get smaller. To let a large file shrink: stop, free disk for about 2.5x its size, set `NEBULENS_SQLITE_COMPACT=force`, start, wait for the rebuild, remove the setting.
+- **PostgreSQL.** Deleted space is reused by new rows, and a plain `VACUUM` can give empty pages at the end of a table back to the disk, so the allocated size **often falls (in one QA run 7.1 to 3.5 GB) but is not guaranteed to**; only `VACUUM FULL` or `pg_repack` return everything (they lock or copy the tables; NebuLens does not run them). So the guard budgets the **estimated live size** of the NebuLens tables (live rows x average stored row width from the planner statistics x index overhead; it ran within about 1% of a `VACUUM FULL` in our test, but it is an estimate) and runs a plain `VACUUM (ANALYZE)` after each prune so the space is reusable at once. The Storage page shows both the live estimate and the allocated size, and `reclaimable_bytes` is what could still be returned by a `VACUUM FULL`. Put Postgres on its own volume, leave headroom of at least the cap again for WAL and vacuum, and monitor that volume yourself: NebuLens cannot see Postgres' disk. We do not claim a guarantee that Postgres cannot fill its volume.
+
+### Staying alive on a small volume
+
+A guard that needs disk space to delete data fails on a full disk, so it does not wait for 100%:
+
+- **Early and continuous.** Pruning starts at 100% of the cap or when the volume has less than `NEBULENS_MIN_FREE_PERCENT` (10) free, runs back to back (a new pass every 1 to 2 seconds while it is behind, 20 seconds of work per pass), and once started it **carries on to 90% of the cap** and then holds. Batches grow (up to 20,000 rows) while removal is slower than the measured ingest rate.
+- **Backpressure.** If the volume has less than about 16 MB free (or half the reserve), or the database is above 115% of its cap and still growing, NebuLens answers `/v1/traces`, `/v1/logs` and `/v1/metrics` with **HTTP 429 and `Retry-After: 10`** and stores nothing; collectors retry. It resumes by itself with hysteresis, logs both transitions, and the Storage page shows "New data: refused" and the count. This is the one case in which data is refused: it protects the volume, which is the alternative to a database that cannot write at all. (`warn` mode never refuses.)
+- **Emergency reserve.** SQLite: a preallocated file (`<database>.reserve`, 2% of the volume, 32 to 256 MB) is kept next to the database, only while the volume has three times its size free. If the volume fills anyway (a burst between checks), the guard deletes the reserve to make room for its own DELETE, WAL checkpoint and vacuum, deletes in tiny batches, and recreates the reserve when there is room. A pod that restarts on a full volume does the same at start. **No PVC resize is needed.** If nothing helps, the page says `error` with the database error and the retry is every few seconds.
+- **What is not guaranteed.** At very high ingest on a small volume (we reproduced a 100 MB volume written at about 20 MB/s) a few writes can still fail before backpressure engages; they are answered with 429, not lost silently, and the guard recovers. QA saw the old guard hold a 1 GiB volume at about 3 GB/h and fail at about 5 GB/h; **size the volume for your ingest rate (section 4a) and watch the Storage page**: a volume smaller than a few hours of data cannot be held by any guard. Postgres' volume is not visible to NebuLens and is not protected by the reserve or by backpressure beyond the cap-based rule.
+
+### After an upgrade: a database that is already over the cap
+
+An existing install with no setting gets the default cap. If its database is **already larger than the cap**, the guard would delete the oldest
+data. To make that gentle and visible: the first time the guard runs and finds the database over the cap it only **warns** for
+`NEBULENS_GUARD_GRACE_MINUTES` (60); the banner and Storage page say how long is left and how much would be removed. Then it prunes in the
+normal small batches (about 20 seconds of work per 30-second check, so a very large excess takes a while). Before the grace period ends you can raise
+`NEBULENS_MAX_DB_GB` (or `diskGuard.maxDbGb`) to keep the data, or set `NEBULENS_DISK_GUARD=warn` to opt out entirely.
+
 ## Sizing, retention and storage
 
 **Metrics are the largest table by far.** Every scrape of every node writes hundreds of rows, so a small cluster can produce tens of millions of metric rows a week. Three settings control it:
@@ -411,7 +467,7 @@ Over a limit, the API answers `403` with `"error": "tier_limit"` and says which 
 - **Token.** Set a strong `NEBULENS_TOKEN`. It protects `/v1/*` and `/api/*`.
 - **HTTPS.** Put a reverse proxy in front of port 4318. With Caddy, a two-line `Caddyfile` does it: `nebulens.example.com { reverse_proxy 127.0.0.1:4318 }`. Apps then send OTLP to `https://nebulens.example.com`.
 - **Firewall.** Open only 4318 (or 443 behind the proxy), plus 4317 and 4319 if you use the host collector from other machines.
-- **Sizing.** Allow roughly 0.3 to 1 GB of disk per million spans at default settings, and raise retention only as far as disk allows. Give the process memory roughly equal to the database size for fast dashboards.
+- **Sizing.** Use the formula in GETTING-STARTED.md section 4a (GB per node per day x nodes x days x 1.3). Spans measured about 1.3 KB per stored row, so about 1.3 GB per million spans (the old 0.3 to 1 GB estimate was too low); the disk guard keeps the database under its cap, but size the disk so it rarely has to. Give the process memory roughly equal to the database size for fast dashboards.
 - **Backups.** SQLite: `sqlite3 /var/lib/nebulens/nebulens.db ".backup /backup/nebulens.db"` works while running. Docker: `docker exec` the same command against `/data/nebulens.db`. Kubernetes: snapshot the PVC.
 
 ## Verify

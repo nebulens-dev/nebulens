@@ -39,7 +39,7 @@ The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0
 
 Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class (`kubectl get storageclass`).
 
-**1. Choose storage and exposure.** The commented options are in `helm/nebulens/values-baremetal.yaml`. Storage defaults to `local-path` (the k3s default); change `persistence.storageClass` if you use Longhorn, OpenEBS, Rook-Ceph or NFS. The UI is exposed as a `NodePort` by default; switch to `LoadBalancer` if you run MetalLB, or enable `ingress`.
+**1. Choose storage and exposure.** The commented options are in `helm/nebulens/values-baremetal.yaml`. Storage defaults to `local-path` (the k3s default); change `persistence.storageClass` if you use Longhorn, OpenEBS or Rook-Ceph (not NFS: SQLite is unsafe on it). The UI is exposed as a `NodePort` by default; switch to `LoadBalancer` if you run MetalLB, or enable `ingress`.
 
 **2. Install.**
 

@@ -2,7 +2,7 @@
 # helm install nebulens ./helm/nebulens -n observability --create-namespace -f values-baremetal.yaml
 #
 # Bare metal has no cloud LoadBalancer and no cloud StorageClass, so you pick:
-#   - storage:  local-path / Longhorn / OpenEBS / Rook-Ceph / Portworx / NFS
+#   - storage:  local-path / Longhorn / OpenEBS / Rook-Ceph / Portworx (NOT NFS: SQLite WAL is unsafe on it)
 #   - expose:   NodePort (easy), MetalLB (gives you real LoadBalancers), or Ingress
 # Pick what's already installed on your cluster.
 
@@ -17,7 +17,7 @@ image:
 #   - Longhorn                 : "longhorn" (replicated, best default for prod bare-metal)
 #   - OpenEBS                  : "openebs-hostpath" or "openebs-jiva-csi-default"
 #   - Rook-Ceph                : "rook-ceph-block"
-#   - NFS subdir provisioner   : "nfs-client"
+#   - NFS (nfs-client)         : do NOT use for the database (SQLite WAL is unsafe on network filesystems); use Postgres on local/block storage
 persistence:
   enabled: true
   size: 50Gi

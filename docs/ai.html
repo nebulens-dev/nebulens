@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%238b5cf6%27/%3E%3Cstop offset=%271%27 stop-color=%27%233d6df2%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%277%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272.8%27 fill=%27white%27/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#09090f">
 <title>Ask NebuLens</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NebuLens">
@@ -27,7 +30,7 @@
 :root{
   color-scheme:dark;
   --bg:#09090f; --bg-2:#0e0f19; --panel:#13141f; --panel-2:#1a1b2a; --line:#262839; --line-2:#363950;
-  --text:#ecebf6; --muted:#a6a5c0; --dim:#737290;
+  --text:#ecebf6; --muted:#a6a5c0; --dim:#8584a4;
   --accent:#9d8cff; --accent-2:#7a6af0; --accent-soft:rgba(157,140,255,.13); --aurora-a:rgba(122,106,240,.30); --aurora-b:rgba(56,118,240,.20); --aurora-c:rgba(200,90,216,.14);
   --ok:#47d199; --warn:#ecb04a; --err:#f46a74; --tool:#7fc8ff;
   --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
@@ -43,7 +46,7 @@ p{margin:0}
 .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#8b5cf6,#3d6df2);display:grid;place-items:center;flex:none}
 .mark svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}.mark .core{fill:#fff;stroke:none}.mark .glint{stroke-width:1.6;opacity:.85}
 .btn{display:inline-flex;align-items:center;height:46px;padding:0 22px;border-radius:999px;font:600 15px var(--body);text-decoration:none;border:1px solid var(--line-2)}
-.btn.p{background:var(--accent-2);border-color:var(--accent-2);color:#fff;box-shadow:0 10px 30px rgba(122,106,240,.35)}
+.btn.p{background:#6f5fe6;border-color:#6f5fe6;color:#fff;box-shadow:0 10px 30px rgba(122,106,240,.35)}
 .btn:hover{border-color:var(--accent)}
 
 nav .wrap{display:flex;align-items:center;gap:12px;height:68px}
@@ -66,7 +69,7 @@ nav .btn{margin-left:auto;height:38px;font-size:14px}
 .chat-top .mark{width:22px;height:22px;border-radius:7px}.chat-top .mark svg{width:15px;height:15px}
 .chat-top em{margin-left:auto;font:normal 12px var(--mono);color:var(--dim)}
 .msgs{padding:20px;display:grid;gap:14px;min-height:420px;align-content:start}
-.q{justify-self:end;background:var(--accent-2);color:#fff;padding:10px 15px;border-radius:16px 16px 4px 16px;max-width:80%}
+.q{justify-self:end;background:#6f5fe6;color:#fff;padding:10px 15px;border-radius:16px 16px 4px 16px;max-width:80%}
 .tool{font:12.5px var(--mono);color:var(--tool);display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg-2);justify-self:start;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tool::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .a{background:var(--panel-2);border:1px solid var(--line);padding:14px 16px;border-radius:16px 16px 16px 4px;max-width:92%;color:var(--muted)}
@@ -118,7 +121,7 @@ section{padding-block:96px;border-top:1px solid var(--line)}
 .tier .big{font:800 44px var(--display);letter-spacing:-.03em}
 .tier .big small{font:400 15px var(--body);color:var(--muted);margin-left:6px;letter-spacing:0}
 .tier p{color:var(--muted)}
-@media (max-width:700px){.tiers{grid-template-columns:1fr}}
+@media (max-width:700px){.tiers{grid-template-columns:minmax(0,1fr)}.tier>*{min-width:0}.tier .big small{display:block;margin-left:0}.tier{padding:24px}}
 
 .end{text-align:center}
 .end .wrap{display:grid;gap:22px;justify-items:center}
@@ -128,13 +131,16 @@ footer{padding-block:36px;color:var(--dim);font-size:14px;border-top:1px solid v
 footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 footer a{text-decoration:none}footer a:hover{color:var(--text)}
 </style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <nav aria-label="Main"><div class="wrap">
   <a class="brand" href="#top"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle class="core" cx="12" cy="12" r="3"/><path class="glint" d="M7.6 9.4a5 5 0 0 1 2.6-2.5"/></svg></span>NebuLens</a>
   <a class="btn p" href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Try it free</a>
 </div></nav>
+<main id="main" tabindex="-1">
 
 <header class="hero" id="top"><div class="wrap">
   <span class="chip">Ask NebuLens · AI investigations</span>
@@ -209,6 +215,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
   <div class="row"><a class="btn p" href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Install NebuLens</a><a class="btn" href="https://github.com/nebulens-dev/nebulens">View on GitHub</a></div>
 </div></section>
 
+</main>
 <footer><div class="wrap"><span>NebuLens · self-hosted, OpenTelemetry-native observability · a product of Syed Ammar Suhail, Canada</span><span><a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Docs</a> · <a href="https://github.com/nebulens-dev/nebulens">GitHub</a> · <a href="https://github.com/nebulens-dev/nebulens/blob/main/LICENSE">License</a></span></div></footer>
 
 <script>

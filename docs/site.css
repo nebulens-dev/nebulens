@@ -1,0 +1,59 @@
+/* NebuLens shared cosmetic layer (loaded after each page's own <style>).
+   Page themes stay as they are; this file only adds what every page needs: skip link, calmer mobile nav,
+   anchor offsets, wrapping of long strings, reduced motion and a print view. No colours or text live here. */
+
+.skip{position:absolute;left:12px;top:-64px;z-index:100;padding:10px 16px;border-radius:8px;background:#fff;color:#0a0b14;font:600 14px/1.2 system-ui,"Segoe UI",sans-serif;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.skip:focus,.skip:focus-visible{top:12px;outline:2px solid #5b4bd6;outline-offset:2px}
+main{display:block}
+main:focus{outline:none}
+
+/* sticky bars cover in-page anchors: leave room */
+[id]{scroll-margin-top:84px}
+
+/* long unbroken strings (URLs, commands in prose) must wrap instead of widening the page */
+p,li,td,th,dd,figcaption,summary{overflow-wrap:break-word}
+.note-src a{overflow-wrap:anywhere}
+
+/* mobile navigation: link row scrolls sideways; hide the clumsy scrollbar, fade the edge, make links tappable */
+@media (max-width:860px){
+  nav .links{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  nav .links::-webkit-scrollbar{display:none}
+  nav .links a{display:inline-flex;align-items:center;min-height:44px;padding-inline:2px}
+  nav .brand{min-height:44px}
+}
+/* index: brand + Book a call + GitHub do not fit on one row on a phone; keep GitHub as an icon button */
+@media (max-width:560px){
+  nav.top .wrap{gap:4px 10px}
+  nav.top .btn:not(.primary){font-size:0;gap:0;width:44px;height:44px;padding:0;justify-content:center;margin-left:0}
+  nav.top .btn:not(.primary) svg{width:20px;height:20px}
+  nav.top .navcall{margin-left:auto;margin-right:0}
+}
+@media (max-width:360px){
+  nav.top .wrap{gap:4px 8px}
+  nav.top .brand{font-size:16px;gap:6px}
+  nav.top .brand .mark{width:26px;height:26px}
+  nav.top .btn{padding-inline:10px}
+  nav.top .btn:not(.primary){padding:0}
+}
+
+/* touch devices: bigger hit area for the small controls the pages define */
+@media (pointer:coarse){
+  .copy,.seg,.prompts button,.steps button{min-height:44px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#000!important}
+  *{background-image:none!important;box-shadow:none!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  body *{background-color:transparent!important;color:#111!important;border-color:#bbb!important}
+  nav,.notice,.skip,canvas,.copy,.ring,.hero::after,#sky{display:none!important}
+  section,header,footer{padding-block:18px!important;break-inside:auto}
+  .btn,.badge,.pill{border:1px solid #888!important}
+  a{text-decoration:underline}
+  img,svg,table,figure,pre{break-inside:avoid}
+  .tbl-scroll,pre,code{overflow:visible!important;white-space:pre-wrap!important}
+}

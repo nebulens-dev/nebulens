@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%238b5cf6%27/%3E%3Cstop offset=%271%27 stop-color=%27%233d6df2%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%277%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272.8%27 fill=%27white%27/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#f4f4f9">
 <title>NebuLens Product Tour</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NebuLens">
@@ -26,21 +29,21 @@
    a real incident from "something is red" to "here is the line that failed". */
 :root{
   --bg:#f4f4f9; --surface:#ffffff; --surface-2:#f7f7fb; --line:#e1e2ee; --line-2:#cdd0e0;
-  --text:#15162c; --text-2:#4b4e6a; --text-3:#767a96;
+  --text:#15162c; --text-2:#4b4e6a; --text-3:#646a88;
   --accent:#5b4bd6; --accent-soft:rgba(91,75,214,.09); --accent-ink:#ffffff;
-  --ok:#14804f; --ok-soft:rgba(20,128,79,.10); --warn:#a8620a; --warn-soft:rgba(168,98,10,.11); --err:#c42b37; --err-soft:rgba(196,43,55,.09); --sky:#1f6fc4;
+  --ok:#0f6e42; --ok-soft:rgba(20,128,79,.10); --warn:#8f5307; --warn-soft:rgba(168,98,10,.11); --err:#b0202c; --err-soft:rgba(196,43,55,.09); --sky:#1f6fc4;
   --app-bg:#f5f5fa; --app-panel:#ffffff;
   --display:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0a0b14; --surface:#11131f; --surface-2:#161927; --line:#252940; --line-2:#333854;
-  --text:#e8e9f5; --text-2:#a7abc6; --text-3:#757a99; --accent:#8b7cf6; --accent-soft:rgba(139,124,246,.14); --accent-ink:#ffffff;
-  --ok:#3ec98e; --ok-soft:rgba(62,201,142,.12); --warn:#e9ab3e; --warn-soft:rgba(233,171,62,.13); --err:#f2656f; --err-soft:rgba(242,101,111,.13); --sky:#5aa9f5;
+  --text:#e8e9f5; --text-2:#a7abc6; --text-3:#8085a6; --accent:#8b7cf6; --accent-soft:rgba(139,124,246,.14); --accent-ink:#0a0b14;
+  --ok:#3ec98e; --ok-soft:rgba(62,201,142,.12); --warn:#e9ab3e; --warn-soft:rgba(233,171,62,.13); --err:#f77f88; --err-soft:rgba(242,101,111,.13); --sky:#5aa9f5;
   --app-bg:#0b0d16; --app-panel:#11141f; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0a0b14; --surface:#11131f; --surface-2:#161927; --line:#252940; --line-2:#333854;
-  --text:#e8e9f5; --text-2:#a7abc6; --text-3:#757a99; --accent:#8b7cf6; --accent-soft:rgba(139,124,246,.14); --accent-ink:#ffffff;
-  --ok:#3ec98e; --ok-soft:rgba(62,201,142,.12); --warn:#e9ab3e; --warn-soft:rgba(233,171,62,.13); --err:#f2656f; --err-soft:rgba(242,101,111,.13); --sky:#5aa9f5;
+  --text:#e8e9f5; --text-2:#a7abc6; --text-3:#8085a6; --accent:#8b7cf6; --accent-soft:rgba(139,124,246,.14); --accent-ink:#0a0b14;
+  --ok:#3ec98e; --ok-soft:rgba(62,201,142,.12); --warn:#e9ab3e; --warn-soft:rgba(233,171,62,.13); --err:#f77f88; --err-soft:rgba(242,101,111,.13); --sky:#5aa9f5;
   --app-bg:#0b0d16; --app-panel:#11141f; color-scheme:dark}
 *{box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -144,13 +147,16 @@ tr.hl td{background:var(--err-soft)}
 .end h2{font-size:clamp(28px,4vw,42px)}
 .end .row{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
 </style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <nav aria-label="Main"><div class="wrap">
   <a class="brand" href="#top"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle class="core" cx="12" cy="12" r="3"/><path class="glint" d="M7.6 9.4a5 5 0 0 1 2.6-2.5"/></svg></span>NebuLens</a>
   <a class="btn p" href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Install free</a>
 </div></nav>
+<main id="main" tabindex="-1">
 
 <div class="intro" id="top"><div class="wrap">
   <span class="eyebrow">Product tour · 2 minutes</span>
@@ -272,6 +278,7 @@ tr.hl td{background:var(--err-soft)}
   <div class="row"><a class="btn p" href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Install in 20 minutes</a><a class="btn" href="https://github.com/nebulens-dev/nebulens">View on GitHub</a></div>
 </div></section>
 
+</main>
 <script>
 (function () {
   var box = document.getElementById("steps"), tabs = box.querySelectorAll("[role=tab]"), cur = 0, timer = null;

@@ -173,7 +173,7 @@ header .wrap p{max-width:44em}
   <div class="plans">
     <div class="plan"><h3>Nothing new to operate</h3><p>Postgres is a database your team already knows how to back up, size, encrypt and get through an audit. There is no ClickHouse, Kafka or ZooKeeper to learn. Give NebuLens its own Postgres database or instance, not your application's production one.</p></div>
     <div class="plan"><h3>Up in about 20 minutes</h3><p>One Helm chart deploys the server, the collector and eBPF tracing. Existing OpenTelemetry apps only change their exporter endpoint.</p></div>
-    <div class="plan"><h3>No privileged agent by default</h3><p>The default install is the standard OpenTelemetry Collector and one server, with no privileged agent on your nodes. eBPF tracing is a switch you turn on only if you want it. Licences are checked offline, so it runs air-gapped.</p></div>
+    <div class="plan"><h3>No privileged agent in the default install</h3><p>The default chart install is the standard OpenTelemetry Collector and one server, with no privileged agent on your nodes. eBPF tracing is optional and runs one privileged agent per node; the bare-metal example values turn it on, so set <code>ebpf.enabled=false</code> there if you do not want it. Licences are checked offline.</p></div>
   </div>
 </div></section>
 

@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NebuLens">
 <meta property="og:title" content="NebuLens for Developers">
-<meta property="og:description" content="Self-hosted, OpenTelemetry-native observability on Postgres. No ClickHouse, no SaaS, runs entirely on your own infrastructure.">
+<meta property="og:description" content="Send traces, logs and metrics to NebuLens with the OpenTelemetry SDK or Collector: endpoint and token snippets, install steps and the HTTP API.">
 <meta property="og:url" content="https://nebulens.dev/developers.html">
 <meta property="og:image" content="https://nebulens.dev/img/og-card.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,10 +19,8 @@
 <meta property="og:image:alt" content="NebuLens: observability that stays inside your network">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://nebulens.dev/developers.html">
-<meta name="description" content="Self-hosted, OpenTelemetry-native observability on Postgres. No ClickHouse, no SaaS, runs entirely on your own infrastructure.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap">
+<meta name="description" content="Send traces, logs and metrics to NebuLens with the OpenTelemetry SDK or Collector: endpoint and token snippets, install steps and the HTTP API.">
+<link rel="preload" href="/fonts.css" as="style"><link rel="stylesheet" href="/fonts.css">
 <style>
 /* Layout: a developer's terminal. Monospace headlines, every section is something you can copy and run:
    install (3 ways) -> point your app at it (5 languages) -> what you get on screen. */
@@ -124,7 +122,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
 <header id="top"><div class="wrap">
   <div class="prompt">~/observability $ cat README</div>
   <h1>Observability you can install before your coffee cools.<span class="cur" aria-hidden="true"></span></h1>
-  <p class="lede">NebuLens is a self-hosted OpenTelemetry backend with a UI that's actually nice to use. One container, one port, one environment variable in your app. Traces, logs and metrics show up seconds later.</p>
+  <p class="lede">NebuLens is a self-hosted OpenTelemetry backend with a UI that's actually nice to use. One container, one port, two environment variables in your app. Traces, logs and metrics show up seconds later.</p>
   <div class="envline"><small># the whole integration, for any OpenTelemetry SDK</small><span class="k">OTEL_EXPORTER_OTLP_ENDPOINT</span>=<span class="s">http://nebulens:4318</span></div>
   <div class="envline"><small># ingest needs your token (the same token as the login)</small><span class="k">OTEL_EXPORTER_OTLP_HEADERS</span>=<span class="s">"Authorization=Bearer &lt;your token&gt;"</span></div>
   <div class="row"><a class="btn p" href="#install">$ install</a><a class="btn" href="https://github.com/nebulens-dev/nebulens">GitHub</a></div>

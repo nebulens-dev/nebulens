@@ -334,6 +334,8 @@ The chart **refuses** more than one replica on SQLite rather than silently split
 
 ## Air-gapped installation
 
+> The bundle script exists but has not yet been independently tested end to end. Try it in a test environment first.
+
 ```bash
 scripts/airgap-bundle.sh --with-operator            # on a machine with internet access
 # carry nebulens-airgap-<date>.tar.gz across, then inside the network:

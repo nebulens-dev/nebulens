@@ -95,8 +95,8 @@ kubectl -n observability get secret nebulens-auth -o jsonpath='{.data.token}' | 
 ```
 
 Change retention later with `helm upgrade nebulens ./helm/nebulens -n observability --reuse-values --set-string env.NEBULENS_RETENTION_HOURS=24`.
-Retention is time-based only (it has no size cap yet), so size the Postgres volume for your ingest: see [ON-PREM.md](ON-PREM.md).
-An air-gapped site imports the image on every node and adds `--set image.repository=ghcr.io/nebulens-dev/nebulens --set image.pullPolicy=Never`.
+Retention is time- and size-based since 11.9.48 (the disk guard), so size the volume for your ingest: see [ON-PREM.md](ON-PREM.md).
+An air-gapped site (an offline bundle script exists, not yet independently tested) imports the image on every node and adds `--set image.repository=ghcr.io/nebulens-dev/nebulens --set image.pullPolicy=Never`.
 
 ## Community and Pro
 
@@ -104,7 +104,7 @@ Community is free to self-host on up to 15 nodes across 2 clusters, with the ful
 eBPF tracing, built-in metrics and Live Insights. It includes unlimited dashboards, 50 alert rules, 5 SLOs, 10 synthetic
 checks, 14-day retention and 100 AI answers a month with your own model key. Community needs no key. A 14-day Pro trial is available on request: **Settings → Plan** shows your install ID; email it to sales@nebulens.dev (you choose to send it, NebuLens never sends anything on its own) and paste the trial key you get back. The key only unlocks Pro features for the trial. Pro adds unlimited nodes, clusters, alerts, SLOs, synthetic checks,
 retention and AI answers, plus burn-rate alerting, the SLO pack, SSO with roles and the audit log;
-Enterprise adds per-environment access, SIEM audit export and air-gapped support. Comparing with Coroot, OpenObserve, SigNoz or Grafana? See [how NebuLens compares](https://nebulens.dev/compare.html). Questions or a licence: **sales@nebulens.dev**. See the [pricing page](https://nebulens.dev/pricing.html).
+Enterprise adds per-environment access, SIEM audit export and help with offline installs. Comparing with Coroot, OpenObserve, SigNoz or Grafana? See [how NebuLens compares](https://nebulens.dev/compare.html). Questions or a licence: **sales@nebulens.dev**. See the [pricing page](https://nebulens.dev/pricing.html).
 
 ## Security
 

@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NebuLens">
 <meta property="og:title" content="NebuLens Product Tour">
-<meta property="og:description" content="Self-hosted, OpenTelemetry-native observability on Postgres. No ClickHouse, no SaaS, runs entirely on your own infrastructure.">
+<meta property="og:description" content="A tour of NebuLens: services, traces, logs, the service map, Kubernetes, dashboards, alerts, SLOs and the AI assistant, shown with screenshots.">
 <meta property="og:url" content="https://nebulens.dev/tour.html">
 <meta property="og:image" content="https://nebulens.dev/img/og-card.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,10 +19,8 @@
 <meta property="og:image:alt" content="NebuLens: observability that stays inside your network">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://nebulens.dev/tour.html">
-<meta name="description" content="Self-hosted, OpenTelemetry-native observability on Postgres. No ClickHouse, no SaaS, runs entirely on your own infrastructure.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta name="description" content="A tour of NebuLens: services, traces, logs, the service map, Kubernetes, dashboards, alerts, SLOs and the AI assistant, shown with screenshots.">
+<link rel="preload" href="/fonts.css" as="style"><link rel="stylesheet" href="/fonts.css">
 <style>
 /* Layout: the product is the page. A short headline, then one large app window driven by a step list that follows
    a real incident from "something is red" to "here is the line that failed". */
@@ -268,7 +266,7 @@ tr.hl td{background:var(--err-soft)}
 
 <section class="below"><div class="wrap">
   <div><h3>Everything is linked</h3><p>Services, map, traces, logs and pods share the same OpenTelemetry attributes, so every view is one click from the next.</p></div>
-  <div><h3>Fast with real volumes</h3><p>Summaries are pre-computed every minute. On a test cluster with 3.1 million spans, the Services page loads in 0.1 s.</p></div>
+  <div><h3>Fast with real volumes</h3><p>Summaries are pre-computed every minute, so the Services page reads ready-made numbers instead of scanning raw spans.</p></div>
   <div><h3>Ask instead of click</h3><p>Ask NebuLens "why is checkout slow?" and it walks this same path for you, with the evidence.</p></div>
 </div></section>
 

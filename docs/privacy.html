@@ -9,10 +9,9 @@
 <meta name="theme-color" content="#0a0b14">
 <title>Privacy notice · NebuLens</title>
 <meta name="description" content="How NebuLens and nebulens.dev handle information. The software is self-hosted and sends nothing to us.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="NebuLens"><meta property="og:title" content="Privacy notice · NebuLens"><meta property="og:description" content="How NebuLens and nebulens.dev handle information. The software is self-hosted and sends nothing to us."><meta property="og:url" content="https://nebulens.dev/privacy.html"><meta property="og:image" content="https://nebulens.dev/img/og-card.jpg">
 <link rel="canonical" href="https://nebulens.dev/privacy.html">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="/fonts.css" as="style"><link rel="stylesheet" href="/fonts.css">
 <style>
 /* Standalone page chrome: same tokens as the home page. Absolute asset paths so it also works as a 404 on any URL. */
 :root{
@@ -86,14 +85,14 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
   <article class="wrap doc">
     <span class="eyebrow">Privacy</span>
     <h1>Privacy notice</h1>
-    <p class="meta">Last updated: December 8, 2026</p>
+    <p class="meta">Last updated: December 9, 2026</p>
     <nav class="toc" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#s1">Who I am</a></li><li><a href="#s2">The NebuLens software</a></li><li><a href="#s3">This website</a></li><li><a href="#s4">When you contact me</a></li><li><a href="#s5">Your choices and rights</a></li><li><a href="#s6">Children</a></li><li><a href="#s7">Changes</a></li></ol></nav>
 <h2 id="s1">Who I am</h2>
 <p>NebuLens is a product of Syed Ammar Suhail, a sole proprietor in Canada. In this notice, &ldquo;I&rdquo; means Syed Ammar Suhail operating NebuLens. You can reach me at <a href="mailto:sales@nebulens.dev">sales@nebulens.dev</a>.</p>
 <h2 id="s2">The NebuLens software</h2>
-<p>NebuLens is self-hosted: you run it on your own servers, and the traces, logs, metrics and other data it collects stay there. The software does not send your telemetry, usage statistics or licence checks to me. Licence keys and trial keys are signed files that the software checks offline.</p><p>The software only makes outbound connections to places you set up yourself, such as alert webhooks, synthetic checks, an AI model provider you choose, your single sign-on provider and a syslog destination. I do not receive or have access to data inside your installation.</p>
+<p>NebuLens is self-hosted: you run it on your own servers, and the traces, logs, metrics and other data it collects stay there. The software does not send your telemetry, usage statistics or licence checks to me. Licence keys and trial keys are signed files that the software checks offline.</p><p>Installing it does contact third parties: your cluster pulls the container images from GitHub&rsquo;s registry (ghcr.io) and Docker Hub, and you may verify signatures with Sigstore. Those services see the requests your cluster makes. Once installed, the software only makes outbound connections to places you set up yourself, such as alert webhooks, synthetic checks, an AI model provider you choose, your single sign-on provider and a syslog destination. I do not receive or have access to data inside your installation.</p>
 <h2 id="s3">This website</h2>
-<p>This site is a set of static pages. It has no accounts, no forms, no cookies, no advertising and no analytics scripts of its own.</p><ul><li>The pages currently load fonts from Google Fonts, so Google receives your IP address and browser details when a page loads. I plan to host the fonts myself.</li><li>The site is hosted on GitHub Pages. GitHub handles your requests under its own privacy statement and may keep standard server logs.</li><li>Links to GitHub and other sites are governed by those sites&rsquo; own policies.</li></ul>
+<p>This site is a set of static pages. It has no accounts, no forms, no cookies, no advertising and no analytics scripts of its own.</p><ul><li>Fonts are served from this site, not from Google or another font service.</li><li>The site is hosted on GitHub Pages. GitHub handles your requests under its own privacy statement and may keep standard server logs.</li><li>Links to GitHub and other sites are governed by those sites&rsquo; own policies.</li></ul>
 <h2 id="s4">When you contact me</h2>
 <p>If you email me, for example to ask a question or request a trial key, I receive your email address and whatever you choose to include, such as your name, your company and your install ID. The install ID is a random identifier shown in Settings &rarr; Plan; it does not contain personal data.</p><p>I use this only to reply, to issue and track trial and licence keys, and to keep a record of what I have agreed with you. I do not sell it or share it for marketing. My email provider processes the messages for me. I keep correspondence for up to 24 months after our last message, or longer where I must keep a billing record, and then delete it. You can ask me to delete it sooner.</p><p>GitHub issues and discussions are public, so please do not post private information there.</p>
 <h2 id="s5">Your choices and rights</h2>
@@ -101,7 +100,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
 <h2 id="s6">Children</h2>
 <p>NebuLens and this website are for businesses and are not directed at children.</p>
 <h2 id="s7">Changes</h2>
-<p>If this notice changes I will update the date above. For significant changes I will say so on the home page.</p>
+<p>These terms of use are on the <a href="terms.html">Terms page</a>. If this notice changes I will update the date above. For significant changes I will say so on the home page.</p>
   </article>
 </main>
 <footer>

@@ -1,6 +1,6 @@
 # Running NebuLens in hosted (multi-tenant) mode
 
-This is for **operating NebuLens Cloud** — a hosted service you run for other people's orgs — not for self-hosting
+**Not offered today: NebuLens is self-hosted only.** These are internal operator notes. This is for **operating NebuLens Cloud** — a hosted service you run for other people's orgs — not for self-hosting
 NebuLens for your own team. If you just want to install NebuLens for yourself, see
 [GETTING-STARTED.md](GETTING-STARTED.md) and [ON-PREM.md](ON-PREM.md) instead; everything below is inert unless
 you explicitly turn hosted mode on.

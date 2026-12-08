@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NebuLens">
 <meta property="og:title" content="NebuLens">
-<meta property="og:description" content="NebuLens: self-hosted, OpenTelemetry-native observability for regulated teams. Traces, logs, metrics and a service map on Postgres: no ClickHouse, no SaaS, runs entirely on your own infrastructure.">
+<meta property="og:description" content="NebuLens: self-hosted, OpenTelemetry-native observability. Traces, logs, metrics and a service map on SQLite or Postgres, with no ClickHouse and no SaaS. Runs on your own infrastructure.">
 <meta property="og:url" content="https://nebulens.dev/">
 <meta property="og:image" content="https://nebulens.dev/img/og-card.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,10 +19,8 @@
 <meta property="og:image:alt" content="NebuLens: observability that stays inside your network">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://nebulens.dev/">
-<meta name="description" content="NebuLens: self-hosted, OpenTelemetry-native observability for regulated teams. Traces, logs, metrics and a service map on Postgres: no ClickHouse, no SaaS, runs entirely on your own infrastructure.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta name="description" content="NebuLens: self-hosted, OpenTelemetry-native observability. Traces, logs, metrics and a service map on SQLite or Postgres, with no ClickHouse and no SaaS. Runs on your own infrastructure.">
+<link rel="preload" href="/fonts.css" as="style"><link rel="stylesheet" href="/fonts.css">
 <style>
 /* Layout: one dark "observatory" column; the hero is a lens looking at a live service table; sections alternate
    between open text and a single framed instrument (install, pipeline, measurements, pricing). */
@@ -413,7 +411,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
         <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Signed image, SBOM and vulnerability report</b><span>Every release image is signed with Sigstore; the SBOM and scan report are attached to the <a href="https://github.com/nebulens-dev/nebulens/releases">GitHub release</a>.</span></div></li>
       </ul>
     </div>
-    <pre class="gate" aria-label="Output of the release check"><span class="h">$ bash scripts/release-check.sh</span>
+    <pre class="gate" aria-label="Output of our private release pipeline"><span class="h">Our private release pipeline, run before every release</span>
 === 1/7 tests ===         <span class="ok">all passing</span>
 === 2/7 dependencies ===  <span class="ok">No known vulnerabilities found</span>
 === 3/7 code scan ===     <span class="ok">0 high severity</span>

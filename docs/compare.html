@@ -20,9 +20,7 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0a0b14">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="/fonts.css" as="style"><link rel="stylesheet" href="/fonts.css">
 <style>
 /* Layout: three plan cards, a node calculator, the full feature table, FAQ. Same dark observatory style as the home page. */
 :root{color-scheme:dark;--bg:#0a0b14;--bg-2:#0f1120;--panel:#141729;--line:#262a44;--line-2:#343a5c;--text:#e8e9f5;--muted:#a3a7c4;--dim:#8286ac;
@@ -181,7 +179,7 @@ header .wrap p{max-width:44em}
   <h2>When another tool is the better choice</h2>
   <p class="sub">We would rather you pick the right tool than switch twice.</p>
   <ul class="honest">
-    <li><b>You ingest far more than a few thousand spans per second.</b> ClickHouse-based tools such as Coroot, SigNoz and ClickStack scale further on one installation.</li>
+    <li><b>You ingest far more than a few thousand spans per second</b> (our guidance, not a benchmark). ClickHouse-based tools such as Coroot, SigNoz and ClickStack scale further on one installation.</li>
     <li><b>You want the deepest eBPF view at the lowest price and can run ClickHouse.</b> Coroot is free with no node limit and $1 per CPU core with SSO and RBAC.</li>
     <li><b>You are log-heavy and under 50 GB a day.</b> OpenObserve's self-hosted Enterprise edition is free at that size and includes SSO and an audit trail.</li>
     <li><b>You need a vendor with a SOC 2 Type II report or a signed BAA today.</b> NebuLens runs entirely inside your network and never receives your data, but it does not yet hold those certifications.</li>

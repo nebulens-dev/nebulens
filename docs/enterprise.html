@@ -179,7 +179,7 @@ footer a{color:var(--ink-3);text-decoration:none}footer a:hover{color:var(--ink)
 <section id="controls"><div class="wrap">
   <div class="head"><span class="label">Security controls</span><h2>The answers to your security questionnaire, built in.</h2><p>Each control is a setting your platform team owns, not a promise from a vendor.</p></div>
   <div class="matrix">
-    <div class="mrow"><h3>Data residency</h3><p>All telemetry is stored in a database inside your environment. Nothing is sent to NebuLens. Retention is configurable per installation.</p><code>NEBULENS_RETENTION_HOURS</code></div>
+    <div class="mrow"><h3>Data residency</h3><p>All telemetry is stored in a database inside your environment. The software is built not to send telemetry or licence checks to NebuLens (not yet confirmed by an independent network capture). Retention is configurable per installation.</p><code>NEBULENS_RETENTION_HOURS</code></div>
     <div class="mrow"><h3>Sensitive-data redaction</h3><p>Card numbers (Luhn-checked), SSNs, IBANs, JWTs and API keys are masked at ingest by default. Add email and phone numbers, or your own patterns.</p><code>NEBULENS_REDACT=card,ssn,iban,email,jwt,apikey,phone</code></div>
     <div class="mrow"><h3>Encryption in transit</h3><p>Serve HTTPS directly from the process, or require client certificates (mutual TLS) from collectors and users. Works behind your ingress or service mesh too.</p><code>NEBULENS_TLS_CERT · NEBULENS_TLS_CLIENT_CA</code></div>
     <div class="mrow"><h3>Single sign-on</h3><p>OIDC login with your identity provider. Map groups to roles and restrict sign-in to your email domains.</p><code>NEBULENS_OIDC_ISSUER · NEBULENS_OIDC_ADMIN_GROUPS</code></div>

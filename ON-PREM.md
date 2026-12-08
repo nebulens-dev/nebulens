@@ -316,6 +316,8 @@ With `NEBULENS_TLS_CLIENT_CA` set, only clients holding a certificate signed by 
 
 ## High availability
 
+> This multi-replica configuration exists in the chart, but failover and restarts under load have not been tested. The default install is a single server.
+
 The default SQLite storage is single-writer, so `replicaCount` must stay at 1. For HA, move to Postgres:
 
 ```bash

@@ -10,3 +10,15 @@
 .pytest_cache/
 .release-check/
 __pycache__/
+
+# Local test artefacts and safety net against committing secrets by accident
+__azurite_*.json
+__blobstorage__/
+__queuestorage__/
+demo/heavy/
+*.pem
+*.key
+*.p12
+*.pfx
+*PASSPHRASE*
+.env

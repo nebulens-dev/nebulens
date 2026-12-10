@@ -224,8 +224,8 @@ export OTEL_EXPERIMENTAL_RESOURCE_DETECTORS=process     # optional, Python: also
 Tested with the Python SDK 1.46.1, which sends a new `service.instance.id` on every start by itself. Other SDKs work if what they
 send has `host.name` and a `service.instance.id` or `process.pid` that changes on restart; we have not tested them.
 
-NebuLens stores the resource attributes an application sends, and some SDKs include the process command line among them. Secret
-redaction applies to it but cannot catch everything.
+NebuLens stores the resource attributes an application sends **without redacting them**. If your SDK sends the command line
+(`process.command_line`, `process.command_args`), it is stored as sent, passwords included.
 
 ### What is not detected
 

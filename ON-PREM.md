@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.49
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.49 registry.example.com/nebulens:11.9.49
-docker push registry.example.com/nebulens:11.9.49
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.50
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.50 registry.example.com/nebulens:11.9.50
+docker push registry.example.com/nebulens:11.9.50
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.49
-docker save ghcr.io/nebulens-dev/nebulens:11.9.49 | gzip > nebulens-11.9.49.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.50
+docker save ghcr.io/nebulens-dev/nebulens:11.9.50 | gzip > nebulens-11.9.50.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.49.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.49.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.49.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.50.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.50.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.50.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.49 \
+  --set-string image.tag=11.9.50 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.49 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.50 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -224,8 +224,8 @@ export OTEL_EXPERIMENTAL_RESOURCE_DETECTORS=process     # optional, Python: also
 Tested with the Python SDK 1.46.1, which sends a new `service.instance.id` on every start by itself. Other SDKs work if what they
 send has `host.name` and a `service.instance.id` or `process.pid` that changes on restart; we have not tested them.
 
-NebuLens stores the resource attributes an application sends **without redacting them**. If your SDK sends the command line
-(`process.command_line`, `process.command_args`), it is stored as sent, passwords included.
+Resource attributes are [redacted at ingest](#redacting-sensitive-data-before-it-is-stored) like other attributes. If your SDK sends the
+command line (`process.command_line`, `process.command_args`), a secret in a form the rules do not recognise is stored with it.
 
 ### What is not detected
 
@@ -405,9 +405,9 @@ The Logs page has three views over the same filters:
 
 ## Redacting sensitive data before it is stored
 
-Logs and span attributes routinely carry card numbers, national IDs and credentials. NebuLens strips them **at ingest**, so a matched value in a log line or span attribute is not written to the database or its backups. Each match becomes `<card:redacted>`, keeping the line readable.
+Logs and attributes routinely carry card numbers, national IDs and credentials. NebuLens strips them **at ingest**, so a matched value is not written to the database or its backups. Each match becomes `<card:redacted>`, keeping the line readable.
 
-**Known gap:** resource attributes (the details an SDK sends about the process and host, such as `process.command_line`) are **not** redacted and are stored as sent. Remove sensitive ones in your OpenTelemetry Collector before they reach NebuLens.
+This covers log bodies, span, log and metric attributes, and resource attributes (the details an SDK sends about the process and host). **Not covered:** the resource attributes that services, hosts and pods are grouped by are stored as sent: service name, namespace, instance id and version; deployment environment; host name and id; container id, name and image; Kubernetes names and uids; process id and executable name; and the SDK name, language and version. Do not put secrets in those. In `process.command_line` and `process.command_args` the value of an option such as `--password`, `--token`, `--client-secret` or `--api-key` is masked too, but pattern matching cannot catch everything: a password given as `-p value` or inside a connection URL is stored.
 
 | Variable | Default | What it does |
 |---|---|---|

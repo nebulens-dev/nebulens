@@ -15,8 +15,8 @@ server:
   enabled: false                 # no NebuLens server, database or UI in this cluster
 
 image:
-  repository: plasmacomputing/microai   # only used by the optional auto-inject CronJob
-  tag: "nebulens_11_1"
+  repository: ghcr.io/nebulens-dev/nebulens   # only used by the optional auto-inject CronJob
+  tag: "11.9.50"
   pullPolicy: IfNotPresent
 
 collector:

@@ -9,7 +9,7 @@
 >   (`deploy/vm/docker-compose.processes.yml`, off by default) or have the application send `host.name`. See
 >   [Restart detection](ON-PREM.md#restart-detection), including what is not detected. Take the new files in `deploy/vm/`; the collector
 >   image is unchanged (0.111.0). With your own collector installed on a server, copy the receiver and processor from
->   `otel-collector.processes.yaml`.
+>   `otel-collector.processes.yaml` and delete the `root_path: /hostfs` line.
 > - Ask NebuLens no longer tells installs without Kubernetes to enable Kubernetes metrics.
 > - Findings start with data received after the upgrade for processes; a new table `proc_seen` is created automatically.
 > - Storage page: projections read "1 minute" / "2 days", short ones are no longer shown as 0 days, and a viewer opening it is told it

@@ -154,7 +154,7 @@ notification is sent: for that, create one (on Kubernetes, the *Pod restarts* te
 | Processes on a VM or server | the collector's process scraper: a process ended and another with the same command started | turn it on, below |
 | Applications with an OpenTelemetry SDK | a new `service.instance.id` or `process.pid` for the same service on the same host or pod | the application must send `host.name` (or `k8s.pod.name`) |
 
-One or two restarts in the window are a warning, three or more are critical.
+One or two restarts of the same thing in the window are a warning, three or more are critical.
 
 ### Processes on a VM (opt-in)
 
@@ -166,9 +166,14 @@ NEBULENS_PROCESS_NAMES='[^java$, ^node$]'     # regular expressions matched agai
 NEBULENS_HOST_NAME=my-server                  # shown in the findings; do not change it between restarts
 ```
 
-The collector then reads only the matching processes, every 30 seconds, and sends their pid, parent pid, executable name, start time,
-memory use, a SHA-256 of the command line and the script or jar file name. The command line itself is removed before it leaves the
-collector. A process is recognised by its host, executable name and command line.
+The collector then reads only the matching processes, every 30 seconds. For each it sends the pid, parent pid, executable name, start
+time, memory use, a SHA-256 of the command line, the script or jar file name, a `name:` prefix of the command line if it has one, a
+flag when the command line mentions "worker" or "multiprocessing", and your `NEBULENS_HOST_NAME`. The command line itself, the
+executable path and the owner are removed before the data leaves the collector. A process is recognised by its host, executable name
+and command line. Executable names differ between systems (`python` in the official Python images, often `python3` on a Linux server).
+
+A collector installed directly on a server can use the receiver and processor in `otel-collector.processes.yaml`: delete the
+`root_path: /hostfs` line. We tested that variant in a container that shares the host's processes, not as a native service.
 
 ### Applications with an OpenTelemetry SDK
 
@@ -188,8 +193,10 @@ send has `host.name` and a `service.instance.id` or `process.pid` that changes o
   down, add a synthetic check for it, or the *traffic dropped to zero* alert (services with traces only).
 - Processes that never ran for 2 minutes: a program that has crashed since its very first start, and cron jobs (on purpose).
 - Process scraper: a process that lives and dies between two 30-second samples is not seen. A new version whose command line differs
-  (for example `app-1.jar` to `app-2.jar`) is a different process. Worker processes forked by a parent of the same program
-  (gunicorn, nginx and the like) are ignored.
+  (for example `app-1.jar` to `app-2.jar`) is a different process. Worker processes forked by a parent of the same program are
+  ignored; this was tested with simulated parent and worker processes, not with a real gunicorn, nginx or php-fpm.
+- Process scraper: applications with the same command line on one host are one group, so a finding can name another one's pid as the
+  previous process.
 - SDK: if several processes of one service run on one host, one of them restarting is not reported; all of them being replaced is.
   A container that is re-created gets a new host name, so it is not matched with the old one.
 - Kubernetes: a pod that is deleted and created again (a deploy) is not a restart, and neither is a restart that happened before the
@@ -198,6 +205,7 @@ send has `host.name` and a `service.instance.id` or `process.pid` that changes o
 ### What can be listed when nothing crashed
 
 - A deliberate stop and start (a deploy, `systemctl restart`, a reboot) is a restart and is listed.
+- On Kubernetes without the restart counter, an SDK pod that is re-created under the same name (a StatefulSet) is listed.
 - Two processes of one service on one host that send data rarely can look like a restart until the first one reports again.
 - A containerised application watched both by the scraper and its SDK can be listed twice (the SDK sees pid 1, the scraper the
   host's pid).

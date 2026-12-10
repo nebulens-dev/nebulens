@@ -1,6 +1,19 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.48`
-> Read the **Behaviour changes** under 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.49`
+> Read the **Behaviour changes** under 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.49** — chart `0.4.59`. Restarts show in Insights without an alert.
+> - Insights and Ask NebuLens now list restarts: Kubernetes containers (growth of `k8s.container.restarts`), and, where the data allows,
+>   processes on VMs and servers. One or two are a warning, three or more critical. No alert or notification is sent.
+> - **On a VM or bare metal nothing is detected until you give NebuLens something to compare:** turn on the new process monitoring
+>   (`deploy/vm/docker-compose.processes.yml`, off by default) or have the application send `host.name`. See
+>   [Restart detection](ON-PREM.md#restart-detection), including what is not detected. Take the new files in `deploy/vm/`; the collector
+>   image is unchanged (0.111.0). With your own collector installed on a server, copy the receiver and processor from
+>   `otel-collector.processes.yaml`.
+> - Ask NebuLens no longer tells installs without Kubernetes to enable Kubernetes metrics.
+> - Findings start with data received after the upgrade for processes; a new table `proc_seen` is created automatically.
+> - Storage page: projections read "1 minute" / "2 days", short ones are no longer shown as 0 days, and a viewer opening it is told it
+>   is admin only. The upgrade dialog states the monthly per-node price and "USD, taxes extra".
 >
 > **v11.9.48** — chart `0.4.58`. Disk guard and Storage page. **Behaviour change: retention is now time- AND size-based.**
 > - A new **disk guard** keeps the database under a size cap (`NEBULENS_MAX_DB_GB`, GiB, units such as `8GB` accepted) by deleting the **oldest** data first (healthy spans

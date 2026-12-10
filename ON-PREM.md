@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.48
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.48 registry.example.com/nebulens:11.9.48
-docker push registry.example.com/nebulens:11.9.48
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.49
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.49 registry.example.com/nebulens:11.9.49
+docker push registry.example.com/nebulens:11.9.49
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.48
-docker save ghcr.io/nebulens-dev/nebulens:11.9.48 | gzip > nebulens-11.9.48.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.49
+docker save ghcr.io/nebulens-dev/nebulens:11.9.49 | gzip > nebulens-11.9.49.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.48.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.48.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.48.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.49.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.49.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.49.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.48 \
+  --set-string image.tag=11.9.49 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.48 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.49 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -142,6 +142,65 @@ Data lives in the `nebulens-data` Docker volume and survives restarts and upgrad
 Upgrade: load or pull the new image, set `NEBULENS_IMAGE`, then `docker compose up -d`.
 
 `NEBULENS_HOST=0.0.0.0` in the env file is required for other machines to connect; the default is localhost only.
+
+## Restart detection
+
+Insights (and Ask NebuLens) list applications that restarted in the selected time window. No alert rule is needed, and no alert or
+notification is sent: for that, create one (on Kubernetes, the *Pod restarts* template).
+
+| Where | What NebuLens reads | What you have to do |
+|---|---|---|
+| Kubernetes | growth of `k8s.container.restarts` | nothing with the bundled chart collector |
+| Processes on a VM or server | the collector's process scraper: a process ended and another with the same command started | turn it on, below |
+| Applications with an OpenTelemetry SDK | a new `service.instance.id` or `process.pid` for the same service on the same host or pod | the application must send `host.name` (or `k8s.pod.name`) |
+
+One or two restarts in the window are a warning, three or more are critical.
+
+### Processes on a VM (opt-in)
+
+Add to `deploy/vm/.env`, then run `docker compose up -d`:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.processes.yml
+NEBULENS_PROCESS_NAMES='[^java$, ^node$]'     # regular expressions matched against executable names
+NEBULENS_HOST_NAME=my-server                  # shown in the findings; do not change it between restarts
+```
+
+The collector then reads only the matching processes, every 30 seconds, and sends their pid, parent pid, executable name, start time,
+memory use, a SHA-256 of the command line and the script or jar file name. The command line itself is removed before it leaves the
+collector. A process is recognised by its host, executable name and command line.
+
+### Applications with an OpenTelemetry SDK
+
+Set on the application, for example:
+
+```bash
+export OTEL_RESOURCE_ATTRIBUTES=host.name=$(hostname)
+export OTEL_EXPERIMENTAL_RESOURCE_DETECTORS=process     # Python: also sends the pid
+```
+
+Tested with the Python SDK 1.46.1, which sends a new `service.instance.id` on every start by itself. Other SDKs work if what they
+send has `host.name` and a `service.instance.id` or `process.pid` that changes on restart; we have not tested them.
+
+### What is not detected
+
+- **An application that is down and has not come back.** The finding appears when the new process reports. To be told while it is
+  down, add a synthetic check for it, or the *traffic dropped to zero* alert (services with traces only).
+- Processes that never ran for 2 minutes: a program that has crashed since its very first start, and cron jobs (on purpose).
+- Process scraper: a process that lives and dies between two 30-second samples is not seen. A new version whose command line differs
+  (for example `app-1.jar` to `app-2.jar`) is a different process. Worker processes forked by a parent of the same program
+  (gunicorn, nginx and the like) are ignored.
+- SDK: if several processes of one service run on one host, one of them restarting is not reported; all of them being replaced is.
+  A container that is re-created gets a new host name, so it is not matched with the old one.
+- Kubernetes: a pod that is deleted and created again (a deploy) is not a restart, and neither is a restart that happened before the
+  first sample of a new pod.
+
+### What can be listed when nothing crashed
+
+- A deliberate stop and start (a deploy, `systemctl restart`, a reboot) is a restart and is listed.
+- Two processes of one service on one host that send data rarely can look like a restart until the first one reports again.
+- A containerised application watched both by the scraper and its SDK can be listed twice (the SDK sees pid 1, the scraper the
+  host's pid).
 
 ## Reinstalling: wait for the old Service to go
 

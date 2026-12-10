@@ -45,13 +45,13 @@ Run every command below from this folder.
 and a vulnerability report on its [GitHub release](https://github.com/nebulens-dev/nebulens/releases):
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.48
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.49
 # optional: check the signature before you deploy
-cosign verify ghcr.io/nebulens-dev/nebulens:11.9.48   --certificate-identity-regexp '^https://github.com/nebulens-dev/nebulens/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/nebulens-dev/nebulens:11.9.49   --certificate-identity-regexp '^https://github.com/nebulens-dev/nebulens/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 The Helm chart uses this image by default. To use your own registry instead, mirror it
-(`docker tag ghcr.io/nebulens-dev/nebulens:11.9.48 registry.example.com/nebulens:11.9.48 && docker push registry.example.com/nebulens:11.9.48`)
+(`docker tag ghcr.io/nebulens-dev/nebulens:11.9.49 registry.example.com/nebulens:11.9.49 && docker push registry.example.com/nebulens:11.9.49`)
 and pass `--set image.repository=registry.example.com/nebulens`.
 
 No registry (air-gapped)? Save the image to a file and import it on each node: see [ON-PREM.md](ON-PREM.md) section 1.
@@ -111,7 +111,7 @@ TOKEN=<the token from step 4>
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=ghcr.io/nebulens-dev/nebulens \
-  --set-string image.tag=11.9.48 --set image.pullPolicy=Always \
+  --set-string image.tag=11.9.49 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set collector.traceSamplingPercent=100 \
@@ -130,7 +130,7 @@ agent (here 10 every 5 minutes); everything else stays on eBPF with no restart.
 helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml -f helm/nebulens/values-full.yaml \
   --set image.repository=ghcr.io/nebulens-dev/nebulens \
-  --set-string image.tag=11.9.48 --set image.pullPolicy=Always \
+  --set-string image.tag=11.9.49 --set image.pullPolicy=Always \
   --set persistence.storageClass=local-path \
   --set auth.token=$TOKEN \
   --set-string collector.clusterName=baremetal \
@@ -166,7 +166,7 @@ kubectl -n observability port-forward pod/nebulens-0 4318:4318      # then http:
 
 ```bash
 cd deploy/vm
-cp .env.example .env        # set NEBULENS_TOKEN to your token, and NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.48
+cp .env.example .env        # set NEBULENS_TOKEN to your token, and NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.49
 docker compose up -d
 docker compose ps           # both services should be running / healthy
 ```
@@ -222,7 +222,7 @@ and cluster metrics, and the **Kubernetes** page fills, without changing any app
   ```bash
   helm upgrade --install nebulens ./helm/nebulens -n observability --create-namespace \
     -f ./helm/nebulens/values-baremetal.yaml -f ./helm/nebulens/values-full.yaml \
-    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.48 \
+    --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.49 \
     --set persistence.storageClass=local-path \
     --set auth.token=$(openssl rand -hex 24) \
     --set "autoInstrumentation.autoInject.namespaces={shop,payments}" \
@@ -236,6 +236,9 @@ and cluster metrics, and the **Kubernetes** page fills, without changing any app
   `http://nebulens-collector.observability.svc.cluster.local:4319` (inside the cluster), or straight at NebuLens on port 4318 with the
   header `Authorization: Bearer <token>`.
 - **Docker VM:** apps send to `http://<vm-ip>:4319` (the host collector) or `http://<vm-ip>:4318`.
+
+**Restarts:** Insights lists applications that restarted, with no alert rule. Kubernetes needs nothing extra. On a VM, turn on process
+monitoring or have the application send `host.name`; see [Restart detection](ON-PREM.md#restart-detection), including what is not detected.
 
 **Your website (optional):** the **Website** page explains itself and shows the one line to add to your site, with copy buttons.
 

@@ -1,0 +1,47 @@
+# OPT-IN: restart detection for processes on this machine. Used by docker-compose.processes.yml (see ON-PREM.md,
+# "Restart detection"). Merged on top of otel-collector.yaml; it changes nothing unless that file is used.
+#
+# Only processes whose executable name matches NEBULENS_PROCESS_NAMES are read, and what is sent about each is: pid,
+# parent pid, executable name, start time, memory use, a SHA-256 of the command line, and the script or jar file name.
+# The command line itself, the executable path and the owner are removed here (command lines often hold passwords).
+receivers:
+  hostmetrics/apps:
+    root_path: /hostfs
+    collection_interval: 30s
+    scrapers:
+      process:
+        include:
+          match_type: regexp
+          names: ${env:NEBULENS_PROCESS_NAMES}
+        mute_process_name_error: true
+        mute_process_exe_error: true
+        mute_process_io_error: true
+        mute_process_user_error: true
+        metrics:
+          process.cpu.time: { enabled: false }
+          process.disk.io: { enabled: false }
+          process.memory.virtual: { enabled: false }
+
+processors:
+  transform/apps:
+    error_mode: ignore
+    metric_statements:
+      - context: resource
+        statements:
+          - set(attributes["process.command_hash"], SHA256(attributes["process.command_line"]))
+          - merge_maps(attributes, ExtractPatterns(attributes["process.command_line"], "(?:^|[ /=])(?P<nebulens_app>[A-Za-z0-9_.-]+\\.(?:jar|war|py|js|mjs|cjs|dll|rb|php))(?:[ ]|$$)"), "upsert")
+          - merge_maps(attributes, ExtractPatterns(attributes["process.command_line"], "^(?P<nebulens_title>[A-Za-z0-9_.-]+):"), "upsert")
+          - set(attributes["nebulens.process.worker"], "true") where IsMatch(attributes["process.command_line"], "worker|multiprocessing")
+          - delete_matching_keys(attributes, "^process\\.(command|command_line|executable\\.path|owner)$$")
+          - set(attributes["host.name"], "${env:NEBULENS_HOST_NAME}")
+          - set(attributes["service.name"], "host-metrics")
+      - context: metric
+        statements:
+          - set(name, "nebulens.process.memory") where name == "process.memory.usage"
+
+service:
+  pipelines:
+    metrics/apps:
+      receivers: [hostmetrics/apps]
+      processors: [memory_limiter, transform/apps, batch]
+      exporters: [otlphttp/nebulens]

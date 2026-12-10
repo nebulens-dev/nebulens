@@ -1,7 +1,7 @@
 # OPT-IN restart detection for processes on this machine (see ON-PREM.md, "Restart detection").
 # Add to .env:
 #   COMPOSE_FILE=docker-compose.yml:docker-compose.processes.yml
-#   NEBULENS_PROCESS_NAMES='[^java$, ^node$]'     # regular expressions matched against executable names
+#   NEBULENS_PROCESS_NAMES='["^java$", "^node$"]' # regular expressions matched against executable names
 #   NEBULENS_HOST_NAME=my-server                  # shown in the findings; keep it the same across restarts
 # then:  docker compose up -d
 services:

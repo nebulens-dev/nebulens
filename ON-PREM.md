@@ -145,8 +145,9 @@ Upgrade: load or pull the new image, set `NEBULENS_IMAGE`, then `docker compose 
 
 ## Restart detection
 
-Insights (and Ask NebuLens) list applications that restarted in the selected time window. No alert rule is needed, and no alert or
-notification is sent: for that, create one (on Kubernetes, the *Pod restarts* template).
+Insights (and Ask NebuLens) list applications that restarted in the selected time window. No alert rule is needed. **No notification
+is sent, and nothing is reported while an application stays down:** a finding appears once the application is running again. To be
+notified on Kubernetes, create an alert from the *Pod restarts* template.
 
 | Where | What NebuLens reads | What you have to do |
 |---|---|---|
@@ -154,7 +155,8 @@ notification is sent: for that, create one (on Kubernetes, the *Pod restarts* te
 | Processes on a VM or server | the collector's process scraper: a process ended and another with the same command started | turn it on, below |
 | Applications with an OpenTelemetry SDK | a new `service.instance.id` or `process.pid` for the same service on the same host or pod | the application must send `host.name` (or `k8s.pod.name`) |
 
-One or two restarts of the same thing in the window are a warning, three or more are critical.
+One or two restarts of the same thing in the window are a warning, three or more are critical. The list is worked out in the background,
+so a restart can take about a minute to appear.
 
 ### Processes on a VM (opt-in)
 
@@ -162,18 +164,53 @@ Add to `deploy/vm/.env`, then run `docker compose up -d`:
 
 ```bash
 COMPOSE_FILE=docker-compose.yml:docker-compose.processes.yml
-NEBULENS_PROCESS_NAMES='[^java$, ^node$]'     # regular expressions matched against executable names
-NEBULENS_HOST_NAME=my-server                  # shown in the findings; do not change it between restarts
+NEBULENS_PROCESS_NAMES='["^java$", "^node$"]'     # regular expressions matched against executable names
+NEBULENS_HOST_NAME=my-server                      # shown in the findings; do not change it between restarts
 ```
 
-The collector then reads only the matching processes, every 30 seconds. For each it sends the pid, parent pid, executable name, start
-time, memory use, a SHA-256 of the command line, the script or jar file name, a `name:` prefix of the command line if it has one, a
-flag when the command line mentions "worker" or "multiprocessing", and your `NEBULENS_HOST_NAME`. The command line itself, the
-executable path and the owner are removed before the data leaves the collector. A process is recognised by its host, executable name
-and command line. Executable names differ between systems (`python` in the official Python images, often `python3` on a Linux server).
+Only processes whose executable name matches are read. Names differ between systems: `^python$` does **not** match `python3`,
+`python3.12`, or `gunicorn` or `uvicorn` started by their own command. For Python applications use for example
+`'["^python[0-9.]*$", "^gunicorn$", "^uvicorn$"]'`.
 
-A collector installed directly on a server can use the receiver and processor in `otel-collector.processes.yaml`: delete the
-`root_path: /hostfs` line. We tested that variant in a container that shares the host's processes, not as a native service.
+**What is sent and stored.** For each matching process, every 30 seconds: the pid, parent pid, executable name, start time, memory use,
+your `NEBULENS_HOST_NAME`, and these, taken from the command line:
+
+- a SHA-256 of the whole command line. It is not salted, so someone who can read your NebuLens data can test a guessed command line
+  against it;
+- the script or jar file name, only for `java ... -jar name.jar` or `python|node|ruby|php|dotnet name.ext` (a few options without a
+  value, such as `python -u`, may stand in between). Any other form gives no name, and the value of an option is never used;
+- a `name:` prefix, if the command line starts with one (as in `nginx: master process`);
+- a flag saying that the command line mentions "worker" or "multiprocessing".
+
+The command line itself, the executable path and the owner are removed before the data leaves the collector.
+
+### A collector installed directly on the server
+
+This needs the **contrib** build of the OpenTelemetry Collector (`otelcol-contrib`; tested version 0.111.0). We tested this variant in a
+container, not as a native service.
+
+1. Copy `deploy/vm/otel-collector.processes.yaml` and delete its `root_path: /hostfs` line.
+2. The file defines the receiver, the processor and a `metrics/apps` pipeline, but not the memory limiter, the batch processor or the
+   exporter that the pipeline uses. Put them in a second file, `nebulens.yaml` (or add them to your own configuration, and name your
+   own exporter in the `metrics/apps` pipeline):
+
+   ```yaml
+   processors:
+     memory_limiter: { check_interval: 1s, limit_percentage: 80, spike_limit_percentage: 25 }
+     batch: {}
+   exporters:
+     otlphttp/nebulens:
+       endpoint: http://your-nebulens:4318
+       headers: { Authorization: "Bearer ${env:NEBULENS_TOKEN}" }
+   ```
+
+3. Set `NEBULENS_PROCESS_NAMES` and `NEBULENS_HOST_NAME` (and `NEBULENS_TOKEN`, an ingest token) in the service's environment. The
+   collector does not start if either of the first two is unset. **A variable that is set but empty is not caught:** an empty
+   `NEBULENS_PROCESS_NAMES` reads every process, and an empty `NEBULENS_HOST_NAME` sends no host name.
+4. Run `otelcol-contrib --config=nebulens.yaml --config=otel-collector.processes.yaml`.
+
+If you copy only the receiver and processor into an existing configuration, you also have to add a pipeline that connects them to your
+exporter, and define every processor that pipeline names.
 
 ### Applications with an OpenTelemetry SDK
 
@@ -181,7 +218,7 @@ Set on the application, for example:
 
 ```bash
 export OTEL_RESOURCE_ATTRIBUTES=host.name=$(hostname)
-export OTEL_EXPERIMENTAL_RESOURCE_DETECTORS=process     # Python: also sends the pid
+export OTEL_EXPERIMENTAL_RESOURCE_DETECTORS=process     # optional, Python: also sends the pid
 ```
 
 Tested with the Python SDK 1.46.1, which sends a new `service.instance.id` on every start by itself. Other SDKs work if what they
@@ -189,26 +226,32 @@ send has `host.name` and a `service.instance.id` or `process.pid` that changes o
 
 ### What is not detected
 
-- **An application that is down and has not come back.** The finding appears when the new process reports. To be told while it is
-  down, add a synthetic check for it, or the *traffic dropped to zero* alert (services with traces only).
-- Processes that never ran for 2 minutes: a program that has crashed since its very first start, and cron jobs (on purpose).
+- **An application that is down and has not come back.** Nothing is reported while it stays down. To be told, add a synthetic check
+  for it, or the *traffic dropped to zero* alert (services with traces only).
+- A program none of whose runs has lasted 2 minutes, for example one that has crashed since its very first start.
 - Process scraper: a process that lives and dies between two 30-second samples is not seen. A new version whose command line differs
   (for example `app-1.jar` to `app-2.jar`) is a different process. Worker processes forked by a parent of the same program are
   ignored; this was tested with simulated parent and worker processes, not with a real gunicorn, nginx or php-fpm.
-- Process scraper: applications with the same command line on one host are one group, so a finding can name another one's pid as the
-  previous process.
 - SDK: if several processes of one service run on one host, one of them restarting is not reported; all of them being replaced is.
   A container that is re-created gets a new host name, so it is not matched with the old one.
 - Kubernetes: a pod that is deleted and created again (a deploy) is not a restart, and neither is a restart that happened before the
-  first sample of a new pod.
+  first sample of a new pod. Restarts from before the upgrade to 11.9.49 are not listed.
+- On very large installs only the 50,000 most recently seen process and container records are compared.
 
 ### What can be listed when nothing crashed
 
 - A deliberate stop and start (a deploy, `systemctl restart`, a reboot) is a restart and is listed.
+- A scheduled job (cron, a timer) is listed as restarting once any of its runs has lasted 2 minutes or longer.
 - On Kubernetes without the restart counter, an SDK pod that is re-created under the same name (a StatefulSet) is listed.
 - Two processes of one service on one host that send data rarely can look like a restart until the first one reports again.
-- A containerised application watched both by the scraper and its SDK can be listed twice (the SDK sees pid 1, the scraper the
-  host's pid).
+
+### How findings are grouped
+
+- Process scraper findings are grouped by **script or jar name** (executable name where there is none) on each host, not by command
+  line. Two different programs both called `app.py` on one host appear as one finding, with their restarts added together, and its
+  pids may belong to either.
+- An application watched by both the process scraper and its SDK is **usually listed twice**, once by process and once by service.
+  The two are merged only when the SDK sends `process.pid` and it is the pid the host sees (so not for an application in a container).
 
 ## Reinstalling: wait for the old Service to go
 

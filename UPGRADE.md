@@ -4,14 +4,21 @@
 >
 > **v11.9.49** — chart `0.4.59`. Restarts show in Insights without an alert.
 > - Insights and Ask NebuLens now list restarts: Kubernetes containers (growth of `k8s.container.restarts`), and, where the data allows,
->   processes on VMs and servers. One or two are a warning, three or more critical. No alert or notification is sent.
+>   processes on VMs and servers. One or two are a warning, three or more critical. **No notification is sent, and nothing is
+>   reported while an application stays down;** a finding appears once it is running again.
+> - Restart detection is partial. It can list deployments, deliberate restarts and scheduled jobs that run longer than two minutes.
 > - **On a VM or bare metal nothing is detected until you give NebuLens something to compare:** turn on the new process monitoring
 >   (`deploy/vm/docker-compose.processes.yml`, off by default) or have the application send `host.name`. See
 >   [Restart detection](ON-PREM.md#restart-detection), including what is not detected. Take the new files in `deploy/vm/`; the collector
->   image is unchanged (0.111.0). With your own collector installed on a server, copy the receiver and processor from
->   `otel-collector.processes.yaml` and delete the `root_path: /hostfs` line.
+>   image is unchanged (0.111.0).
+> - A collector installed directly on a server needs the contrib build, `NEBULENS_PROCESS_NAMES` and `NEBULENS_HOST_NAME` set,
+>   `otel-collector.processes.yaml` without its `root_path: /hostfs` line, and a definition of `memory_limiter`, `batch` and your
+>   exporter for its pipeline. Steps: [ON-PREM.md](ON-PREM.md#a-collector-installed-directly-on-the-server).
 > - Ask NebuLens no longer tells installs without Kubernetes to enable Kubernetes metrics.
-> - Findings start with data received after the upgrade for processes; a new table `proc_seen` is created automatically.
+> - Findings, for pods and processes, start with data received after the upgrade; restarts from before it are not listed. A new
+>   table `proc_seen` is created automatically.
+> - **Hosted mode with Postgres no longer starts** (and the chart refuses `mode=hosted` with `postgres.enabled=true`): every
+>   organization's data would go into the same tables, so tenants would not be isolated. Self-hosted installs are not affected.
 > - Storage page: projections read "1 minute" / "2 days", short ones are no longer shown as 0 days, and a viewer opening it is told it
 >   is admin only. The upgrade dialog states the monthly per-node price and "USD, taxes extra".
 >

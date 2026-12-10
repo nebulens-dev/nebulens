@@ -238,7 +238,8 @@ and cluster metrics, and the **Kubernetes** page fills, without changing any app
 - **Docker VM:** apps send to `http://<vm-ip>:4319` (the host collector) or `http://<vm-ip>:4318`.
 
 **Restarts:** Insights lists applications that restarted, with no alert rule. Kubernetes needs nothing extra. On a VM, turn on process
-monitoring or have the application send `host.name`; see [Restart detection](ON-PREM.md#restart-detection), including what is not detected.
+monitoring or have the application send `host.name`. No notification is sent, and nothing is reported while an application stays down;
+see [Restart detection](ON-PREM.md#restart-detection), including what is not detected.
 
 **Your website (optional):** the **Website** page explains itself and shows the one line to add to your site, with copy buttons.
 

@@ -83,6 +83,9 @@ spec:
             - name: NEBULENS_MODE
               value: {{ .Values.mode | quote }}
             {{- if eq .Values.mode "hosted" }}
+            {{- if .Values.postgres.enabled }}
+            {{- fail "mode=hosted cannot be used with postgres.enabled=true: every organization's data would go into the same tables, so tenants would not be isolated. Hosted mode needs SQLite." }}
+            {{- end }}
             - name: NEBULENS_DATA_DIR
               value: {{ .Values.hosted.dataDir | quote }}
             - name: NEBULENS_ADMIN_TOKEN

@@ -8,6 +8,8 @@
 >   by another resource attribute that a rule matches, it now shows as `<name:redacted>`. **Data already stored is not rewritten.**
 >   See [Redacting sensitive data](ON-PREM.md#redacting-sensitive-data-before-it-is-stored), including what is not caught.
 > - Values inside lists and maps, and structured (non-text) log bodies, are now scanned too.
+> - Disk guard (SQLite): near the refusal threshold, free space is now read for every ingest request and again just before
+>   storing. Before, a reading up to half a second old could let data in after the volume had passed the threshold.
 > - Restart detection: a jar name is no longer taken from a Java program's own arguments (take the new
 >   `deploy/vm/otel-collector.processes.yaml`), and Ask NebuLens answers about restarts are no longer cached.
 > - Hosted mode (not offered): names, environments and counters held in memory are now kept per project.

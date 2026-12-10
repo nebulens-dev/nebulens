@@ -480,7 +480,7 @@ cosign verify ghcr.io/nebulens-dev/nebulens:<tag> \
 **Retention is time- and size-based.** Time retention (`NEBULENS_RETENTION_HOURS`, default 72; Community is limited to 14 days) removes data by
 age. It cannot protect a small disk: a trace-heavy demo wrote about 5 GB an hour on three nodes. The **disk guard** adds a size cap. At 100% of
 the cap it deletes the **oldest data first** (spans, logs and metrics by time), in batches of 2,000 rows, each its own short transaction, down to
-90% of the cap. The guard is built so the volume does not fill and the guard itself can always run (see "Staying alive on a small volume" below). It removes healthy spans and logs before error ones, and it
+90% of the cap. The guard tries to keep the volume from filling and to keep enough room to prune, but that is not guaranteed (see "Staying alive on a small volume" below). It removes healthy spans and logs before error ones, and it
 leaves the newest 60 minutes alone until nothing else is left; if the database is still over the cap after that, it removes those too, because
 the alternative is a full disk.
 

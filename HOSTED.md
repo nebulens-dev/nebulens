@@ -17,14 +17,13 @@ NEBULENS_MODE=hosted
 NEBULENS_ADMIN_TOKEN=<a long random value; openssl rand -hex 32>
 ```
 
-The server refuses to start in hosted mode without `NEBULENS_ADMIN_TOKEN` set.
+The server refuses to start in hosted mode without `NEBULENS_ADMIN_TOKEN` set. Everything else (`NEBULENS_DB`,
+`NEBULENS_DATA_DIR`, the Helm chart, Docker image) works the same as a self-hosted install — hosted
+mode changes the API surface and auth model, not how NebuLens is deployed.
 
 **Hosted mode needs SQLite.** With Postgres every organization's data would go into the same tables, so tenants would not be
 isolated. The server refuses to start when hosted mode is combined with `NEBULENS_DATABASE_URL`, and the chart refuses
 `mode=hosted` with `postgres.enabled=true`.
- Everything else (`NEBULENS_DB`,
-`NEBULENS_DATA_DIR`, storage, the Helm chart, Docker image) works the same as a self-hosted install — hosted
-mode changes the API surface and auth model, not how NebuLens is deployed.
 
 ## 2. Provisioning an org — two ways
 

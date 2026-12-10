@@ -177,7 +177,7 @@ your `NEBULENS_HOST_NAME`, and these, taken from the command line:
 
 - a SHA-256 of the whole command line. It is not salted, so someone who can read your NebuLens data can test a guessed command line
   against it;
-- the script or jar file name, only for `java ... -jar name.jar` or `python|node|ruby|php|dotnet name.ext` (a few options without a
+- the script or jar file name, only for `java [JVM options] -jar name.jar` or `python|node|ruby|php|dotnet name.ext` (a few options without a
   value, such as `python -u`, may stand in between). Any other form gives no name, and the value of an option is never used;
 - a `name:` prefix, if the command line starts with one (as in `nginx: master process`);
 - a flag saying that the command line mentions "worker" or "multiprocessing".
@@ -234,7 +234,7 @@ command line (`process.command_line`, `process.command_args`), a secret in a for
 - A program none of whose runs has lasted 2 minutes, for example one that has crashed since its very first start.
 - Process scraper: a process that lives and dies between two 30-second samples is not seen. A new version whose command line differs
   (for example `app-1.jar` to `app-2.jar`) is a different process. Worker processes forked by a parent of the same program are
-  ignored; this was tested with simulated parent and worker processes, not with a real gunicorn, nginx or php-fpm.
+  ignored; this was tested in containers with real gunicorn, nginx and Python multiprocessing pools, not with php-fpm.
 - SDK: if several processes of one service run on one host, one of them restarting is not reported; all of them being replaced is.
   A container that is re-created gets a new host name, so it is not matched with the old one.
 - Kubernetes: a pod that is deleted and created again (a deploy) is not a restart, and neither is a restart that happened before the
@@ -245,6 +245,8 @@ command line (`process.command_line`, `process.command_args`), a secret in a for
 
 - A deliberate stop and start (a deploy, `systemctl restart`, a reboot) is a restart and is listed.
 - A scheduled job (cron, a timer) is listed as restarting once any of its runs has lasted 2 minutes or longer.
+- With a Python pattern such as `^python[0-9.]*$`, NebuLens's own server on the same machine matches too, so it is listed after
+  its own restarts, including upgrades.
 - On Kubernetes without the restart counter, an SDK pod that is re-created under the same name (a StatefulSet) is listed.
 - Two processes of one service on one host that send data rarely can look like a restart until the first one reports again.
 

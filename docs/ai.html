@@ -196,7 +196,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
   <div class="head"><span class="k">Private by design</span><h2>Your data, your model, your rules.</h2></div>
   <div class="privacy">
     <div><h3>You choose where it goes</h3><p>Questions and the query results needed to answer them go only to the provider you configure. Point it at a model inside your network and nothing leaves at all.</p></div>
-    <div><h3>Sensitive values masked first</h3><p>Card numbers, keys, tokens and other values that match the redaction rules are masked when telemetry arrives, before it is stored.</p></div>
+    <div><h3>Sensitive values masked first</h3><p>In log bodies and in span, log, metric and resource attributes, text that matches the redaction rules is masked before it is stored. Span names, metric names, numeric values and the names and ids used for grouping are stored as sent.</p></div>
     <div><h3>Off means off</h3><p>Leave AI unconfigured and NebuLens makes no AI calls. Live Insights and the built-in investigation still find anomalies for you.</p></div>
   </div>
 </div></section>

@@ -35,7 +35,7 @@ Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](U
 - **Browser monitoring:** page views, JavaScript errors and slow requests from real users, with a script under 9 KB.
 - **SSO and roles** (OIDC; viewer, editor, admin) and an audit log (Pro).
 - **SQLite or Postgres**, on Kubernetes (Helm) or a VM with Docker Compose.
-- **Disk guard and Storage page:** retention is time- and size-based; at its size cap NebuLens deletes the oldest data first, keeps a reserve so it can always run, asks senders to retry (HTTP 429) if a small volume is about to fill, and the Storage page shows size, growth and what was removed.
+- **Disk guard and Storage page:** retention is time- and size-based; at its size cap NebuLens deletes the oldest data first, keeps a reserve file to prune with, asks senders to retry (HTTP 429) if a small volume is about to fill, and the Storage page shows size, growth and what was removed.
 
 ## Get started
 

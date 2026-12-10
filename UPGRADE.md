@@ -13,6 +13,7 @@
 > - Restart detection: a jar name is no longer taken from a Java program's own arguments (take the new
 >   `deploy/vm/otel-collector.processes.yaml`), and Ask NebuLens answers about restarts are no longer cached.
 > - Hosted mode (not offered): names, environments and counters held in memory are now kept per project.
+> - **Known issue, also in earlier versions:** the disk guard does not always keep a volume from filling. In a test, logs arriving at roughly 20 GB per hour filled a 1 GiB volume completely, and NebuLens then refused all new data and did not recover on its own, even after the load stopped.
 >
 > **v11.9.49** — chart `0.4.59`. Restarts show in Insights without an alert.
 > - Insights and Ask NebuLens now list restarts: Kubernetes containers (growth of `k8s.container.restarts`), and, where the data allows,

@@ -405,7 +405,9 @@ The Logs page has three views over the same filters:
 
 ## Redacting sensitive data before it is stored
 
-Logs and span attributes routinely carry card numbers, national IDs and credentials. NebuLens strips them **at ingest**, so the raw value never reaches the database or any backup of it. Each match becomes `<card:redacted>`, keeping the line readable.
+Logs and span attributes routinely carry card numbers, national IDs and credentials. NebuLens strips them **at ingest**, so a matched value in a log line or span attribute is not written to the database or its backups. Each match becomes `<card:redacted>`, keeping the line readable.
+
+**Known gap:** resource attributes (the details an SDK sends about the process and host, such as `process.command_line`) are **not** redacted and are stored as sent. Remove sensitive ones in your OpenTelemetry Collector before they reach NebuLens.
 
 | Variable | Default | What it does |
 |---|---|---|

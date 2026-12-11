@@ -6,12 +6,12 @@
 #
 # Options:
 #   --out DIR           output directory (default: ./airgap)
-#   --nebulens-image I    the NebuLens image to include (default: ghcr.io/nebulens-dev/nebulens:11.9.50)
+#   --nebulens-image I    the NebuLens image to include (default: ghcr.io/nebulens-dev/nebulens:11.9.51)
 #   --with-operator     also bundle the OpenTelemetry Operator and auto-instrumentation agents
 #   --platform P        image platform (default: linux/amd64)
 set -euo pipefail
 
-OUT=./airgap; NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.50; WITH_OPERATOR=0; PLATFORM=linux/amd64
+OUT=./airgap; NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.51; WITH_OPERATOR=0; PLATFORM=linux/amd64
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT="${2:?}"; shift 2 ;;

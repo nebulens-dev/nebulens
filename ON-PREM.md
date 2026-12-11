@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.50
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.50 registry.example.com/nebulens:11.9.50
-docker push registry.example.com/nebulens:11.9.50
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.51
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.51 registry.example.com/nebulens:11.9.51
+docker push registry.example.com/nebulens:11.9.51
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.50
-docker save ghcr.io/nebulens-dev/nebulens:11.9.50 | gzip > nebulens-11.9.50.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.51
+docker save ghcr.io/nebulens-dev/nebulens:11.9.51 | gzip > nebulens-11.9.51.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.50.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.50.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.50.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.51.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.51.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.51.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.50 \
+  --set-string image.tag=11.9.51 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.50 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.51 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -177,7 +177,7 @@ your `NEBULENS_HOST_NAME`, and these, taken from the command line:
 
 - a SHA-256 of the whole command line. It is not salted, so someone who can read your NebuLens data can test a guessed command line
   against it;
-- the script or jar file name, only for `java [JVM options] -jar name.jar` or `python|node|ruby|php|dotnet name.ext` (a few options without a
+- the script or jar file name, only for `java [JVM options] -jar name.jar` (`-cp`, `--module-path` and `--add-opens` with their values may come before `-jar`) or `python|node|ruby|php|dotnet name.ext` (a few options without a
   value, such as `python -u`, may stand in between). Any other form gives no name, and the value of an option is never used;
 - a `name:` prefix, if the command line starts with one (as in `nginx: master process`);
 - a flag saying that the command line mentions "worker" or "multiprocessing".
@@ -409,7 +409,7 @@ The Logs page has three views over the same filters:
 
 Logs and attributes routinely carry card numbers, national IDs and credentials. NebuLens strips them **at ingest**, so a matched value is not written to the database or its backups. Each match becomes `<card:redacted>`, keeping the line readable.
 
-This covers log bodies, span, log and metric attributes, and resource attributes (the details an SDK sends about the process and host). **Not covered:** the resource attributes that services, hosts and pods are grouped by are stored as sent: service name, namespace, instance id and version; deployment environment; host name and id; container id, name and image; Kubernetes names and uids; process id and executable name; and the SDK name, language and version. Do not put secrets in those. In `process.command_line` and `process.command_args` the value of an option such as `--password`, `--token`, `--client-secret` or `--api-key` is masked too, but pattern matching cannot catch everything: a password given as `-p value` or inside a connection URL is stored. So are values after names such as `--secret-key`, `--access-key`, `--private-key`, `--pwd`, `--pass`, `--passphrase`, `--auth`, `SECRET_KEY=` or `AWS_SECRET_ACCESS_KEY=`, a value that starts with `-`, and the rest of a `--password=value` after a `,`, `;` or `}`. Span names, metric names, log severity text and numeric attributes are not scanned either.
+This covers log bodies, span, log and metric attributes, and resource attributes (the details an SDK sends about the process and host). **Not covered:** the resource attributes that services, hosts and pods are grouped by are stored as sent: service name, namespace, instance id and version; deployment environment; host name and id; container id, name and image; Kubernetes names and uids; process id and executable name; and the SDK name, language and version. Do not put secrets in those. In `process.command_line` and `process.command_args` the value is masked too after an option or in a `name=value` whose name ends in `password`, `passwd`, `passphrase`, `secret`, `token`, `api-key`, `secret-key`, `access-key`, `private-key`, `requirepass` or `masterauth` (or the same with `_`), or ends in `-pass`, `_pass`, `-pwd` or `_pwd`, and after `--pass`, `--pwd` and `--auth`: for example `--client-secret x`, `SECRET_KEY=x` or `AWS_SECRET_ACCESS_KEY=x`. A name without a leading `-` is only matched as `name=value`. Pattern matching cannot catch everything: a password given as `-p value` or inside a connection URL is stored, and so is a secret under a name not listed here. Span names, metric names, log severity text and numeric attributes are not scanned either.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -519,9 +519,12 @@ Projections are a guide: the first days look steep because time retention has no
 A guard that needs disk space to delete data fails on a full disk, so it does not wait for 100%:
 
 - **Early and continuous.** Pruning starts at 100% of the cap or when the volume has less than `NEBULENS_MIN_FREE_PERCENT` (10) free, runs back to back (a new pass every 1 to 2 seconds while it is behind, 20 seconds of work per pass), and once started it **carries on to 90% of the cap** and then holds. Batches grow (up to 20,000 rows) while removal is slower than the measured ingest rate.
-- **Backpressure.** If the volume has less than about 16 MB free (or half the reserve), or the database is above 115% of its cap and still growing, NebuLens answers `/v1/traces`, `/v1/logs` and `/v1/metrics` with **HTTP 429 and `Retry-After: 10`** and stores nothing; collectors retry. It resumes by itself with hysteresis, logs both transitions, and the Storage page shows "New data: refused" and the count. This is the one case in which data is refused: it protects the volume, which is the alternative to a database that cannot write at all. (`warn` mode never refuses.)
-- **Emergency reserve.** SQLite: a preallocated file (`<database>.reserve`, 2% of the volume, 32 to 256 MB) is kept next to the database, only while the volume has three times its size free. If the volume fills anyway (a burst between checks), the guard deletes the reserve to make room for its own DELETE, WAL checkpoint and vacuum, deletes in tiny batches, and recreates the reserve when there is room. A pod that restarts on a full volume does the same at start. **No PVC resize is needed.** If nothing helps, the page says `error` with the database error and the retry is every few seconds.
-- **What is not guaranteed.** At very high ingest on a small volume (we reproduced a 100 MB volume written at about 20 MB/s) a few writes can still fail before backpressure engages; they are answered with 429, not lost silently, and in that test the guard recovered. **Known issue:** it does not always recover. In a test, logs arriving at roughly 20 GB per hour filled a 1 GiB volume completely, and NebuLens then refused all new data and did not recover on its own, even after the load stopped. Size the volume well above your ingest rate and watch free space. QA saw the old guard hold a 1 GiB volume at about 3 GB/h and fail at about 5 GB/h; **size the volume for your ingest rate (section 4a) and watch the Storage page**: a volume smaller than a few hours of data cannot be held by any guard. Postgres' volume is not visible to NebuLens and is not protected by the reserve or by backpressure beyond the cap-based rule.
+- **Write-ahead log (SQLite).** Recent writes sit in a `-wal` file next to the database. NebuLens empties it once it passes 4% of the volume (between 16 and 256 MB), and before storing when room is short.
+- **Backpressure.** NebuLens answers `/v1/traces`, `/v1/logs` and `/v1/metrics` with **HTTP 429 and `Retry-After: 10`** and stores nothing when the volume has less than about 16 MB free (or half the reserve), counting the space the database still needs to apply its write-ahead log; when a request is too large for the room left on a nearly full volume; or when the database is above 115% of its cap and still growing. It resumes by itself, logs when the whole intake stops and starts, and the Storage page shows "New data: refused" and the count. Collectors retry; **data that a sender cannot hold and send again is lost at the sender**. (`warn` mode never refuses.)
+- **Emergency reserve.** SQLite: a preallocated file (`<database>.reserve`, 2% of the volume, 32 to 256 MB) is kept next to the database. It is first made only while the volume has three times its size free. If the volume fills anyway, NebuLens deletes it to make room, applies the write-ahead log, deletes old data, and makes the reserve again as soon as it fits (smaller, if the whole size no longer does). A pod that restarts on a full volume does the same at start. If nothing helps, the page says `error` with the database error.
+- **What was tested (11.9.51).** Docker, one node, SQLite on a RAM-backed volume, 8 senders posting 3.3 MB log batches, offered 20 to 32 GB per hour. On 1 GiB (cap 0.8 GB) and 384 MiB (cap 0.3 GB), runs of 2 and 8 minutes never filled the volume (least free space seen: 12 MB) and data was accepted again after the load stopped. **The volume is held by refusing data:** over the 8-minute runs about 9 to 10 GB per hour were accepted and the rest got 429. Accepted requests took up to 19 seconds; a sender with a shorter timeout sends the batch again, which can store it twice. When another file filled the volume to zero while the reserve existed, NebuLens recovered without help.
+- **What is not guaranteed.** Not tested: Kubernetes volumes, network storage, trace- or metric-heavy load, other rates and longer runs. **Size the volume for your ingest rate (section 4a) and watch the Storage page**: a volume smaller than a few hours of data cannot be held by any guard. Postgres' volume is not visible to NebuLens and is not protected by the reserve or by backpressure beyond the cap-based rule.
+- **A volume that is completely full with no reserve left** (11.9.50 and earlier could end up like this) cannot be repaired by NebuLens without free space. It refuses new data, and the log says how much space it needs. Upgrading or restarting is not enough. Enlarge the volume or remove other files from it; NebuLens then carries on without a restart. **Never delete or move the `-wal` file** (or `-shm`): the `-wal` file holds data the database needs, and removing it damaged the database in our test.
 
 ### After an upgrade: a database that is already over the cap
 

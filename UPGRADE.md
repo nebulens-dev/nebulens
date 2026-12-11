@@ -1,6 +1,21 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.50`
-> Read the **Behaviour changes** under 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.51`
+> Read the **Behaviour changes** under 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.51** — chart `0.4.61`. Disk guard fix, environment delete, more command-line masking.
+> - **Disk guard (SQLite):** in 11.9.50 and earlier, heavy ingest could fill a small volume completely, after which NebuLens refused
+>   all new data until space was added. The write-ahead log is now kept small and large requests are refused sooner when room is
+>   short. **The volume is held by refusing data (HTTP 429)**, and near a full volume storing a request can take several seconds. What
+>   was tested, and what was not, is in [Staying alive on a small volume](ON-PREM.md#staying-alive-on-a-small-volume).
+> - **If your volume is already completely full,** upgrading or restarting is not enough: enlarge the volume or remove other files
+>   from it. NebuLens then carries on by itself, and its log says how much space it needs. **Never delete the `-wal` file.**
+> - **Environment "delete data":** data that was still waiting to be written no longer brings the environment's services back, and its
+>   operation statistics are deleted too. Entries that already came back are not removed by upgrading.
+> - **Command-line secrets:** more option names are masked (for example `--secret-key`, `--passphrase`, `--requirepass`,
+>   `SECRET_KEY=`, `AWS_SECRET_ACCESS_KEY=`), also values that start with `-` or contain `,`, `;` or `}`. Data already stored is not
+>   rewritten.
+> - **Java processes** started with `-cp` or `--module-path` before `-jar` now show the jar name. For process monitoring on a VM,
+>   update `deploy/vm/otel-collector.processes.yaml` and restart the collector.
 >
 > **v11.9.50** — chart `0.4.60`. Redaction now covers resource attributes.
 > - **Resource attributes are redacted at ingest** (logs, traces and metrics), with the same rules as other attributes, including your

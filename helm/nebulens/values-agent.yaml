@@ -16,7 +16,7 @@ server:
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # only used by the optional auto-inject CronJob
-  tag: "11.9.50"
+  tag: "11.9.51"
   pullPolicy: IfNotPresent
 
 collector:

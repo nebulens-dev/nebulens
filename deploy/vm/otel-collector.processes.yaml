@@ -34,7 +34,7 @@ processors:
           - set(attributes["process.command_hash"], SHA256(attributes["process.command_line"]))
           # The script or jar name, taken only where its position proves it is not an option's value (--api-key=x.js must
           # never become a name): the jar after "java [JVM options] -jar", or an interpreter's first argument.
-          - merge_maps(attributes, ExtractPatterns(attributes["process.command_line"], "^(?:\\S*/)?java (?:(?:--add-(?:opens|exports|reads|modules) [^ ]+|-[^ ]+) )*?-jar (?:(?:[^ =-][^ =]*)?/)?(?P<nebulens_app>[A-Za-z0-9_][A-Za-z0-9_.-]*\\.(?:jar|war))(?:[ ]|$$)"), "upsert")
+          - merge_maps(attributes, ExtractPatterns(attributes["process.command_line"], "^(?:\\S*/)?java (?:(?:(?:--add-(?:opens|exports|reads|modules)|--patch-module|--(?:upgrade-)?module-path|--class-path|-classpath|-cp|-p) [^ -][^ ]*|-[^ ]+) )*?-jar (?:(?:[^ =-][^ =]*)?/)?(?P<nebulens_app>[A-Za-z0-9_][A-Za-z0-9_.-]*\\.(?:jar|war))(?:[ ]|$$)"), "upsert")
           - merge_maps(attributes, ExtractPatterns(attributes["process.command_line"], "^(?:\\S*/)?(?:python[0-9.]*|node|nodejs|ruby|php[0-9.]*|dotnet) (?:(?:-u|-O|-OO|-B|--enable-source-maps|--max-old-space-size=[0-9]+) )*(?:(?:[^ =-][^ =]*)?/)?(?P<nebulens_app>[A-Za-z0-9_][A-Za-z0-9_.-]*\\.(?:py|js|mjs|cjs|dll|rb|php))(?:[ ]|$$)"), "upsert")
           - merge_maps(attributes, ExtractPatterns(attributes["process.command_line"], "^(?P<nebulens_title>[A-Za-z0-9_.-]+):"), "upsert")
           - set(attributes["nebulens.process.worker"], "true") where IsMatch(attributes["process.command_line"], "worker|multiprocessing")

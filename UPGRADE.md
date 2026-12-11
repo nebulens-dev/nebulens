@@ -4,7 +4,7 @@
 >
 > **v11.9.51** — chart `0.4.61`. Disk guard fix, environment delete, more command-line masking.
 > - **Disk guard (SQLite):** in 11.9.50 and earlier, heavy ingest could fill a small volume completely, after which NebuLens refused
->   all new data until space was added. The write-ahead log is now kept much smaller (in our tests on 1 GiB it reached at most 103 MB, against
+>   all new data until space was added. The write-ahead log is now kept much smaller (in our tests on 1 GiB it reached at most 170 MB, against
 >   over 200 MB before) and large requests are refused sooner when room is short. **The volume is held by refusing data (HTTP 429)**, and near a full volume storing a request can take several seconds. What
 >   was tested, and what was not, is in [Staying alive on a small volume](ON-PREM.md#staying-alive-on-a-small-volume).
 > - **If your volume is already completely full,** upgrading or restarting is not enough: enlarge the volume or remove other files

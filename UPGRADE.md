@@ -4,11 +4,11 @@
 >
 > **v11.9.51** — chart `0.4.61`. Disk guard fix, environment delete, more command-line masking.
 > - **Disk guard (SQLite):** in 11.9.50 and earlier, heavy ingest could fill a small volume completely, after which NebuLens refused
->   all new data until space was added. The write-ahead log is now kept small and large requests are refused sooner when room is
->   short. **The volume is held by refusing data (HTTP 429)**, and near a full volume storing a request can take several seconds. What
+>   all new data until space was added. The write-ahead log is now kept much smaller (in tests on 1 GiB it reached 170 MB, against
+>   over 200 MB before) and large requests are refused sooner when room is short. **The volume is held by refusing data (HTTP 429)**, and near a full volume storing a request can take several seconds. What
 >   was tested, and what was not, is in [Staying alive on a small volume](ON-PREM.md#staying-alive-on-a-small-volume).
 > - **If your volume is already completely full,** upgrading or restarting is not enough: enlarge the volume or remove other files
->   from it. NebuLens then carries on by itself, and its log says how much space it needs. **Never delete the `-wal` file.**
+>   from it. NebuLens then carries on by itself; its log gives an estimate of the space it needs. **Never delete the `-wal` file.**
 > - **Environment "delete data":** data that was still waiting to be written no longer brings the environment's services back, and its
 >   operation statistics are deleted too. Entries that already came back are not removed by upgrading.
 > - **Command-line secrets:** more option names are masked (for example `--secret-key`, `--passphrase`, `--requirepass`,

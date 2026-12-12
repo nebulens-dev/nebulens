@@ -47,11 +47,15 @@ Full notes, including behaviour changes to read before upgrading: [UPGRADE.md](U
 | Give or set up a client demo | [DEMO.md](DEMO.md) |
 | Upgrade to a new version | [UPGRADE.md](UPGRADE.md) |
 
-Try it on your laptop:
+Try it on one machine with Docker Compose and SQLite, no Kubernetes:
 
 ```bash
-TOKEN=$(openssl rand -hex 24) && echo "token: $TOKEN" && docker run --rm -p 127.0.0.1:4318:4318 -e NEBULENS_TOKEN=$TOKEN ghcr.io/nebulens-dev/nebulens:11.9.51   # UI and OTLP endpoint on http://localhost:4318
+git clone https://github.com/nebulens-dev/nebulens && cd nebulens && export NEBULENS_TOKEN=$(openssl rand -hex 24) && docker compose -f deploy/quickstart/docker-compose.yml up -d --wait && echo "Open http://localhost:4318 with token: $NEBULENS_TOKEN"
 ```
+
+For sample data: `docker compose -f deploy/quickstart/docker-compose.yml --profile demo up -d`. To remove it and its data:
+`docker compose -p nebulens-quickstart down -v`. It listens on localhost only; for a server other hosts send to, use
+[`deploy/vm`](ON-PREM.md).
 
 On Kubernetes:
 

@@ -128,8 +128,11 @@ nav.top .navcall{margin-right:8px}
 
 /* install strip */
 .install{padding-block:28px;border-bottom:1px solid var(--line);background:var(--bg-2)}
-.install .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.install .wrap{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:12px 18px}
 .install .label{font:500 13px var(--mono);color:var(--dim)}
+.install .hint{grid-column:2;font-size:13.5px;color:var(--muted)}
+.install .hint code{font:12.5px var(--mono);color:var(--accent-2)}
+@media (max-width:720px){.install .wrap{grid-template-columns:minmax(0,1fr)}.install .hint{grid-column:1}}
 .cmd{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line-2);border-radius:12px;padding:10px 10px 10px 16px}
 .cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:14px var(--mono);color:var(--accent-2)}
 .cmd code::before{content:"$ ";color:var(--dim)}
@@ -237,7 +240,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="notice"><div class="wrap"><span><b>v11.9</b> Signed release images with an SBOM, Pro billed monthly, and a free Community plan up to 15 nodes.</span><a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Get started →</a></div></div>
+<div class="notice"><div class="wrap"><span><b>v11.9</b> Signed release images with an SBOM, Pro billed monthly, and a free Community plan up to 15 nodes across 2 clusters.</span><a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Get started →</a></div></div>
 
 <nav class="top" aria-label="Main">
   <div class="wrap">
@@ -287,8 +290,11 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
 
 <div class="install" id="install">
   <div class="wrap">
-    <span class="label">Kubernetes, one command</span>
-    <div class="cmd"><code id="cmd">git clone https://github.com/nebulens-dev/nebulens &amp;&amp; cd nebulens &amp;&amp; TOKEN=$(openssl rand -hex 24) &amp;&amp; helm install nebulens ./helm/nebulens -n observability --create-namespace --set auth.token=$TOKEN &amp;&amp; echo "Your NebuLens token: $TOKEN"</code><button class="copy" id="copy" type="button">Copy</button></div>
+    <span class="label">Kubernetes (Helm)</span>
+    <div class="cmd"><code id="cmd">git clone https://github.com/nebulens-dev/nebulens &amp;&amp; cd nebulens &amp;&amp; TOKEN=$(openssl rand -hex 24) &amp;&amp; helm install nebulens ./helm/nebulens -n observability --create-namespace --set auth.token=$TOKEN &amp;&amp; echo "Your NebuLens token: $TOKEN"</code><button class="copy" type="button" aria-label="Copy the Kubernetes command">Copy</button></div>
+    <span class="label">Docker Compose + SQLite</span>
+    <div class="cmd"><code>git clone https://github.com/nebulens-dev/nebulens &amp;&amp; cd nebulens &amp;&amp; export NEBULENS_TOKEN=$(openssl rand -hex 24) &amp;&amp; docker compose -f deploy/quickstart/docker-compose.yml up -d --wait &amp;&amp; echo "Open http://localhost:4318 with token: $NEBULENS_TOKEN"</code><button class="copy" type="button" aria-label="Copy the Docker Compose command">Copy</button></div>
+    <span class="hint">One machine, no Kubernetes. For sample data, run in the same folder and terminal: <code>docker compose -f deploy/quickstart/docker-compose.yml --profile demo up -d</code></span>
   </div>
 </div>
 
@@ -512,12 +518,14 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
     tb.appendChild(tr);
   });
 
-  // Copy the install command.
-  var btn = document.getElementById("copy"), code = document.getElementById("cmd");
-  btn.addEventListener("click", function () {
-    var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1600); };
-    var select = function () { var r = document.createRange(); r.selectNodeContents(code); var s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Press Ctrl+C"; };
-    try { navigator.clipboard.writeText(code.textContent).then(done, select); } catch (e) { select(); }
+  // Copy the install commands.
+  document.querySelectorAll(".install .cmd").forEach(function (box) {
+    var btn = box.querySelector(".copy"), code = box.querySelector("code");
+    btn.addEventListener("click", function () {
+      var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1600); };
+      var select = function () { var r = document.createRange(); r.selectNodeContents(code); var s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Press Ctrl+C"; };
+      try { navigator.clipboard.writeText(code.textContent).then(done, select); } catch (e) { select(); }
+    });
   });
 
   // A quiet star field behind the hero; it twinkles only when motion is allowed.

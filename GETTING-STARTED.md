@@ -175,13 +175,16 @@ Open `http://<vm-ip>:4318`.
 
 ### C. Just try it on a laptop
 
+One container with SQLite, reachable from this machine only:
+
 ```bash
-cd demo
-docker compose up --build
+export NEBULENS_TOKEN=$(openssl rand -hex 24) && echo "token: $NEBULENS_TOKEN"
+docker compose -f deploy/quickstart/docker-compose.yml up -d --wait
+# optional sample traffic from 23 simulated services:
+docker compose -f deploy/quickstart/docker-compose.yml --profile demo up -d
 ```
 
-Open <http://localhost:4318>. This starts NebuLens together with two small demo services and a load generator, so data appears straight
-away. Stop it and delete the data with `docker compose down -v`.
+Open <http://localhost:4318>. Remove it and its data with `docker compose -p nebulens-quickstart down -v`.
 
 ## 6. First login
 

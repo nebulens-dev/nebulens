@@ -152,11 +152,15 @@ docker compose up -d
 
 <span class="c"># UI and OTLP endpoint</span>
 open <span class="s">http://your-vm:4318</span></pre></div>
-    <div class="panel" role="tabpanel" id="i-laptop" aria-labelledby="t-laptop" hidden><button class="copy" type="button">copy</button><pre>TOKEN=$(openssl rand -hex 24); echo "token: $TOKEN"
-docker run --rm -p 127.0.0.1:4318:4318 -e NEBULENS_TOKEN=$TOKEN ghcr.io/nebulens-dev/nebulens:11.9.51   <span class="c"># http://localhost:4318</span>
+    <div class="panel" role="tabpanel" id="i-laptop" aria-labelledby="t-laptop" hidden><button class="copy" type="button">copy</button><pre><span class="c"># in a clone of github.com/nebulens-dev/nebulens: one container, SQLite, this machine only</span>
+export NEBULENS_TOKEN=$(openssl rand -hex 24); echo "token: $NEBULENS_TOKEN"
+docker compose -f deploy/quickstart/docker-compose.yml up -d --wait   <span class="c"># http://localhost:4318</span>
 
-<span class="c"># send some demo traffic from 23 services</span>
-NEBULENS_URL=<span class="s">http://localhost:4318</span> NEBULENS_TOKEN=<span class="s">$TOKEN</span> python demo/multi_service_load.py</pre></div>
+<span class="c"># optional: sample traffic from 23 simulated services</span>
+docker compose -f deploy/quickstart/docker-compose.yml --profile demo up -d
+
+<span class="c"># remove it and its data</span>
+docker compose -p nebulens-quickstart down -v</pre></div>
   </div>
   <p class="note">Check it end to end: python scripts/smoke.py http://&lt;host&gt;:4318 --token &lt;token&gt;</p>
 </div></section>

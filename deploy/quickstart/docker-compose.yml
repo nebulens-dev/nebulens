@@ -1,0 +1,48 @@
+# Try NebuLens on one machine: one container, SQLite, reachable from this machine only.
+# For a server that other hosts send data to, use deploy/vm instead.
+#
+#   export NEBULENS_TOKEN=$(openssl rand -hex 24)
+#   docker compose -f deploy/quickstart/docker-compose.yml up -d --wait
+#   # optional sample traffic from a simulated platform:
+#   docker compose -f deploy/quickstart/docker-compose.yml --profile demo up -d
+#
+# Read the token back:  docker compose -p nebulens-quickstart exec nebulens printenv NEBULENS_TOKEN
+# Remove it and its data:  docker compose -p nebulens-quickstart down -v
+name: nebulens-quickstart
+
+services:
+  nebulens:
+    image: ghcr.io/nebulens-dev/nebulens:11.9.51
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4318:4318"
+    environment:
+      NEBULENS_TOKEN: ${NEBULENS_TOKEN:?run export NEBULENS_TOKEN=$$(openssl rand -hex 24) first}
+      NEBULENS_DB: /data/nebulens.db
+      NEBULENS_RETENTION_HOURS: "72"
+    volumes:
+      - nebulens-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4318/healthz', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  demo-traffic:
+    profiles: [demo]
+    image: ghcr.io/nebulens-dev/nebulens:11.9.51
+    restart: unless-stopped
+    entrypoint: ["python", "/demo/multi_service_load.py"]
+    environment:
+      NEBULENS_URL: http://nebulens:4318
+      NEBULENS_TOKEN: ${NEBULENS_TOKEN}
+    volumes:
+      - ../../demo/multi_service_load.py:/demo/multi_service_load.py:ro
+    healthcheck:
+      disable: true
+    depends_on:
+      nebulens:
+        condition: service_healthy
+
+volumes:
+  nebulens-data:

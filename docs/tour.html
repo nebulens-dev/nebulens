@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%238b5cf6%27/%3E%3Cstop offset=%271%27 stop-color=%27%233d6df2%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%277%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272.8%27 fill=%27white%27/%3E%3C/svg%3E">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -277,32 +279,7 @@ tr.hl td{background:var(--err-soft)}
 </div></section>
 
 </main>
-<script>
-(function () {
-  var box = document.getElementById("steps"), tabs = box.querySelectorAll("[role=tab]"), cur = 0, timer = null;
-  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function show(i, user) {
-    cur = i;
-    tabs.forEach(function (t, j) {
-      t.setAttribute("aria-selected", j === i ? "true" : "false"); t.tabIndex = j === i ? 0 : -1;
-      document.getElementById(t.getAttribute("aria-controls")).hidden = j !== i;
-    });
-    if (user) stop(); else restartBar();
-  }
-  function restartBar() { var i = tabs[cur].querySelector(".bar i"); i.style.animation = "none"; void i.offsetWidth; i.style.animation = ""; }
-  function stop() { clearInterval(timer); timer = null; box.classList.remove("auto"); }
-  tabs.forEach(function (t, i) {
-    t.addEventListener("click", function () { show(i, true); });
-    t.addEventListener("keydown", function (e) {
-      var k = e.key, n = tabs.length;
-      if (k === "ArrowDown" || k === "ArrowRight") { e.preventDefault(); show((i + 1) % n, true); tabs[(i + 1) % n].focus(); }
-      if (k === "ArrowUp" || k === "ArrowLeft") { e.preventDefault(); show((i + n - 1) % n, true); tabs[(i + n - 1) % n].focus(); }
-    });
-  });
-  if (still) box.classList.remove("auto");
-  else timer = setInterval(function () { show((cur + 1) % tabs.length, false); }, 7000);
-})();
-</script>
+<script src="/js/tour.js"></script>
 
 <footer><div class="wrap"><span>NebuLens · self-hosted, OpenTelemetry-native observability · a product of Syed Ammar Suhail, Canada</span><span><a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Docs</a> · <a href="https://github.com/nebulens-dev/nebulens">GitHub</a> · <a href="https://github.com/nebulens-dev/nebulens/blob/main/LICENSE">License</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="limitations.html">Limits</a></span></div></footer>
 </body>

@@ -2,7 +2,7 @@ NebuLens is installed!  Mode: {{ .Values.mode }}
 {{- if eq .Values.mode "hosted" }}
 
 HOSTED MODE: create your first organization with the platform admin token, then hand its admin key to the customer:
-   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "nebulens.fullname" . }} 4318:4318 &
+   kubectl -n {{ .Release.Namespace }} port-forward pod/{{ include "nebulens.fullname" . }}-0 4318:4318 &
    ADMIN=$(kubectl -n {{ .Release.Namespace }} get secret {{ .Values.hosted.adminTokenSecret }} -o jsonpath='{.data.{{ .Values.hosted.adminTokenKey }}}' | base64 -d)
    curl -s -X POST localhost:4318/admin/orgs -H "Authorization: Bearer $ADMIN" -H 'content-type: application/json' -d '{"name":"acme","daily_cap":5000000,"retention_hours":72}'
    The response contains the organization's admin key once (stored hashed afterwards). Customers sign in with it in the UI.
@@ -27,7 +27,7 @@ AGENT-ONLY INSTALL: no NebuLens server runs in this cluster. The collector sends
 {{- else if contains "LoadBalancer" .Values.service.type }}
    kubectl get svc {{ include "nebulens.fullname" . }} -n {{ .Release.Namespace }} -w
 {{- else }}
-   kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "nebulens.fullname" . }} 4318:4318
+   kubectl port-forward -n {{ .Release.Namespace }} pod/{{ include "nebulens.fullname" . }}-0 4318:4318
    open http://localhost:4318
 {{- end }}
 

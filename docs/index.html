@@ -9,13 +9,13 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0a0b14">
-<title>NebuLens</title>
+<title>NebuLens: self-hosted, OpenTelemetry-native observability</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NebuLens">
 <meta property="og:title" content="NebuLens">
 <meta property="og:description" content="NebuLens: self-hosted, OpenTelemetry-native observability. Traces, logs, metrics and a service map on SQLite or Postgres, with no ClickHouse and no SaaS. Runs on your own infrastructure.">
 <meta property="og:url" content="https://nebulens.dev/">
-<meta property="og:image" content="https://nebulens.dev/img/og-card.jpg">
+<meta property="og:image" content="https://nebulens.dev/img/og-card-2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="NebuLens: observability that stays inside your network">
@@ -242,7 +242,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="notice"><div class="wrap"><span><b>v11.9</b> Signed release images with an SBOM, Pro billed monthly, and a free Community plan up to 15 nodes across 2 clusters.</span><a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Get started →</a></div></div>
+<div class="notice"><div class="wrap"><span><b>11.9.51</b> Try it on one machine with Docker Compose, and cap retention by size with the disk guard. Free Community plan: up to 15 nodes across 2 clusters.</span><a href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Get started →</a></div></div>
 
 <nav class="top" aria-label="Main">
   <div class="wrap">
@@ -262,7 +262,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
     <div>
       <span class="eyebrow">For regulated teams · Self-hosted · OpenTelemetry-native</span>
       <h1>Observability that stays <em>inside your network.</em></h1>
-      <p class="lede">Traces, logs, metrics and a live service map built for teams that need their data to stay on their own infrastructure. It runs on Postgres, a database you already know how to secure and back up: no ClickHouse cluster to operate, and nothing sent to a SaaS vendor.</p>
+      <p class="lede">Traces, logs, metrics and a live service map built for teams that need their data to stay on their own infrastructure. It runs on SQLite on a single node, or on Postgres, a database you already know how to secure and back up: no ClickHouse cluster to operate, and nothing sent to a SaaS vendor.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Install in 20 minutes
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -294,9 +294,10 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
   <div class="wrap">
     <span class="label">Kubernetes (Helm)</span>
     <div class="cmd"><code id="cmd">git clone https://github.com/nebulens-dev/nebulens &amp;&amp; cd nebulens &amp;&amp; TOKEN=$(openssl rand -hex 24) &amp;&amp; helm install nebulens ./helm/nebulens -n observability --create-namespace --set auth.token=$TOKEN &amp;&amp; echo "Your NebuLens token: $TOKEN"</code><button class="copy" type="button" aria-label="Copy the Kubernetes command">Copy</button></div>
+    <span class="hint">Then run <code>kubectl -n observability port-forward pod/nebulens-0 4318:4318</code> and open http://localhost:4318.</span>
     <span class="label">Docker Compose + SQLite</span>
     <div class="cmd"><code>git clone https://github.com/nebulens-dev/nebulens &amp;&amp; cd nebulens &amp;&amp; export NEBULENS_TOKEN=$(openssl rand -hex 24) &amp;&amp; docker compose -f deploy/quickstart/docker-compose.yml up -d --wait &amp;&amp; echo "Open http://localhost:4318 with token: $NEBULENS_TOKEN"</code><button class="copy" type="button" aria-label="Copy the Docker Compose command">Copy</button></div>
-    <span class="hint">One machine, no Kubernetes. For sample data, run in the same folder and terminal: <code>docker compose -f deploy/quickstart/docker-compose.yml --profile demo up -d</code></span>
+    <span class="hint">One machine, no Kubernetes; keeps 72 hours and listens on localhost only. Both commands need Git, a bash shell with openssl, and Docker or Helm (on Windows, WSL or Git Bash). For sample data, run in the same folder and terminal: <code>docker compose -f deploy/quickstart/docker-compose.yml --profile demo up -d</code></span>
   </div>
 </div>
 
@@ -334,7 +335,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">The platform</span>
-      <h2>Everything you need to run production, in one place.</h2>
+      <h2>Everything you need to investigate production, in one place.</h2>
       <p>Services, dependencies, requests, logs and infrastructure, connected by the same OpenTelemetry data.</p>
     </div>
     <div class="features">
@@ -354,8 +355,9 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
         </div>
       </div>
       <div class="feature"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><h3>Alerts, SLOs and Live Insights</h3><p>Alerts from a template library, error budgets, and anomalies NebuLens finds on its own.</p></div>
-      <div class="feature"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span><h3>Synthetics and browser monitoring</h3><p>Check your endpoints from inside your network, and see real users' page loads and JavaScript errors with a script under 9 KB.</p></div>
-      <div class="feature wide"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3>SSO, roles and audit</h3><p>Sign in with your identity provider (OIDC), give people viewer, editor or admin roles, and keep an audit log of changes.</p></div>
+      <div class="feature"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span><h3>Synthetics and browser monitoring</h3><p>Check your endpoints from inside your network (set <code>NEBULENS_ALLOW_PRIVATE_TARGETS=1</code> for internal addresses), and see real users' page loads and JavaScript errors with a script under 9 KB.</p></div>
+      <div class="feature wide"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3>SSO, roles and audit (Pro)</h3><p>Sign in with your identity provider (OIDC), give people viewer, editor or admin roles, and keep an audit log of changes.</p></div>
+      <div class="feature" style="grid-column:1/-1"><span class="ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><h3>Storage you can cap</h3><p>Retention by age and size, with a Storage page showing size, growth and what was removed.</p></div>
     </div>
   </div>
 </section>
@@ -386,7 +388,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
       <div class="stage"><span class="n">01 · instrument</span><h3>Your services</h3><p>Turn on eBPF tracing and every app in the cluster is traced with no code change and no restart. Or use any OpenTelemetry SDK.</p><div class="langs"><span>Java</span><span>.NET</span><span>Python</span><span>Node.js</span><span>Go</span><span>Browser</span></div></div>
       <div class="stage"><span class="n">02 · collect</span><h3>OTel Collector</h3><p>The Helm chart deploys collectors for host, kubelet and cluster metrics and container logs.</p></div>
       <div class="stage core"><span class="n">03 · analyse</span><h3>NebuLens</h3><p>One OTLP endpoint receives everything: <code>http://nebulens:4318</code>. Summaries are pre-computed every minute, so pages stay fast.</p></div>
-      <div class="stage"><span class="n">04 · store</span><h3>Your database</h3><p>SQLite on a local disk for a single node, or a Postgres database of its own (not your application's). Retention is yours to set.</p></div>
+      <div class="stage"><span class="n">04 · store</span><h3>Your database</h3><p>SQLite on a local disk for a single node, or a Postgres database of its own (not your application's). Community keeps 14 days; Pro lets you set it.</p></div>
     </div>
     <figure class="arch" role="img" aria-label="Architecture: inside your network, your services send OpenTelemetry data to the collector, then to the NebuLens server, which stores it in its own Postgres or SQLite. Nothing crosses the network boundary unless you connect an outside AI model or alert webhook.">
       <svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg">
@@ -414,7 +416,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
       <p>NebuLens runs inside your network and is built not to send telemetry to us (not yet confirmed by an independent network capture). Every release is scanned before it ships.</p>
       <ul class="checks">
         <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Your data stays in your network by design</b><span>Runs on your Kubernetes cluster or a VM. You choose any outbound connection, such as webhooks or an AI model.</span></div></li>
-        <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Access you control</b><span>Tokens for ingest and API, OIDC single sign-on, viewer, editor and admin roles, and an audit log.</span></div></li>
+        <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Access you control</b><span>Tokens for ingest and API, OIDC single sign-on, viewer, editor and admin roles, and an audit log. Single sign-on, roles and the audit log are on Pro and Enterprise.</span></div></li>
         <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Scanned on every release</b><span>Tests, dependency audit, static analysis and secret scanning run on every release, and the image is scanned before it ships.</span></div></li>
         <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Signed image, SBOM and vulnerability report</b><span>Every release image is signed with Sigstore; the SBOM and scan report are attached to the <a href="https://github.com/nebulens-dev/nebulens/releases">GitHub release</a>.</span></div></li>
       </ul>
@@ -455,9 +457,9 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
       </div>
       <div class="plan pro">
         <h3>Pro <span class="badge">14-DAY TRIAL ON REQUEST</span></h3>
-        <div class="price">$99<small>/ month billed annually, or $129 monthly · 5 nodes included</small></div>
+        <div class="price">$99<small>/ month billed annually (5 nodes included, then $12 per node), or $129 billed monthly (then $15 per node)</small></div>
         <ul>
-          <li><span><b>Unlimited</b> nodes, dashboards, alerts, SLOs and synthetic checks</span></li>
+          <li><span><b>Unlimited</b> nodes and clusters (priced per node), dashboards, alerts, SLOs and synthetic checks</span></li>
           <li><span><b>SSO</b> with roles and an audit log</span></li>
           <li><span><b>Retention you choose</b></span></li>
           <li><span><b>Unlimited AI answers</b> with your own model and key</span></li>

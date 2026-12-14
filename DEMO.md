@@ -22,13 +22,13 @@ Every setup ends the same way: open the UI, log in with the **token** you chose,
 ## A. Laptop with Docker Compose
 
 ```bash
-cd demo
-docker compose up --build
+export NEBULENS_TOKEN=$(openssl rand -hex 24) && echo "token: $NEBULENS_TOKEN"
+docker compose -f deploy/quickstart/docker-compose.yml --profile demo up -d --wait
 ```
 
-Open <http://localhost:4318>. The compose stack runs NebuLens, a small two-service app (`frontend` to `backend`) and a load generator, already instrumented. It is the fastest way to show traces, the service map, logs and metrics.
+Open <http://localhost:4318>. This runs NebuLens, reachable from this machine only, with sample traffic from 23 simulated services. It is the fastest way to show traces, the service map, logs and metrics.
 
-Stop and clear everything (this deletes the demo data): `docker compose down -v`.
+Stop and clear everything (this deletes the demo data): `docker compose -p nebulens-quickstart down -v`.
 
 ## B. Client's Kubernetes (bare metal, k3s, kubeadm)
 

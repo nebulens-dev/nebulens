@@ -15,7 +15,7 @@
 <meta property="og:title" content="NebuLens Enterprise">
 <meta property="og:description" content="NebuLens for regulated teams: SSO, roles, audit log streamed to your SIEM, signed images with an SBOM, and a self-hosted deployment that keeps data in your network.">
 <meta property="og:url" content="https://nebulens.dev/enterprise.html">
-<meta property="og:image" content="https://nebulens.dev/img/og-card.jpg">
+<meta property="og:image" content="https://nebulens.dev/img/og-card-2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="NebuLens: observability that stays inside your network">
@@ -194,7 +194,7 @@ footer a{color:var(--ink-3);text-decoration:none}footer a:hover{color:var(--ink)
 <section id="deploy"><div class="wrap">
   <div class="head"><span class="label">Deployment</span><h2>Runs where your policies say it must.</h2><p>Same product in every option. Pick the one your platform team already supports.</p></div>
   <div class="deploy">
-    <div class="opt"><span class="tag">Kubernetes</span><h3>Helm chart</h3><p>EKS, AKS, OpenShift or bare metal. Includes collectors and Kubernetes metrics. Overlays for each platform.</p></div>
+    <div class="opt"><span class="tag">Kubernetes</span><h3>Helm chart</h3><p>EKS, AKS, OpenShift or bare metal. Includes collectors and Kubernetes metrics. Overlays for each platform. See <a href="limitations.html">known limits</a> for what has been tested.</p></div>
     <div class="opt"><span class="tag">Virtual machine</span><h3>Docker Compose</h3><p>A single Linux VM running two containers. Good for smaller sites and edge locations.</p></div>
     <div class="opt"><span class="tag">Data store</span><h3>SQLite or Postgres</h3><p>Local disk for a single node, or your managed Postgres for scale and your existing backup policy.</p></div>
   </div>
@@ -238,7 +238,7 @@ footer a{color:var(--ink-3);text-decoration:none}footer a:hover{color:var(--ink)
 <section id="faq"><div class="wrap">
   <div class="head"><span class="label">FAQ</span><h2>Questions security teams ask us.</h2></div>
   <div class="faq">
-    <details open><summary>Does any telemetry leave our network?</summary><p>No. NebuLens stores everything in your own database and makes no calls home. The only optional outbound connection is to an AI provider you configure, which can be a model you host yourself. Without one, the assistant uses built-in rule-based analysis.</p></details>
+    <details open><summary>Does any telemetry leave our network?</summary><p>NebuLens is built not to send telemetry or licence checks to us (not yet confirmed by an independent network capture). It stores everything in your own database and connects out only to places you set up: an AI model provider, alert webhooks, synthetic checks, your single sign-on provider and a syslog or SIEM destination. With an AI provider, your questions and the telemetry needed to answer them are sent to it; it can be a model you host yourself. Without one, the assistant uses built-in rule-based analysis.</p></details>
     <details><summary>How is personal data handled?</summary><p>Common sensitive values are masked when telemetry arrives, before they are stored; the service, host and Kubernetes names and ids that data is grouped by are stored as sent. You choose which patterns apply, can add your own, and set how long data is kept.</p></details>
     <details><summary>How is the Pro license checked?</summary><p>With a license key validated locally. No license server, no usage reporting, and it never reports usage to us.</p></details>
     <details><summary>Can we run it without internet access?</summary><p>It is designed to. An offline bundle script builds the images and chart on a connected machine so you can carry them in and install with the same Helm chart. That path has not yet been independently tested, so ask us before you plan an air-gapped rollout.</p></details>

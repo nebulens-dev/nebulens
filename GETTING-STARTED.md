@@ -13,7 +13,6 @@ This guide takes you from nothing to a working install with data. It takes about
 | See every install option and setting in detail | [ON-PREM.md](ON-PREM.md) |
 | Run a demo for a client, or reset one | [DEMO.md](DEMO.md) |
 | Upgrade an existing install | [UPGRADE.md](UPGRADE.md) |
-| Operator notes for a hosted, multi-tenant mode (not offered today; NebuLens is self-hosted only) | [HOSTED.md](HOSTED.md) |
 
 ---
 
@@ -159,7 +158,7 @@ Open the UI:
 
 ```bash
 kubectl -n observability port-forward pod/nebulens-0 4318:4318      # then http://localhost:4318
-# or, with the default NodePort: kubectl -n observability get svc nebulens  ->  http://<node-ip>:<nodePort>
+# or, if you set service.type=NodePort: kubectl -n observability get svc nebulens  ->  http://<node-ip>:<nodePort>
 ```
 
 ### B. One VM with Docker

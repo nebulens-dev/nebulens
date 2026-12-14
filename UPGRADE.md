@@ -1,6 +1,19 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.53`
-> Read the **Behaviour changes** under 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.54`
+> Read the **Behaviour changes** under 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.54** — chart `0.4.64`. Multi-cluster and restricted-access fixes.
+> - **Restricted users (Pro):** service pages showed an error for anyone limited to some environments. They now open and show only
+>   those environments. Insights stay unavailable to restricted users.
+> - **Service pages** have the cluster list too. Your choice is remembered in the browser; a link that names a service or trace still
+>   shows it.
+> - **Behaviour change, alerts:** once you have added a cluster, a firing alert also says where: `[errors in: …]` for error-rate
+>   rules, `[service runs in: …]` for others, and a `clusters` field in the webhook body. Rules still judge a service across all clusters.
+> - **Adding a cluster** is also refused when an environment of that name already holds traces or logs.
+> - **Sizing for more than one cluster:** in our test, two clusters running 61 demo services each overloaded a single server pod
+>   (collectors got HTTP 503 and retried). PostgreSQL with `replicaCount=3` stopped it. Watch your collector logs after adding a cluster.
+> - **Known limit:** in Kubernetes, the host network chart measures the collector's own traffic, not the node's.
+> - Also fixed: an error when clicking the time-range button twice.
 >
 > **v11.9.53** — chart `0.4.63`. Cluster filter on Services and Traces.
 > - **Services and Traces** have a cluster list once you have added a cluster under **Clusters** and there is something to tell it

@@ -1,6 +1,6 @@
 # Security policy
 
-NebuLens is built and maintained by one person (Syed Ammar Suhail, sole proprietor, Canada). Reports are read personally.
+NebuLens is built and maintained by one person (sole proprietor, Canada). Reports are read personally.
 
 ## Reporting a vulnerability
 

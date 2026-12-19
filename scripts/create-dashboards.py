@@ -10,7 +10,7 @@ NAME = "Cluster - CPU & Memory"
 P = lambda i, title, metric, agg, group, typ="area": {"id": f"cm-{i}", "type": typ, "source": "metric", "title": title,
                                                       "w": 6, "h": 3, "metric": metric, "agg": agg, "group_by": group}
 PANELS = [
-    P(1, "Node CPU utilisation (1 = 100%)", "k8s.node.cpu.utilization", "avg", "k8s.node.name"),
+    P(1, "Node CPU (cores)", "k8s.node.cpu.utilization", "avg", "k8s.node.name"),
     P(2, "Node memory in use (bytes)", "k8s.node.memory.working_set", "avg", "k8s.node.name"),
     P(3, "CPU by pod (cores)", "k8s.pod.cpu.usage", "avg", "k8s.pod.name"),
     P(4, "Memory by pod (bytes)", "k8s.pod.memory.working_set", "avg", "k8s.pod.name"),

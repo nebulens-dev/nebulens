@@ -1,6 +1,17 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.54`
-> Read the **Behaviour changes** under 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.55`
+> Read the **Behaviour changes** under 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.55** — chart `0.4.65`. Host CPU and memory, and two alert templates, were wrong.
+> - **Fixed:** host CPU charts and the **CPU utilisation above 85%** alert averaged all CPU states together, so CPU read a
+>   constant figure (12.5% on Linux) and the alert could not fire. It is now the busy share of all cores (idle and I/O wait excluded).
+> - **Fixed:** host memory charts and alerts now read the `used` state only, not a mix of used, free and cached.
+> - **Behaviour change, alerts:** **Node CPU saturated** compared CPU cores with 0.9, so it fired at 0.9 of one core. It now uses the
+>   host's busy share above 90%. Rules still as shipped are moved automatically; edited rules are not changed. It needs host
+>   utilisation metrics (`collector.hostUtilization`, on by default).
+> - **Behaviour change:** CPU and memory alerts may start or stop firing after the upgrade, because the values are now correct.
+> - **Dashboards:** the chart of `k8s.node.cpu.utilization` is now titled **Node CPU (cores)**, which is what it shows.
+> - History already stored is read correctly; nothing needs to be re-collected.
 >
 > **v11.9.54** — chart `0.4.64`. Multi-cluster and restricted-access fixes.
 > - **Restricted users (Pro):** service pages showed an error for anyone limited to some environments. They now open and show only

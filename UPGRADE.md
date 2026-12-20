@@ -1,6 +1,18 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.55`
-> Read the **Behaviour changes** under 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.56`
+> Read the **Behaviour changes** under 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.56** — chart `0.4.66`. Retention after Pro, more secrets masked, and a closed API when only an ingest token is set.
+> - **Behaviour change, retention:** when a trial or licence ends, or the trial key is removed, data already stored keeps the retention
+>   it had under Pro until it ages out. Before, retention fell to 14 days at once (or at the next restart) and older data was deleted.
+>   New data then follows Community's 14 days. Settings shows the date the longer retention ends. A lower `NEBULENS_RETENTION_HOURS` still wins.
+> - **Behaviour change, ingest token:** with only `NEBULENS_INGEST_TOKEN` set (no admin token, no read token, no SSO) the API used to be open
+>   to anyone. It now refuses every API request. Set `NEBULENS_TOKEN` to use the UI and API.
+> - **Masked now:** passwords inside URLs (`postgres://user:PASSWORD@host`), `Cookie` and `Set-Cookie` values, and `mysql -pPASSWORD`.
+> - **Settings:** a **Remove trial key** button, and a note when `NEBULENS_RETENTION_HOURS` asks for more than Community keeps.
+> - **Host CPU grouped by core** now shows each core's busy share.
+> - **`scripts/gke.sh`** keeps the UI private (port-forward) unless you set `PUBLIC_LB=1`, which uses plain HTTP.
+> - **Docs:** the image signature check names the exact release workflow instead of any workflow in the repository.
 >
 > **v11.9.55** — chart `0.4.65`. Host CPU and memory, and two alert templates, were wrong.
 > - **Fixed:** host CPU charts and the **CPU utilisation above 85%** alert averaged all CPU states together, so CPU read a

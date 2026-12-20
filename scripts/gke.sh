@@ -2,13 +2,15 @@
 # NebuLens GKE pipeline: build with Cloud Build, push to Artifact Registry, deploy to a temporary
 # GKE cluster, smoke-test, tear down.
 #
-#   scripts/gke.sh deploy      build image, create cluster if missing, helm install, wait for the load balancer
-#   scripts/gke.sh test        run scripts/smoke.py against the deployed load balancer
+#   scripts/gke.sh deploy      build image, create cluster if missing, helm install
+#   scripts/gke.sh test        run scripts/smoke.py against the deployment
 #   scripts/gke.sh all         deploy + test
 #   scripts/gke.sh teardown    delete the cluster and the GCP build/db resources (the VPC peering range is kept)
 #
 # Needs: gcloud, kubectl, helm, python. No local Docker (images are built in Cloud Build).
 # Required env: GCP_PROJECT   the project to use (billing must be enabled)
+# The UI is private by default (kubectl port-forward). PUBLIC_LB=1 puts it on a public load balancer over plain HTTP,
+# which sends the API token unencrypted: use it for a throwaway test only.
 # Optional env: GCP_REGION (us-central1)  GCP_ZONE (us-central1-a)  CLUSTER_NAME (nebulens-test)
 #               IMAGE_TAG (git short sha)  NEBULENS_TOKEN  CLOUDSQL_IN_VPC (1 to provision private Cloud SQL Postgres)
 set -euo pipefail
@@ -27,7 +29,7 @@ REPO="$REGISTRY/nebulens"
 if [ -n "${NEBULENS_TOKEN:-}" ]; then TOKEN="$NEBULENS_TOKEN"
 elif [ -f .gke-token ]; then TOKEN="$(cat .gke-token)"
 else TOKEN="$(python -c 'import secrets;print(secrets.token_hex(16))' 2>/dev/null || python3 -c 'import secrets;print(secrets.token_hex(16))')"; (umask 077; printf '%s' "$TOKEN" > .gke-token); fi
-TAG="${IMAGE_TAG:-11.9.55}"   # a published ghcr.io/nebulens-dev/nebulens tag; the image is built upstream, not from local source
+TAG="${IMAGE_TAG:-11.9.56}"   # a published ghcr.io/nebulens-dev/nebulens tag; the image is built upstream, not from local source
 PY=""
 for c in python3 python; do
   if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys' >/dev/null 2>&1; then PY="$c"; break; fi
@@ -143,7 +145,7 @@ deploy_app() {
     -f ./helm/nebulens/values-gke.yaml \
     --set image.repository="$REPO" --set-string image.tag="$TAG" --set image.pullPolicy=Always \
     $dbargs \
-    --set service.type=LoadBalancer \
+    --set service.type="$([ "${PUBLIC_LB:-0}" = 1 ] && echo LoadBalancer || echo ClusterIP)" \
     --set ingress.enabled=false \
     --set auth.token="$TOKEN" \
     --set-string env.NEBULENS_CACHE_TTL=45 \
@@ -156,6 +158,11 @@ deploy_app() {
   for d in backend frontend loadgen; do kubectl -n demo rollout status "deploy/$d" --timeout=300s; done
   [ -d ./test-apps/shop/k8s ] && kubectl apply -f ./test-apps/shop/k8s/ >/dev/null 2>&1 || true
 
+  if [ "${PUBLIC_LB:-0}" != 1 ]; then
+    echo "Open the UI:  kubectl -n $NS port-forward pod/nebulens-0 4318:4318   then http://localhost:4318"
+    echo "API token is in .gke-token (or the NEBULENS_TOKEN you supplied)."
+    return 0
+  fi
   say "Waiting for load balancer"
   local lb=""
   for _ in $(seq 1 60); do lb="$(lb_ip)"; [ -n "$lb" ] && break; sleep 10; done
@@ -167,9 +174,17 @@ deploy_app() {
 run_tests() {
   need kubectl
   gcloud container clusters get-credentials "$NAME" --zone "$ZONE" --project "$GCP_PROJECT" >/dev/null
-  local lb; lb="$(lb_ip)"
-  [ -n "$lb" ] || { echo "no load balancer found for $NAME; run deploy first" >&2; exit 1; }
-  local url="http://$lb:4318"
+  local url lb
+  if [ "${PUBLIC_LB:-0}" = 1 ]; then
+    lb="$(lb_ip)"
+    [ -n "$lb" ] || { echo "no load balancer found for $NAME; run deploy first" >&2; exit 1; }
+    url="http://$lb:4318"
+  else
+    kubectl -n "$NS" port-forward pod/nebulens-0 14318:4318 >/dev/null 2>&1 &
+    PF_PID=$!
+    trap 'kill "$PF_PID" 2>/dev/null || true' EXIT
+    url="http://127.0.0.1:14318"
+  fi
   say "Waiting for $url to answer"
   for _ in $(seq 1 60); do
     curl -fsS -m 5 "$url/healthz" >/dev/null 2>&1 && break

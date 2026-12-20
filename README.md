@@ -5,8 +5,8 @@ from every service, shown as live signals so you see traffic waves, latency spik
 
 **Website:** https://nebulens.dev/ ([developers](https://nebulens.dev/developers.html) · [enterprise](https://nebulens.dev/enterprise.html) · [product tour](https://nebulens.dev/tour.html) · [AI](https://nebulens.dev/ai.html))
 
-One OTLP endpoint (`:4318`), one web UI, your own infrastructure. Predictable per-node pricing with no per-GB, per-span or per-seat fees, and your telemetry never leaves
-your network.
+One OTLP endpoint (`:4318`), one web UI, your own infrastructure. Predictable per-node pricing with no per-GB, per-span or per-seat fees, and your telemetry is stored on your own infrastructure.
+Data goes out only through connections you turn on, such as an AI model or alert webhooks.
 
 ## What's new
 

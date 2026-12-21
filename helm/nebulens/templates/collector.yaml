@@ -456,6 +456,9 @@ spec:
         - name: otelcol
           image: {{ .Values.collector.image }}
           args: ["--config=/etc/otel/config.yaml"]
+          {{- with .Values.collector.securityContext }}
+          securityContext: {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- if $remoteAuth }}
           env:
             - name: NEBULENS_TOKEN

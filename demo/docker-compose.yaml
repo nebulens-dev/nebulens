@@ -1,9 +1,10 @@
 services:
   nebulens:
-    image: ghcr.io/nebulens-dev/nebulens:11.9.58
-    ports: ["4318:4318"]
+    image: ghcr.io/nebulens-dev/nebulens:11.9.59
+    ports: ["127.0.0.1:4318:4318"]
     volumes: [nebulens_data:/data]
     environment:
+      NEBULENS_TOKEN: ${NEBULENS_TOKEN:?run export NEBULENS_TOKEN=$$(openssl rand -hex 24) first}
       NEBULENS_HOST: 0.0.0.0
       NEBULENS_RETENTION_HOURS: "72"
 
@@ -15,6 +16,7 @@ services:
       uvicorn backend:app --host 0.0.0.0 --port 8001
     environment:
       OTEL_SERVICE_NAME: backend
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Bearer ${NEBULENS_TOKEN}"
       OTEL_RESOURCE_ATTRIBUTES: service.version=2.4.1,deployment.environment=demo,team=platform
       OTEL_EXPORTER_OTLP_ENDPOINT: http://nebulens:4318
     depends_on: [nebulens]
@@ -27,6 +29,7 @@ services:
     ports: ["8000:8000"]
     environment:
       OTEL_SERVICE_NAME: frontend
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Bearer ${NEBULENS_TOKEN}"
       OTEL_RESOURCE_ATTRIBUTES: service.version=1.3.0,deployment.environment=demo,team=storefront
       OTEL_EXPORTER_OTLP_ENDPOINT: http://nebulens:4318
       BACKEND_URL: http://backend:8001

@@ -130,6 +130,10 @@ spec:
             - name: {{ $k }}
               value: {{ $v | quote }}
             {{- end }}
+            {{- if and .Values.auth.allowNoAuth (not .Values.auth.token) (not .Values.auth.existingSecret) }}
+            - name: NEBULENS_ALLOW_NO_AUTH
+              value: "1"
+            {{- end }}
             {{- if .Values.auth.existingSecret }}
             - name: NEBULENS_TOKEN
               valueFrom:

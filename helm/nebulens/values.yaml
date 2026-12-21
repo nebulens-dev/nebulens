@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.57"
+  tag: "11.9.58"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:
@@ -198,11 +198,18 @@ securityContext:
   allowPrivilegeEscalation: false
   capabilities: { drop: [ALL] }
 
+# Network policy for the NebuLens server pod (off by default; needs a CNI that enforces NetworkPolicy). When on, only the pods of
+# this release, the namespaces below and your own extra rules can reach the server; its outgoing traffic is not restricted.
+networkPolicy:
+  enabled: false
+  allowedNamespaces: []        # e.g. [ingress-nginx, application]: the namespaces that may send telemetry or open the UI
+  extraFrom: []                # extra NetworkPolicyPeer entries, e.g. [{ipBlock: {cidr: 10.0.0.0/8}}]
+
 # Bundled OpenTelemetry Collector that forwards cluster signals to NebuLens.
 # Enable it to get full K8s observability with a single `helm install`.
 collector:
   enabled: true
-  image: otel/opentelemetry-collector-contrib:0.111.0
+  image: otel/opentelemetry-collector-contrib:0.167.0
   # The log collector reads /var/log/pods from the host, which needs a relaxed security context.
   # OpenShift additionally requires an SCC (see openshift.scc below and values-openshift.yaml).
   # How often node, kubelet and Prometheus metrics are scraped. Each scrape writes hundreds of rows per node,
@@ -228,7 +235,7 @@ collector:
   hostUtilization: true
   # Kubelet metrics to collect in addition to the collector's defaults (which already include CPU time, memory usage,
   # working set and node/pod CPU utilisation). The defaults below feed the Kubernetes dashboards. More that exist in
-  # collector 0.111.0: container.cpu.usage, k8s.node.cpu.usage, k8s.container.cpu_request_utilization,
+  # collector 0.167.0: container.cpu.usage, k8s.node.cpu.usage, k8s.container.cpu_request_utilization,
   # k8s.container.memory_request_utilization, k8s.pod.cpu_limit_utilization, k8s.pod.memory_limit_utilization,
   # container.uptime, k8s.pod.uptime, k8s.node.uptime. A name the collector does not know stops it from starting.
   # nodes/proxy lets the collector use the whole kubelet API. "auto" grants it only below Kubernetes 1.33, which needs it

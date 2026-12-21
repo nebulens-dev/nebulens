@@ -6,12 +6,12 @@
 #
 # Options:
 #   --out DIR           output directory (default: ./airgap)
-#   --nebulens-image I    the NebuLens image to include (default: ghcr.io/nebulens-dev/nebulens:11.9.57)
+#   --nebulens-image I    the NebuLens image to include (default: ghcr.io/nebulens-dev/nebulens:11.9.58)
 #   --with-operator     also bundle the OpenTelemetry Operator and auto-instrumentation agents
 #   --platform P        image platform (default: linux/amd64)
 set -euo pipefail
 
-OUT=./airgap; NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.57; WITH_OPERATOR=0; PLATFORM=linux/amd64
+OUT=./airgap; NEBULENS_IMAGE=ghcr.io/nebulens-dev/nebulens:11.9.58; WITH_OPERATOR=0; PLATFORM=linux/amd64
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT="${2:?}"; shift 2 ;;
@@ -28,7 +28,7 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$OUT/images"
 
 # Pin every digest in the bundle so the air-gapped side can prove it got what was built.
-IMAGES=("$NEBULENS_IMAGE" "otel/opentelemetry-collector-contrib:0.111.0")
+IMAGES=("$NEBULENS_IMAGE" "otel/opentelemetry-collector-contrib:0.167.0")
 if [ "$WITH_OPERATOR" -eq 1 ]; then
   IMAGES+=(
     "ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.162.0"
@@ -76,7 +76,7 @@ done < images.txt
 echo
 echo "Now install, pointing the chart at your registry:"
 echo "  helm install nebulens ./helm/nebulens -n observability --create-namespace \\"
-echo "    --set image.repository=$REG/nebulens --set collector.image=$REG/opentelemetry-collector-contrib:0.111.0 \\"
+echo "    --set image.repository=$REG/nebulens --set collector.image=$REG/opentelemetry-collector-contrib:0.167.0 \\"
 echo "    --set auth.token=<CHOOSE_A_TOKEN>"
 LOAD
 chmod +x "$OUT/load.sh"

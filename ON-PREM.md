@@ -16,24 +16,24 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.57
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.57 registry.example.com/nebulens:11.9.57
-docker push registry.example.com/nebulens:11.9.57
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.58
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.58 registry.example.com/nebulens:11.9.58
+docker push registry.example.com/nebulens:11.9.58
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.57
-docker save ghcr.io/nebulens-dev/nebulens:11.9.57 | gzip > nebulens-11.9.57.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.58
+docker save ghcr.io/nebulens-dev/nebulens:11.9.58 | gzip > nebulens-11.9.58.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.57.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.57.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.57.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.58.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.58.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.58.tar.gz | docker load                              # plain Docker
 ```
 
-The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.111.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
+The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.167.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
 
 ## Kubernetes (bare metal)
 
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.57 \
+  --set-string image.tag=11.9.58 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.57 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.58 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -186,7 +186,7 @@ The command line itself, the executable path and the owner are removed before th
 
 ### A collector installed directly on the server
 
-This needs the **contrib** build of the OpenTelemetry Collector (`otelcol-contrib`; tested version 0.111.0). We tested this variant in a
+This needs the **contrib** build of the OpenTelemetry Collector (`otelcol-contrib`; tested version 0.167.0). We tested this variant in a
 container, not as a native service.
 
 1. Copy `deploy/vm/otel-collector.processes.yaml` and delete its `root_path: /hostfs` line.
@@ -590,6 +590,7 @@ Over a limit, the API answers `403` with `"error": "tier_limit"` and says which 
 
 - **Token.** Set a strong `NEBULENS_TOKEN`. It protects `/v1/*` and `/api/*`.
 - **HTTPS.** Put a reverse proxy in front of port 4318. With Caddy, a two-line `Caddyfile` does it: `nebulens.example.com { reverse_proxy 127.0.0.1:4318 }`. Apps then send OTLP to `https://nebulens.example.com`.
+- **Network policy (Kubernetes).** `--set networkPolicy.enabled=true` (needs a CNI that enforces NetworkPolicy) limits who can reach the server pod to the release's own collectors and the namespaces you list in `networkPolicy.allowedNamespaces`; add `networkPolicy.extraFrom` for other sources. It is off by default.
 - **Firewall.** Open only 4318 (or 443 behind the proxy), plus 4317 and 4319 if you use the host collector from other machines.
 - **Sizing.** Use the formula in GETTING-STARTED.md section 4a (GB per node per day x nodes x days x 1.3). Spans measured about 1.3 KB per stored row, so about 1.3 GB per million spans (the old 0.3 to 1 GB estimate was too low); the disk guard keeps the database under its cap, but size the disk so it rarely has to. Give the process memory roughly equal to the database size for fast dashboards.
 - **Backups.** SQLite: `sqlite3 /var/lib/nebulens/nebulens.db ".backup /backup/nebulens.db"` works while running. Docker: `docker exec` the same command against `/data/nebulens.db`. Kubernetes: snapshot the PVC.

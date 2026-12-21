@@ -48,6 +48,12 @@ data:
               system.memory.utilization: { enabled: true }    # off by default in the collector; the UI's host memory gauge needs it
           {{- else if and $hu (eq . "filesystem") }}
           filesystem:
+            # Inside a pod the node's disk shows up as bind mounts (/etc/hosts and similar). Collector 0.14x and later no longer reports
+            # them unless virtual filesystems are included, so the real filesystem types are listed to keep proc, cgroup and tmpfs out.
+            include_virtual_filesystems: true
+            include_fs_types:
+              match_type: strict
+              fs_types: [ext2, ext3, ext4, xfs, btrfs, zfs, nfs, nfs4, vfat, fuseblk, f2fs, ntfs]
             metrics:
               system.filesystem.utilization: { enabled: true }  # off by default in the collector; the Host dashboard and the "Filesystem above 90%" alert need it
           {{- else }}

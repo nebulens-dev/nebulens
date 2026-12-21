@@ -1,6 +1,22 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.57`
-> Read the **Behaviour changes** under 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.58`
+> Read the **Behaviour changes** under 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.58** — chart `0.4.68`. The bundled collector moves from 0.111.0 to 0.167.0.
+> - **Behaviour change, collector image:** `collector.image` now defaults to `otel/opentelemetry-collector-contrib:0.167.0`. If you mirror images
+>   (air-gapped sites), mirror this one; `scripts/airgap-bundle.sh` already does. A pinned `collector.image` keeps working, and the chart works on both versions.
+> - **Behaviour change, `collector.kubeletMetrics`:** the new collector no longer knows `container.cpu.utilization`, `k8s.node.cpu.utilization` and
+>   `k8s.pod.cpu.utilization` and will not start if they are listed. Remove them. Their replacements (`container.cpu.usage`, `k8s.node.cpu.usage`,
+>   `k8s.pod.cpu.usage`) report the same CPU cores. NebuLens stores `k8s.node.cpu.usage` and `container.cpu.usage` under the old names, so
+>   existing dashboards, alert rules and history keep working with no change.
+> - **Filesystem metrics** (`system.filesystem.*`) are collected as before; the chart now lists the real filesystem types, because the new collector
+>   reports nothing from inside a pod otherwise.
+> - Tested on a kind cluster: metrics, logs and traces, upgrade from 0.111.0 and rollback, remote mode, namespace filters, custom scrapers, and the VM
+>   (`deploy/vm`) configs. Start-up logs now show deprecation warnings for component aliases; they are harmless.
+> - **New, off by default:** `networkPolicy.enabled=true` limits ingress to the server pod (see ON-PREM.md).
+> - **Fixed:** searching a trace list for a hex-looking word (`cafe`, `face`) found nothing when some other trace id started with the same letters.
+> - **Fixed:** the 429 message now says why data is being refused (the volume or the database limit) instead of always saying the disk is full.
+> - **Masked now:** `--dbPass`, `--adminPwd` and similar database and admin password flags (`--bypass` and `--compass` are left alone).
 >
 > **v11.9.57** — chart `0.4.67`. Follow-ups from the 11.9.56 security review. No behaviour changes.
 > - **Masked now:** URL passwords that contain `@`, `/` or `#` (`postgres://user:p@ss/word@host`), `mysqlsh -pPASSWORD` and the other MySQL client tools,

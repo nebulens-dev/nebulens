@@ -1,6 +1,12 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.56`
-> Read the **Behaviour changes** under 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.57`
+> Read the **Behaviour changes** under 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.57** — chart `0.4.67`. Follow-ups from the 11.9.56 security review. No behaviour changes.
+> - **Masked now:** URL passwords that contain `@`, `/` or `#` (`postgres://user:p@ss/word@host`), `mysqlsh -pPASSWORD` and the other MySQL client tools,
+>   and `cookie="name=value"` in logfmt lines. `mysql -p NAME` (with a space) is a database name and is left alone.
+> - With only `NEBULENS_INGEST_TOKEN` set, the startup message now says the API is refused until `NEBULENS_TOKEN` is set (it used to say the API was open).
+> - A damaged retention-hold value in the database is ignored with a log line instead of stopping startup, and can never extend retention.
 >
 > **v11.9.56** — chart `0.4.66`. Retention after Pro, more secrets masked, and a closed API when only an ingest token is set.
 > - **Behaviour change, retention:** when a trial or licence ends, or the trial key is removed, data already stored keeps the retention

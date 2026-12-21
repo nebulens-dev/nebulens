@@ -37,7 +37,7 @@ data:
         scrapers:
           {{- $hu := true }}
           {{- if hasKey .Values.collector "hostUtilization" }}{{- $hu = .Values.collector.hostUtilization }}{{- end }}
-          {{- range (default (list "cpu" "memory" "disk" "filesystem" "network" "load") .Values.collector.hostScrapers) }}
+          {{- range (default (list "cpu" "memory" "disk" "filesystem" "load") .Values.collector.hostScrapers) }}
           {{- if and $hu (eq . "cpu") }}
           cpu:
             metrics:

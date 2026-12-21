@@ -1,6 +1,15 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.59`
-> Read the **Behaviour changes** under 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.60`
+> Read the **Behaviour changes** under 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.60** — chart `0.4.70`. Small fixes.
+> - **Behaviour change, Kubernetes host network:** the chart's default `collector.hostScrapers` no longer includes `network`. Inside a pod that scraper reads the pod's own
+>   network namespace, so `system.network.*` showed only the collector pod's traffic, not the node's. Node and pod traffic keep coming from the kubelet (`k8s.node.network.*`,
+>   `k8s.pod.network.*`). Installs that set `collector.hostScrapers` themselves are unchanged; `deploy/vm` (a real host) still collects network.
+> - **Cluster names:** a cluster can no longer be given the name of an environment that was removed from the list but still holds data (it would have merged with that data).
+> - **Removing an environment's data** no longer deletes other environments' service-map history for a database or queue they share with it.
+> - **Metrics tab** of a service, with a cluster chosen and no metrics in it, now says so instead of showing an empty page.
+> - **Demo:** the demo image runs as an unprivileged user and copies only its own files; the demo pods get no service-account token.
 >
 > **v11.9.59** — chart `0.4.69`. A server with no authentication at all no longer starts.
 > - **Behaviour change, no token:** a self-hosted server with no `NEBULENS_TOKEN`, no `NEBULENS_READ_TOKEN`, no `NEBULENS_INGEST_TOKEN` and no SSO

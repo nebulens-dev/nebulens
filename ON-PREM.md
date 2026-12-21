@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.59
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.59 registry.example.com/nebulens:11.9.59
-docker push registry.example.com/nebulens:11.9.59
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.60
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.60 registry.example.com/nebulens:11.9.60
+docker push registry.example.com/nebulens:11.9.60
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.59
-docker save ghcr.io/nebulens-dev/nebulens:11.9.59 | gzip > nebulens-11.9.59.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.60
+docker save ghcr.io/nebulens-dev/nebulens:11.9.60 | gzip > nebulens-11.9.60.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.59.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.59.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.59.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.60.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.60.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.60.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.167.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.59 \
+  --set-string image.tag=11.9.60 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.59 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.60 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -543,7 +543,7 @@ normal small batches (about 20 seconds of work per 30-second check, so a very la
 | `collector.metricsInterval` | `60s` | How often node, kubelet and Prometheus metrics are scraped. `30s` doubles the volume. |
 | `env.NEBULENS_METRICS_RETENTION_HOURS` | same as retention | Keep metrics for less time than logs and traces. On a busy cluster `24` keeps the database small. |
 | `env.NEBULENS_RETENTION_HOURS` | `72` | Retention for logs and traces. |
-| `collector.hostScrapers` | all six | Host metrics to collect. `[cpu, memory, filesystem, load]` drops disk and network (the disk scraper alone writes four metrics per device on every scrape). |
+| `collector.hostScrapers` | `[cpu, memory, disk, filesystem, load]` | Host metrics to collect. `[cpu, memory, filesystem, load]` also drops disk (the disk scraper alone writes four metrics per device on every scrape). `network` is not collected by default on Kubernetes: inside a pod it sees only the pod's own network, so it would show just the collector's traffic. Node and pod network come from the kubelet (`k8s.node.network.*`, `k8s.pod.network.*`). |
 | `collector.hostUtilization` | `true` | Collects host `system.cpu.utilization`, `system.memory.utilization` and `system.filesystem.utilization` (the collector leaves them off by default). |
 | `collector.kubeletMetrics` | `[k8s.pod.cpu.usage, k8s.container.cpu_limit_utilization, k8s.container.memory_limit_utilization]` | Kubelet metrics to collect on top of the collector's defaults. Names must exist in the collector version, otherwise it does not start. Limit and request utilisation only appear for containers that have limits or requests. |
 | `collector.metrics.namespaces` | every namespace | Keep pod and container metrics only from the listed namespaces. Node and host metrics are always kept. Namespaces left out no longer appear on the Kubernetes page. |

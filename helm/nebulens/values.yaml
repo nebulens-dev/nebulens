@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.59"
+  tag: "11.9.60"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:
@@ -258,9 +258,11 @@ collector:
     tokenSecretKey: token   # ... under this key
     token: ""               # or the token itself (the chart then creates the Secret; avoid committing it)
     insecureSkipVerify: false   # true only for a self-signed HTTPS console
-  # Host metrics scrapers. Each adds rows on every node at every interval; disk (4 metrics per device) and
-  # network are the heaviest. Drop what you do not chart, e.g. [cpu, memory, filesystem, load].
-  hostScrapers: [cpu, memory, disk, filesystem, network, load]
+  # Host metrics scrapers. Each adds rows on every node at every interval; disk (4 metrics per device) is the heaviest.
+  # Drop what you do not chart, e.g. [cpu, memory, filesystem, load]. `network` is not in the default: inside a pod it reads the
+  # pod's own network namespace, so it would show only the collector pod's traffic. Node and pod traffic come from the kubelet
+  # (k8s.node.network.*, k8s.pod.network.*). Add `network` only if the collector runs with hostNetwork.
+  hostScrapers: [cpu, memory, disk, filesystem, load]
   metrics:
     # Keep pod/container metrics only for these namespaces (kubelet, Prometheus pods, cluster receiver).
     # Node and host metrics are always kept. Empty = every namespace.

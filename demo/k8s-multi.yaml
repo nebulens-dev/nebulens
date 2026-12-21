@@ -11,6 +11,7 @@ spec:
   template:
     metadata: {labels: {app: multi-load}}
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: sim
           image: public.ecr.aws/docker/library/python:3.12-slim

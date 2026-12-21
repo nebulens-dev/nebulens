@@ -8,9 +8,12 @@ RUN pip install --no-cache-dir \
     opentelemetry-instrumentation-logging \
     opentelemetry-instrumentation-sqlite3 \
  && opentelemetry-bootstrap --action=install
-COPY . /app/
+COPY backend.py frontend.py loadgen.py multi_service_load.py /app/
 ENV OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true \
     OTEL_LOGS_EXPORTER=otlp \
     OTEL_METRICS_EXPORTER=otlp \
     OTEL_TRACES_EXPORTER=otlp \
     OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+# Run as an ordinary user: nothing here needs root. The data directory is the only place the demo writes.
+RUN useradd --system --uid 10001 --home-dir /app demo && mkdir -p /app/data && chown demo /app/data
+USER 10001

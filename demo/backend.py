@@ -7,8 +7,8 @@ from opentelemetry import trace
 log = logging.getLogger("backend"); logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s - %(message)s")
 tracer = trace.get_tracer("backend")
 
-# Reviewed: demo container only; the file lives inside the throwaway container.
-DB = os.environ.get("ORDER_DB", "/tmp/orders.db")  # nosec B108
+# The demo container writes only to its own data directory (owned by the unprivileged user).
+DB = os.environ.get("ORDER_DB", "/app/data/orders.db")
 conn = sqlite3.connect(DB, check_same_thread=False)
 conn.execute("CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, items INT, total REAL, ts INTEGER)")
 

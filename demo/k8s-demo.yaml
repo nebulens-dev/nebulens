@@ -11,6 +11,7 @@ spec:
   template:
     metadata: { labels: { app: backend } }
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: backend
           image: nebulens-demo:local
@@ -39,6 +40,7 @@ spec:
   template:
     metadata: { labels: { app: frontend } }
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: frontend
           image: nebulens-demo:local
@@ -68,6 +70,7 @@ spec:
   template:
     metadata: { labels: { app: loadgen } }
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: loadgen
           image: nebulens-demo:local

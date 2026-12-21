@@ -16,6 +16,7 @@ spec:
   template:
     metadata: {labels: {app: sim-platform}}
     spec:
+      automountServiceAccountToken: false
       containers:
       - name: sim
         image: nebulens-demo:local

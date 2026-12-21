@@ -1,6 +1,13 @@
 # Builds the image from the private source and publishes it. Nothing gets a release tag unless the release gate passes
 # (tests, dependency audit, static analysis, secret scan, Helm and UI checks) and the built image has no high or
 # critical vulnerability that already has a fix. Third-party actions are pinned to commit ids because tags can be moved.
+#
+# Two jobs, so that nothing which installs packages holds a credential that can publish:
+#   gate     runs the tests and checks. It installs test tools (pytest and friends) and runs the source's own code, so its
+#            token can only read (contents: read). It cannot push an image, sign, or create a release.
+#   publish  builds and signs. It installs no Python packages on the runner (the image build installs from a hashed lock
+#            inside Docker), and it builds exactly the source commit the gate tested.
+# dry_run=true runs both jobs with a throwaway tag and stops before the release tags and the GitHub release.
 name: Release
 on:
   workflow_dispatch:
@@ -8,11 +15,12 @@ on:
       tag:
         description: "Image tag to publish (e.g. 11.9.11)"
         required: true
+      dry_run:
+        description: "Test the pipeline: build and sign a candidate only, no release tags, no GitHub release"
+        type: boolean
+        default: false
 
-permissions:
-  contents: write          # publish the GitHub release with the SBOM and vulnerability report
-  packages: write
-  id-token: write          # Sigstore keyless signing
+permissions: {}
 
 env:
   REGISTRY: ghcr.io
@@ -20,18 +28,25 @@ env:
   TAG: ${{ inputs.tag }}
 
 jobs:
-  build-scan-sign-push:
+  gate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      core_sha: ${{ steps.core.outputs.sha }}
     steps:
       - name: Check the tag
         run: '[[ "$TAG" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "tag must look like 11.9.11"; exit 1; }'
 
       - name: Checkout public repo (Helm, scripts, docs)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       # The release tag is cut from this repo's HEAD. If the version bump has not been pushed yet, the tag lands on
       # the previous release's commit and v<new> then ships <old> to anyone who pins the tag. Refuse to publish.
       - name: The checked-out tree must be the version being released
+        if: ${{ !inputs.dry_run }}
         run: |
           app=$(grep -E '^appVersion:' helm/nebulens/Chart.yaml | tr -d ' "' | cut -d: -f2)
           if [ "$app" != "$TAG" ]; then
@@ -49,6 +64,10 @@ jobs:
           path: _core
           persist-credentials: false
 
+      - name: Record the source commit that is being tested
+        id: core
+        run: echo "sha=$(git -C _core rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with: { python-version: "3.12" }
       - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
@@ -58,7 +77,8 @@ jobs:
       - name: Release gate on the source
         working-directory: _core
         run: |
-          pip install -q -r requirements.lock -r requirements-dev.txt
+          pip install -q --require-hashes -r requirements.lock
+          pip install -q -r requirements-dev.txt
           bash scripts/release-check.sh
 
       - name: Lint the published chart
@@ -66,6 +86,28 @@ jobs:
           for f in helm/nebulens/values*.yaml; do
             helm template nebulens helm/nebulens -n test -f "$f" --set auth.token=release-check-token-0123456789abcdef >/dev/null
           done
+
+  publish:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # publish the GitHub release with the SBOM and vulnerability report
+      packages: write
+      id-token: write          # Sigstore keyless signing
+    steps:
+      - name: Checkout public repo (Helm, scripts, docs)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Checkout the private source commit the gate tested
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: syedammarsuhail/nebulens-core
+          ref: ${{ needs.gate.outputs.core_sha }}
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          path: _core
+          persist-credentials: false
 
       - name: Overlay source into build context
         run: |
@@ -133,11 +175,13 @@ jobs:
           cosign attest --yes --predicate nebulens-sbom.cdx.json --type cyclonedx "$IMAGE@$DIGEST"
 
       - name: Give the scanned image its release tags
+        if: ${{ !inputs.dry_run }}
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: docker buildx imagetools create -t "$IMAGE:$TAG" -t "$IMAGE:v$TAG" -t "$IMAGE:latest" "$IMAGE@$DIGEST"
 
       - name: Publish the evidence
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           DIGEST: ${{ steps.build.outputs.digest }}

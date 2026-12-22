@@ -171,3 +171,44 @@ def test_agent_only_mode_does_not_point_at_a_secret_it_does_not_render():
     assert not [d for d in docs if d["kind"] == "Secret" and d["metadata"]["name"].endswith("-auth")]
     for w in both(docs):
         assert token_ref(w)["key"] != "ingestToken"
+
+
+# ---- 11.9.66: fixes from the Pro GKE QA run -------------------------------------------------------------------------
+
+def instrumentation_logs_exporter(*sets):
+    docs = render(f"auth.token={ADMIN}", "opentelemetry-operator.enabled=true", *sets)
+    env = pick(docs, "Instrumentation", "nebulens")["spec"]["env"]
+    return next(e["value"] for e in env if e["name"] == "OTEL_LOGS_EXPORTER")
+
+
+def test_injected_apps_do_not_send_logs_over_otlp_while_the_collector_already_reads_the_log_files():
+    assert instrumentation_logs_exporter() == "none"                                  # file logs on: one copy only
+    assert instrumentation_logs_exporter("collector.logs.enabled=false") == "otlp"    # no file reader: OTLP is the only path
+    assert instrumentation_logs_exporter("collector.enabled=false") == "otlp"
+    assert instrumentation_logs_exporter("autoInstrumentation.logsExporter=otlp") == "otlp"   # explicit choice wins
+
+
+def server_policy(*sets):
+    docs = render(f"auth.token={ADMIN}", "networkPolicy.enabled=true", *sets)
+    return next(d for d in docs if d["kind"] == "NetworkPolicy" and not d["metadata"]["name"].endswith("-collector"))
+
+
+def test_allow_external_opens_only_the_server_policy_for_a_load_balancer():
+    assert not any("ipBlock" in p for p in server_policy()["spec"]["ingress"][0]["from"])
+    assert {"ipBlock": {"cidr": "0.0.0.0/0"}} in server_policy("networkPolicy.allowExternal=true")["spec"]["ingress"][0]["from"]
+    docs = render(f"auth.token={ADMIN}", "networkPolicy.enabled=true", "networkPolicy.collector=true",
+                  "networkPolicy.allowExternal=true")
+    coll = next(d for d in docs if d["kind"] == "NetworkPolicy" and d["metadata"]["name"].endswith("-collector"))
+    assert not any("ipBlock" in p for p in coll["spec"]["ingress"][0]["from"])        # in-cluster senders stay restricted
+
+
+def test_server_pod_priority_class_is_opt_in():
+    docs = render(f"auth.token={ADMIN}")
+    assert not [d for d in docs if d["kind"] == "PriorityClass"]
+    assert "priorityClassName" not in pick(docs, "StatefulSet", "nebulens")["spec"]["template"]["spec"]
+    docs = render(f"auth.token={ADMIN}", "priorityClass.create=true")
+    pc = next(d for d in docs if d["kind"] == "PriorityClass")
+    assert pick(docs, "StatefulSet", "nebulens")["spec"]["template"]["spec"]["priorityClassName"] == pc["metadata"]["name"]
+    docs = render(f"auth.token={ADMIN}", "priorityClass.create=true", "priorityClassName=my-class")   # an existing class wins
+    assert not [d for d in docs if d["kind"] == "PriorityClass"]
+    assert pick(docs, "StatefulSet", "nebulens")["spec"]["template"]["spec"]["priorityClassName"] == "my-class"

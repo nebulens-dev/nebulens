@@ -1,6 +1,20 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.65`
-> Read the **Behaviour changes** under 11.9.65, 11.9.64, 11.9.63, 11.9.62, 11.9.61, 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.66`
+> Read the **Behaviour changes** under 11.9.66, 11.9.65, 11.9.64, 11.9.63, 11.9.62, 11.9.61, 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.66** — chart `0.4.76`. The three Medium findings of the Pro GKE QA run (11.9.65, 47-service Train Ticket app).
+> - **Behaviour change, Helm, duplicate logs:** the chart's `Instrumentation` now sets `OTEL_LOGS_EXPORTER=none` while the collectors read container log files (`collector.logs.enabled`, the default),
+>   because an injected app that also sent its logs over OTLP stored every line twice and doubled log counts and log alerts. It applies to pods injected after the upgrade (restart the workload).
+>   Trade-off: file logs carry no trace id, so "logs of this trace" has less to show. To keep OTLP logs, set `autoInstrumentation.logsExporter=otlp` and turn the file reader off
+>   (`collector.logs.enabled=false`) or leave your namespaces out of `collector.logs.namespaces`. With the file reader or the bundled collector off, the exporter stays `otlp`.
+> - **New option `networkPolicy.allowExternal`** (default `false`). With `networkPolicy.enabled=true` a **LoadBalancer or NodePort** UI timed out without a word, because that traffic comes from outside the cluster
+>   and no rule listed it. `true` adds `ipBlock 0.0.0.0/0` to the **server** policy only; the collector policy (`networkPolicy.collector`) stays restricted to the pods and namespaces you list.
+>   `helm install` and `helm upgrade` now print a warning when the policy is on and the UI is published through a LoadBalancer, NodePort or Ingress without it.
+> - **New options `priorityClassName` and `priorityClass.create`** (both off). On a cluster whose nodes are fully requested, a rescheduled `nebulens-0` (node drain, upgrade) stayed Pending about 4 minutes
+>   until CPU was freed, because it ranked equal to every other pod. Name an existing class, or let the chart create one (cluster-scoped, so it needs the right to create a PriorityClass; value `100000`, `priorityClass.value`).
+>   Off by default so an install without that permission still works.
+> - Not changed: the other QA notes (burn-rate `expr` fallback to 99.9, private URL accepted when a synthetic check is created, OIDC code replay answered with 502, audit IP sometimes a node address)
+>   stay open as Low items.
 >
 > **v11.9.65** — chart `0.4.75`. The open items from the GKE, QA and security reviews that could be fixed without a design change.
 > - **Behaviour change, health score:** a service whose p95 latency is **5 s or more** loses up to 20 points and says so ("p95 latency 17.0 s"), even if it has not changed since the

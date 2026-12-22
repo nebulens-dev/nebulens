@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.65"
+  tag: "11.9.66"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:
@@ -180,6 +180,15 @@ env:
   # Seconds the heavy dashboard aggregates (home, services, map, insights) are cached; a background warmer keeps them fresh.
   NEBULENS_CACHE_TTL: "45"
 
+# Scheduling priority of the server pod. A full cluster (every node's CPU requested) can leave a rescheduled nebulens-0 Pending while
+# it waits for room, because it ranks equal to every other pod. Give it a higher class so the scheduler may evict a lower one for it.
+# priorityClassName: use an existing class. priorityClass.create: let this chart create one (cluster-scoped, needs the rights to
+# create a PriorityClass; off by default so a restricted install still works).
+priorityClassName: ""
+priorityClass:
+  create: false
+  value: 100000                # pods without a class are 0; system classes start at 1000000000
+
 nodeSelector: {}
 tolerations: []
 affinity: {}
@@ -204,6 +213,10 @@ networkPolicy:
   enabled: false
   allowedNamespaces: []        # e.g. [ingress-nginx, application]: the namespaces that may send telemetry or open the UI
   extraFrom: []                # extra NetworkPolicyPeer entries, e.g. [{ipBlock: {cidr: 10.0.0.0/8}}]
+  # true = also let anything reach the SERVER port 4318 (adds ipBlock 0.0.0.0/0 to the server policy only). Set it when the UI is
+  # published by a LoadBalancer or NodePort Service: that traffic comes from outside the cluster, which the rules above do not
+  # list, so with enabled=true and nothing else the UI times out. The collector policy (collector: true) is not affected.
+  allowExternal: false
   collector: false             # also limit who may send OTLP (4317, 4319) to the bundled collectors: same allowed pods and namespaces as above
 
 # Bundled OpenTelemetry Collector that forwards cluster signals to NebuLens.
@@ -302,6 +315,11 @@ serviceMonitor:
 autoInstrumentation:
   enabled: true
   samplingRatio: "1.0"   # 1.0 = capture everything; lower for high-traffic prod
+  # How injected apps send LOGS. "" (default) = automatic: "none" while the collectors read container log files
+  # (collector.logs.enabled), because the same line would otherwise be stored twice (file + OTLP); "otlp" when they do not.
+  # Set "otlp" to keep OTLP logs (they carry the trace id, so "logs of this trace" works) and turn the file reader off or
+  # filter your namespaces out of collector.logs.namespaces. Applies to pods injected after the upgrade.
+  logsExporter: ""
   autoInject:
     enabled: false              # turn on together with opentelemetry-operator.enabled=true
     dryRun: true                # true: only log what would change. Set false once the log looks right.

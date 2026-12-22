@@ -17,6 +17,13 @@ AGENT-ONLY INSTALL: no NebuLens server runs in this cluster. The collector sends
    Check:   kubectl -n {{ .Release.Namespace }} get pods   and   kubectl -n {{ .Release.Namespace }} logs ds/{{ include "nebulens.fullname" . }}-collector --tail=20
    In the console, Clusters shows this cluster as "live" within a minute.
 {{- else }}
+{{- if and .Values.networkPolicy.enabled (not .Values.networkPolicy.allowExternal) (or .Values.ingress.enabled (contains "LoadBalancer" .Values.service.type) (contains "NodePort" .Values.service.type)) }}
+
+WARNING: networkPolicy.enabled=true limits the server port to this release and to the namespaces you listed. The UI is published through
+{{ if .Values.ingress.enabled }}an Ingress{{ else }}a {{ .Values.service.type }} Service{{ end }}; unless that traffic comes from a namespace in networkPolicy.allowedNamespaces
+(an ingress controller) or a range in networkPolicy.extraFrom, the UI will time out. For a LoadBalancer or NodePort set networkPolicy.allowExternal=true.
+{{- end }}
+
 1. Access the UI:
 {{- if .Values.ingress.enabled }}
    {{- range .Values.ingress.hosts }}

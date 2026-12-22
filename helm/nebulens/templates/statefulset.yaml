@@ -19,6 +19,9 @@ spec:
         checksum/config: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
     spec:
       serviceAccountName: {{ include "nebulens.serviceAccountName" . }}
+      {{- if or .Values.priorityClassName .Values.priorityClass.create }}
+      priorityClassName: {{ default (include "nebulens.fullname" .) .Values.priorityClassName }}
+      {{- end }}
       automountServiceAccountToken: false      # the server never calls the Kubernetes API
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

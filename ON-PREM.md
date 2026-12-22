@@ -16,21 +16,21 @@ Kubernetes and Docker both need the `nebulens` image. Pick the one that matches 
 **Private registry (most common).** On a machine with Docker:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.63
-docker tag ghcr.io/nebulens-dev/nebulens:11.9.63 registry.example.com/nebulens:11.9.63
-docker push registry.example.com/nebulens:11.9.63
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.64
+docker tag ghcr.io/nebulens-dev/nebulens:11.9.64 registry.example.com/nebulens:11.9.64
+docker push registry.example.com/nebulens:11.9.64
 ```
 
 **Air-gapped, no registry.** Export once, copy the file, import on each node:
 
 ```bash
-docker pull ghcr.io/nebulens-dev/nebulens:11.9.63
-docker save ghcr.io/nebulens-dev/nebulens:11.9.63 | gzip > nebulens-11.9.63.tar.gz
+docker pull ghcr.io/nebulens-dev/nebulens:11.9.64
+docker save ghcr.io/nebulens-dev/nebulens:11.9.64 | gzip > nebulens-11.9.64.tar.gz
 
 # on every Kubernetes node (or the Docker VM):
-gunzip -c nebulens-11.9.63.tar.gz | sudo k3s ctr images import -            # k3s
-gunzip -c nebulens-11.9.63.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
-gunzip -c nebulens-11.9.63.tar.gz | docker load                              # plain Docker
+gunzip -c nebulens-11.9.64.tar.gz | sudo k3s ctr images import -            # k3s
+gunzip -c nebulens-11.9.64.tar.gz | sudo ctr -n k8s.io images import -      # kubeadm with containerd
+gunzip -c nebulens-11.9.64.tar.gz | docker load                              # plain Docker
 ```
 
 The OpenTelemetry Collector image (`otel/opentelemetry-collector-contrib:0.167.0`) comes from Docker Hub. In an air-gapped site, mirror it the same way and set `collector.image` in the Helm values.
@@ -47,7 +47,7 @@ Prerequisites: `kubectl` and `helm` pointed at your cluster, and a storage class
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
   -f helm/nebulens/values-baremetal.yaml \
   --set image.repository=registry.example.com/nebulens \
-  --set-string image.tag=11.9.63 \
+  --set-string image.tag=11.9.64 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -91,7 +91,7 @@ Traces appear under Traces within a minute. The Operator and agent images come f
 
 ```bash
 helm upgrade nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml \
-  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.63 \
+  --set image.repository=registry.example.com/nebulens --set-string image.tag=11.9.64 \
   --set auth.token=<same token>
 helm uninstall nebulens -n observability      # the data volume is kept until you delete the PVC
 ```
@@ -135,7 +135,7 @@ docker compose up -d
 docker compose ps             # both services should be "running" / "healthy"
 ```
 
-Open `http://<vm-ip>:4318`. Applications send OTLP to `http://<vm-ip>:4318` directly, or through the host collector on `:4317` (gRPC) and `:4319` (HTTP), which since 11.9.63 listen on this machine only (the collector's receivers have no authentication; set `NEBULENS_OTLP_BIND=0.0.0.0` in `.env` to open them, and firewall them yourself). Set `NEBULENS_INGEST_TOKEN` too and the collector sends with that instead of the admin token. The collector also reports the VM's CPU, memory, disk, network and load as the service `host-metrics`.
+Open `http://<vm-ip>:4318`. Applications send OTLP to `http://<vm-ip>:4318` directly, or through the host collector on `:4317` (gRPC) and `:4319` (HTTP), which since 11.9.64 listen on this machine only (the collector's receivers have no authentication; set `NEBULENS_OTLP_BIND=0.0.0.0` in `.env` to open them, and firewall them yourself). Set `NEBULENS_INGEST_TOKEN` too and the collector sends with that instead of the admin token. The collector also reports the VM's CPU, memory, disk, network and load as the service `host-metrics`.
 
 Data lives in the `nebulens-data` Docker volume and survives restarts and upgrades.
 

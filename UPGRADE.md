@@ -5,7 +5,8 @@
 > **v11.9.67** — chart `0.4.77`. Found by upgrading the live GKE test cluster to 11.9.66 with `--reuse-values`.
 > - Chart only (the image is the same code as 11.9.66): `helm upgrade --reuse-values` from a release older than 0.4.76 failed to render ("nil pointer evaluating ... priorityClass") and,
 >   with `priorityClass.create=true`, created the class with value `0`, which changes nothing. The chart now treats missing `priorityClass` values as unset and defaults the value to `100000`.
->   If you installed 0.4.76 and set `priorityClass.create=true`, upgrade and the class is updated to `100000`. `--reset-then-reuse-values` (the documented upgrade command) was not affected by the render error.
+>   If you installed 0.4.76 and set `priorityClass.create=true`, the class exists with value `0`. Kubernetes does not allow changing a PriorityClass value, so the upgrade stops with
+>   "value: Forbidden: may not be changed in an update": run `kubectl delete priorityclass <release name>`, then upgrade again, then restart the server pod (a pod takes its priority when it is created). `--reset-then-reuse-values` (the documented upgrade command) was not affected by the render error.
 >
 > **v11.9.66** — chart `0.4.76`. The three Medium findings of the Pro GKE QA run (11.9.65, 47-service Train Ticket app).
 > - **Behaviour change, Helm, duplicate logs:** the chart's `Instrumentation` now sets `OTEL_LOGS_EXPORTER=none` while the collectors read container log files (`collector.logs.enabled`, the default),

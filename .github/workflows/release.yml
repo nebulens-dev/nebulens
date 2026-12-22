@@ -201,7 +201,14 @@ jobs:
         if: ${{ !inputs.dry_run }}
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: docker buildx imagetools create -t "$IMAGE:$TAG" -t "$IMAGE:v$TAG" -t "$IMAGE:latest" "$IMAGE@$DIGEST"
+        # The same local image is pushed under each release tag, so every tag resolves to the digest that was scanned and signed
+        # (an `imagetools create` would wrap it in a new index with a new, unsigned digest and `cosign verify <tag>` would fail).
+        run: |
+          for t in "$TAG" "v$TAG" latest; do
+            docker tag "$IMAGE:candidate-$TAG" "$IMAGE:$t"
+            docker push "$IMAGE:$t" | tee push-tag.log
+            grep -q "digest: $DIGEST" push-tag.log || { echo "tag $t does not point at the signed digest $DIGEST"; exit 1; }
+          done
 
       - name: Publish the evidence
         if: ${{ !inputs.dry_run }}

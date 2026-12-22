@@ -1,6 +1,17 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.64`
-> Read the **Behaviour changes** under 11.9.64, 11.9.63, 11.9.62, 11.9.61, 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.65`
+> Read the **Behaviour changes** under 11.9.65, 11.9.64, 11.9.63, 11.9.62, 11.9.61, 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.65** — chart `0.4.75`. The open items from the GKE, QA and security reviews that could be fixed without a design change.
+> - **Behaviour change, health score:** a service whose p95 latency is **5 s or more** loses up to 20 points and says so ("p95 latency 17.0 s"), even if it has not changed since the
+>   prior window. Before, only a rise against the prior window counted, so a steadily slow service showed "100 healthy". Services above 5 s will now show as degraded.
+> - **Stored AI key:** it is now encrypted under a key derived with HKDF (`enc2:`). Keys saved by 11.9.59 to 11.9.64 (`enc1:`) are read as before and re-encrypted at start-up; one that cannot be
+>   read (the session secret changed) is left untouched, never blanked. Downgrading to an earlier release after this upgrade means entering the AI key again.
+> - **Chart, new option `networkPolicy.collector`** (default `false`): with `networkPolicy.enabled=true` it also limits who may send OTLP (`4317`, `4319`) to the bundled collectors, using the
+>   same `allowedNamespaces` and `extraFrom` lists. Before, the policy covered only the server pod. It needs a network plugin that enforces NetworkPolicy; list the namespaces of your apps first.
+> - Dashboards: a panel grouped by an attribute (CPU by pod) draws the 10 series with the highest peak instead of hundreds.
+> - **Not changed, on purpose:** the service map still shows one node per database *system* (`mysql`), not per server, because the map is built from `db.system` so that calls to different servers of
+>   one kind stay readable; use `peer.service` on the client span to get separate nodes. Webhook and synthetic-check URLs are still stored in plain text (the API hides them from viewers).
 >
 > **v11.9.64** — chart `0.4.74`. Found by signing in through a real identity provider (Dex) with admin, editor, viewer and unmapped users.
 > - **Behaviour change, audit log (Pro):** a signed-in user's **refused write** is now recorded (status 403, with the reason: needs the editor or admin role, environment-restricted

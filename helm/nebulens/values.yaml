@@ -2,7 +2,7 @@
 
 image:
   repository: ghcr.io/nebulens-dev/nebulens   # signed release images; override for a private mirror
-  tag: "11.9.64"
+  tag: "11.9.65"
   pullPolicy: IfNotPresent
 
 # Private registry? Create the secret first:
@@ -204,6 +204,7 @@ networkPolicy:
   enabled: false
   allowedNamespaces: []        # e.g. [ingress-nginx, application]: the namespaces that may send telemetry or open the UI
   extraFrom: []                # extra NetworkPolicyPeer entries, e.g. [{ipBlock: {cidr: 10.0.0.0/8}}]
+  collector: false             # also limit who may send OTLP (4317, 4319) to the bundled collectors: same allowed pods and namespaces as above
 
 # Bundled OpenTelemetry Collector that forwards cluster signals to NebuLens.
 # Enable it to get full K8s observability with a single `helm install`.

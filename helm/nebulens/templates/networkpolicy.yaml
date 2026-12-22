@@ -30,3 +30,37 @@ spec:
           protocol: TCP
 {{- end }}
 {{- end }}
+{{- if and .Values.networkPolicy.enabled .Values.networkPolicy.collector .Values.collector.enabled }}
+---
+# The bundled collectors take OTLP on 4317 (gRPC) and 4319 (HTTP) with no token. This policy limits who may send to them: pods of this
+# release, the namespaces in networkPolicy.allowedNamespaces and your extraFrom rules, on those two ports only. Everything else the
+# collector pods receive is denied; the kubelet's health probes come from the node and are not blocked by the common network plugins.
+# Needs a network plugin that enforces NetworkPolicy (GKE Dataplane V2 or network policy add-on, Calico, Cilium, ...).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "nebulens.fullname" . }}-collector
+  labels: {{- include "nebulens.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: app.kubernetes.io/component, operator: In, values: [collector, cluster-collector]}
+    matchLabels: {{- include "nebulens.selectorLabels" . | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: {{ .Release.Name }}
+        {{- range .Values.networkPolicy.allowedNamespaces }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . | quote }}
+        {{- end }}
+        {{- with .Values.networkPolicy.extraFrom }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      ports:
+        - {port: 4317, protocol: TCP}
+        - {port: 4319, protocol: TCP}
+{{- end }}

@@ -173,7 +173,7 @@ def test_agent_only_mode_does_not_point_at_a_secret_it_does_not_render():
         assert token_ref(w)["key"] != "ingestToken"
 
 
-# ---- 11.9.66: fixes from the Pro GKE QA run -------------------------------------------------------------------------
+# ---- 11.9.67: fixes from the Pro GKE QA run -------------------------------------------------------------------------
 
 def instrumentation_logs_exporter(*sets):
     docs = render(f"auth.token={ADMIN}", "opentelemetry-operator.enabled=true", *sets)
@@ -212,3 +212,11 @@ def test_server_pod_priority_class_is_opt_in():
     docs = render(f"auth.token={ADMIN}", "priorityClass.create=true", "priorityClassName=my-class")   # an existing class wins
     assert not [d for d in docs if d["kind"] == "PriorityClass"]
     assert pick(docs, "StatefulSet", "nebulens")["spec"]["template"]["spec"]["priorityClassName"] == "my-class"
+
+
+def test_priority_class_survives_values_from_an_older_release_that_lack_the_new_keys():
+    # `helm upgrade --reuse-values` keeps the old release's values, which have no priorityClass map at all
+    docs = render(f"auth.token={ADMIN}", "priorityClass=null")
+    assert "priorityClassName" not in pick(docs, "StatefulSet", "nebulens")["spec"]["template"]["spec"]
+    docs = render(f"auth.token={ADMIN}", "priorityClass.create=true", "priorityClass.value=null")
+    assert next(d for d in docs if d["kind"] == "PriorityClass")["value"] == 100000   # not 0, which would change nothing

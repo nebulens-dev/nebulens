@@ -1,6 +1,11 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.66`
-> Read the **Behaviour changes** under 11.9.66, 11.9.65, 11.9.64, 11.9.63, 11.9.62, 11.9.61, 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.67`
+> Read the **Behaviour changes** under 11.9.67, 11.9.66, 11.9.65, 11.9.64, 11.9.63, 11.9.62, 11.9.61, 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.67** — chart `0.4.77`. Found by upgrading the live GKE test cluster to 11.9.66 with `--reuse-values`.
+> - Chart only (the image is the same code as 11.9.66): `helm upgrade --reuse-values` from a release older than 0.4.76 failed to render ("nil pointer evaluating ... priorityClass") and,
+>   with `priorityClass.create=true`, created the class with value `0`, which changes nothing. The chart now treats missing `priorityClass` values as unset and defaults the value to `100000`.
+>   If you installed 0.4.76 and set `priorityClass.create=true`, upgrade and the class is updated to `100000`. `--reset-then-reuse-values` (the documented upgrade command) was not affected by the render error.
 >
 > **v11.9.66** — chart `0.4.76`. The three Medium findings of the Pro GKE QA run (11.9.65, 47-service Train Ticket app).
 > - **Behaviour change, Helm, duplicate logs:** the chart's `Instrumentation` now sets `OTEL_LOGS_EXPORTER=none` while the collectors read container log files (`collector.logs.enabled`, the default),

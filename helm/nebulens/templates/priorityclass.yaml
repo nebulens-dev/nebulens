@@ -1,11 +1,11 @@
-{{- if and .Values.priorityClass.create (not .Values.priorityClassName) (include "nebulens.serverEnabled" .) }}
+{{- if and (get (default dict .Values.priorityClass) "create") (not .Values.priorityClassName) (include "nebulens.serverEnabled" .) }}
 # Lets the scheduler place the NebuLens server pod ahead of ordinary workloads on a full cluster. Cluster-scoped.
 apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata:
   name: {{ include "nebulens.fullname" . }}
   labels: {{- include "nebulens.labels" . | nindent 4 }}
-value: {{ .Values.priorityClass.value }}
+value: {{ default 100000 (get (default dict .Values.priorityClass) "value") }}
 globalDefault: false
 preemptionPolicy: PreemptLowerPriority
 description: "NebuLens server pod"

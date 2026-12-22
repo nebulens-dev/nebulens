@@ -6,7 +6,7 @@
 # send it to :4318 with the ingest token (recommended), or set NEBULENS_OTLP_BIND=0.0.0.0 in .env and firewall 4317/4319 yourself.
 services:
   nebulens:
-    image: ${NEBULENS_IMAGE:-ghcr.io/nebulens-dev/nebulens:11.9.66}
+    image: ${NEBULENS_IMAGE:-ghcr.io/nebulens-dev/nebulens:11.9.67}
     restart: unless-stopped
     ports:
       - "4318:4318"

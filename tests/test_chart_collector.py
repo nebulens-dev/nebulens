@@ -173,7 +173,7 @@ def test_agent_only_mode_does_not_point_at_a_secret_it_does_not_render():
         assert token_ref(w)["key"] != "ingestToken"
 
 
-# ---- 11.9.67: fixes from the Pro GKE QA run -------------------------------------------------------------------------
+# ---- 11.9.68: fixes from the Pro GKE QA run -------------------------------------------------------------------------
 
 def instrumentation_logs_exporter(*sets):
     docs = render(f"auth.token={ADMIN}", "opentelemetry-operator.enabled=true", *sets)

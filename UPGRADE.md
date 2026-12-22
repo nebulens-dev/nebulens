@@ -1,6 +1,19 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.67`
-> Read the **Behaviour changes** under 11.9.67, 11.9.66, 11.9.65, 11.9.64, 11.9.63, 11.9.62, 11.9.61, 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.68`
+> Read the **Behaviour changes** under 11.9.68, 11.9.67, 11.9.66, 11.9.65, 11.9.64, 11.9.63, 11.9.62, 11.9.61, 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.68** — chart `0.4.78`. The image no longer contains the application's Python source.
+> - **Behaviour change, image:** `server.py` and `integrations.py` are compiled to native modules in a build stage and only the compiled files are copied into the image (the Python interpreter and the libraries stay).
+>   The container starts with `python -u run.py` (a three-line launcher) instead of `python server.py`. **If you override the container command** (a Compose `command:`, a Kubernetes `command:`/`args:`),
+>   change `server.py` to `run.py`; the chart, the quickstart and the VM Compose file already do. Mounting your own `server.py` over the image no longer has an effect. Nothing else changes: same data, same
+>   settings, same API. A volume written by 11.9.67 opens as is, and rolling back to 11.9.67 on the same volume works (both checked).
+> - **What this is, and is not:** it removes the readable source. It is not encryption. Text constants such as SQL statements, messages and setting names remain visible to anyone who runs `strings` on the image,
+>   and a determined person can still reverse-engineer native code. The web console's JavaScript and CSS are served to the browser as before. Images of earlier versions (`11.9.67` and older) still contain readable source and stay
+>   public until they are deleted from the registry.
+> - **Checked on the compiled build:** the full test suite (1020 tests on SQLite, 1000 on Postgres, run inside a container that has no `server.py`), the 35-check smoke test, the live Dex sign-in tests, TLS and mutual TLS,
+>   hosted-mode tenant isolation, the Helm chart on Kubernetes with its read-only, non-root, no-capabilities settings, and a pod restart. Start-up time and ingest speed match 11.9.67; memory use was lower (54 MiB against 87 MiB at idle after the same load).
+>   The tests that need a second, independent copy of the server module (hosted billing and hosted isolation fixtures) cannot run against one compiled module; hosted mode was checked end to end instead.
+> - The release pipeline now builds the image locally, fails the release if any layer holds `server.py`, `integrations.py`, compiler output or readable application source (`scripts/check-image-no-source.sh`), and only then pushes it.
 >
 > **v11.9.67** — chart `0.4.77`. Found by upgrading the live GKE test cluster to 11.9.66 with `--reuse-values`.
 > - Chart only (the image is the same code as 11.9.66): `helm upgrade --reuse-values` from a release older than 0.4.76 failed to render ("nil pointer evaluating ... priorityClass") and,

@@ -11,5 +11,5 @@ spec:
       port: {{ .Values.service.port }}
       targetPort: http
       protocol: TCP
-  selector: {{- include "nebulens.selectorLabels" . | nindent 4 }}
+  selector: {{- include "nebulens.serverSelectorLabels" . | nindent 4 }}
 {{- end }}

@@ -1,6 +1,17 @@
 > **v11.9.x** patches. No local build needed: pull the signed image and set the tag.
-> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.62`
-> Read the **Behaviour changes** under 11.9.62, 11.9.61, 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+> `helm upgrade nebulens ./helm/nebulens -n observability --reset-then-reuse-values --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.63`
+> Read the **Behaviour changes** under 11.9.63, 11.9.62, 11.9.61, 11.9.60, 11.9.59, 11.9.58, 11.9.57, 11.9.56, 11.9.55, 11.9.54, 11.9.53, 11.9.52, 11.9.51, 11.9.50, 11.9.49, 11.9.48, 11.9.47, 11.9.46, 11.9.45, 11.9.44, 11.9.43, 11.9.42, 11.9.41, 11.9.40, 11.9.39, 11.9.38, 11.9.37, 11.9.36, 11.9.35, 11.9.34, 11.9.33, 11.9.32, 11.9.31, 11.9.30, 11.9.29, 11.9.28, 11.9.27, 11.9.26, 11.9.25, 11.9.24, 11.9.23, 11.9.22, 11.9.21, 11.9.20, 11.9.19, 11.9.18, 11.9.17, 11.9.16, 11.9.15, 11.9.14, 11.9.13, 11.9.12, 11.9.11, 11.9.9 and 11.9.2 before upgrading from an older patch.
+>
+> **v11.9.63** — chart `0.4.73`. Fixes from the GKE end-to-end run (Pro, 47-service Train Ticket) and the security and QA reviews.
+> - **Behaviour change, Helm:** the `nebulens` Service now selects only the server pod (`app.kubernetes.io/component: server`). Before, it also matched the collector pods, so
+>   `kubectl port-forward svc/nebulens` or an Ingress could land on a collector. If you pointed anything at the old selector by hand, point it at the server label.
+> - **Behaviour change, alerts:** the "synthetic check failing" signal counts failing **checks** (not failed runs) inside the window and the alert text names them. A rule such as `> 2`
+>   that only worked because one check failing every minute added up to 3 runs now needs three failing checks.
+> - The "Get Pro" pop-up's key box no longer says "saved" for any text: a `NBT1.` trial key is activated, an install ID is explained, and a paid key points to the server setting.
+> - Metrics page: filtering for a name that matches nothing shows a message. Java and .NET integration pages explain the duplicate-log case (container log files plus OTLP logs store each line twice; pick one).
+> - Repo: Dependabot keeps the GitHub Actions pinned versions current.
+> - **To know:** on a cluster the OTLP port `4319` of the chart collector takes data from any pod without a token, and the chart's `networkPolicy` covers the server pod only, not the
+>   collector. If other tenants share the cluster, restrict `4319` with your own NetworkPolicy (needs a CNI that enforces it, e.g. GKE Dataplane V2). A chart option for this is planned.
 >
 > **v11.9.62** — chart `0.4.72`. Fixes from the 11.9.60 security review (no Critical or High findings).
 > - **Behaviour change, `deploy/vm`:** the collector's OTLP receivers (`4317`, `4319`) have no authentication, so they are now published on `127.0.0.1` only. Apps on other hosts

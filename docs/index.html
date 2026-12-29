@@ -52,10 +52,6 @@ p{margin:0}
 .btn:hover{border-color:var(--accent);transform:translateY(-1px)}
 .btn.primary{background:#6f5fe6;border-color:#6f5fe6;color:var(--accent-ink);box-shadow:0 8px 30px var(--glow)}
 .btn.primary:hover{background:#7d6ef0}
-.watch{padding-block:64px 24px}
-.watch .wrap{max-width:960px}
-.watch video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;border:1px solid var(--line);background:#0b0d12;margin-top:22px}
-.watch .note{font-size:14px;color:var(--text-2);margin:12px 0 0}
 .btn svg{width:18px;height:18px}
 
 /* announcement + nav */
@@ -108,6 +104,9 @@ nav.top .navcall{margin-right:8px}
 .lens{position:relative;min-width:0}
 .ring{position:absolute;inset:-60px -40px;border-radius:50%;border:1px solid rgba(188,178,253,.16);pointer-events:none}
 .ring.r2{inset:-20px 0;border-color:rgba(188,178,253,.10)}
+.hero-video{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:16px;border:1px solid var(--line-2);background:#0b0d12;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(139,124,246,.08)}
+.hero-video-note{position:relative;margin-top:14px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.hero-video-note b{color:var(--text)}
 .app{position:relative;background:var(--panel);border:1px solid var(--line-2);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(139,124,246,.08);overflow:hidden}
 .app-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg-2)}
 .app-bar .mark{width:22px;height:22px;border-radius:7px}.app-bar .mark svg{width:16px;height:16px}
@@ -271,26 +270,17 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
         <a class="btn primary" href="https://github.com/nebulens-dev/nebulens/blob/main/GETTING-STARTED.md">Install in 20 minutes
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn" href="mailto:sales@nebulens.dev?subject=20-minute%20architecture%20call&body=Company%3A%0ACluster%20size%20(nodes)%3A%0AWhat%20you%20want%20to%20check%3A%0ATimes%20that%20suit%20you%20(with%20time%20zone)%3A%0A">Book a 20-minute call</a>
-        <a class="btn" href="#watch">Watch it install</a>
       </div>
       <div class="facts"><span>One OTLP endpoint, :4318</span><span>Kubernetes or a single VM</span><span>SQLite or Postgres</span><a class="fact-gh" href="https://github.com/nebulens-dev/nebulens" aria-label="NebuLens on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a></div>
     </div>
 
     <div class="lens">
       <div class="ring" aria-hidden="true"></div><div class="ring r2" aria-hidden="true"></div>
-      <div class="app" role="img" aria-label="NebuLens services view with example data: six services with health scores, request rates, error rates and p95 latency">
-        <div class="app-bar">
-          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle class="core" cx="12" cy="12" r="3"/><path class="glint" d="M7.6 9.4a5 5 0 0 1 2.6-2.5"/></svg></span>
-          <b>Services</b><span class="live">LIVE · last 1 h</span>
-        </div>
-        <div class="app-head"><h3>23 services with traces</h3><small>example data</small></div>
-        <div class="tbl-scroll">
-        <table class="tbl">
-          <thead><tr><th>Service</th><th>Health</th><th class="opt">Req/s</th><th>Errors</th><th class="opt">p95</th><th>Trend</th></tr></thead>
-          <tbody id="svc"></tbody>
-        </table>
-        </div>
-      </div>
+      <video class="hero-video" controls preload="none" playsinline poster="/media/nebulens-install-poster.jpg" aria-label="NebuLens install video: one Helm command on GKE, AKS and EKS, then the console. 55 seconds." aria-describedby="hero-video-note">
+        <source src="/media/nebulens-install-55s.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="/media/nebulens-install-55s.mp4">Download the 55 second video</a>.
+      </video>
+      <p class="hero-video-note" id="hero-video-note"><b>One Helm command, pods Ready in 21 to 35 seconds.</b> Real recordings on GKE, AKS and EKS (11.9.68), smoke test 35 of 35 on each; times vary by cluster. Consoles show simulator data; voice-over and music are synthetic. <a href="/media/nebulens-install-110s.mp4">Full 110 second walkthrough</a></p>
     </div>
   </div>
 </header>
@@ -379,21 +369,6 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
       <figure><a href="img/shot-map.jpg"><img src="img/shot-map-720.jpg" srcset="img/shot-map-720.jpg 720w, img/shot-map.jpg 1440w" sizes="(max-width:900px) 92vw, 380px" alt="NebuLens service map showing calls between demo services" loading="lazy" width="1440" height="900"></a><figcaption>Service map: how traffic and errors flow</figcaption></figure>
       <figure><a href="img/shot-traces.jpg"><img src="img/shot-traces-720.jpg" srcset="img/shot-traces-720.jpg 720w, img/shot-traces.jpg 1440w" sizes="(max-width:900px) 92vw, 380px" alt="NebuLens traces list with durations and status" loading="lazy" width="1440" height="900"></a><figcaption>Traces: from a slow request to its logs</figcaption></figure>
     </div>
-  </div>
-</section>
-
-<section class="watch" id="watch" aria-labelledby="watch-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Watch it install</span>
-      <h2 id="watch-h" tabindex="-1">One Helm command. Pods Ready in 21 to 35 seconds.</h2>
-      <p>The install on real GKE, AKS and EKS clusters, then the console. 55 seconds.</p>
-    </div>
-    <video controls preload="none" playsinline poster="/media/nebulens-install-poster.jpg" aria-describedby="watch-note">
-      <source src="/media/nebulens-install-55s.mp4" type="video/mp4">
-      Your browser cannot play this video. <a href="/media/nebulens-install-55s.mp4">Download the 55 second video</a>.
-    </video>
-    <p class="note" id="watch-note">Real recordings on three 3-node clusters (11.9.68): all pods Ready after 34.7 s on GKE, 34.5 s on AKS and 21.4 s on EKS; the built-in smoke test passed 35 of 35 on each. Times depend on cluster, region and image pull speed. The consoles show built-in simulator data; the voice-over and music are synthetic. <a href="/media/nebulens-install-110s.mp4">Full 110 second walkthrough</a>.</p>
   </div>
 </section>
 

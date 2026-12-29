@@ -11,6 +11,7 @@
   var colors = { ok: "var(--ok)", warn: "var(--warn)", err: "var(--err)" };
   var labels = { ok: "healthy", warn: "degraded", err: "critical" };
   var tb = document.getElementById("svc");
+  if (!tb) tb = document.createElement("tbody");   // the hero shows the install video, not the example table
   rows.forEach(function (r) {
     var max = Math.max.apply(null, r[6]), min = Math.min.apply(null, r[6]);
     var pts = r[6].map(function (v, i) { return (i * 72 / 9).toFixed(1) + "," + (19 - (v - min) / ((max - min) || 1) * 16).toFixed(1); });

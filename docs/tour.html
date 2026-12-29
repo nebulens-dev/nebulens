@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%238b5cf6%27/%3E%3Cstop offset=%271%27 stop-color=%27%233d6df2%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%277%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272.8%27 fill=%27white%27/%3E%3C/svg%3E">
@@ -138,6 +138,12 @@ tr.hl td{background:var(--err-soft)}
 .pod small{color:var(--text-3);font:11.5px var(--mono)}
 .pod.bad{border-color:var(--err)}
 
+.install{padding-block:8px 36px}
+.install .wrap{max-width:960px}
+.install h2{font-size:24px;margin-bottom:6px}
+.install p{color:var(--text-2);margin-bottom:14px}
+.install video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;border:1px solid var(--line);background:#0b0d12}
+.install .note{font-size:14px;margin:12px 0 0}
 .below{border-top:1px solid var(--line);padding-block:72px}
 .below .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
 .below h3{font-size:19px;margin-bottom:8px}
@@ -163,6 +169,16 @@ tr.hl td{background:var(--err-soft)}
   <h1>From "something's red" to the line that failed.</h1>
   <p>Follow one real-looking incident through NebuLens. Click a step, or let it play.</p>
 </div></div>
+
+<section class="install" aria-labelledby="install-h"><div class="wrap">
+  <h2 id="install-h">Watch it install</h2>
+  <p>One Helm command on real GKE, AKS and EKS clusters, then the console. 55 seconds.</p>
+  <video controls preload="none" playsinline poster="/media/nebulens-install-poster.jpg" aria-describedby="install-note">
+    <source src="/media/nebulens-install-55s.mp4" type="video/mp4">
+    Your browser cannot play this video. <a href="/media/nebulens-install-55s.mp4">Download the 55 second video</a>.
+  </video>
+  <p class="note" id="install-note">Real recordings of the install on three 3-node clusters (11.9.68): all pods Ready after 34.7 s on GKE, 34.5 s on AKS and 21.4 s on EKS, and the built-in smoke test passed 35 of 35 on each. Times depend on cluster, region and image pull speed. The consoles show built-in simulator data, and the voice-over and music are synthetic. <a href="/media/nebulens-install-110s.mp4">Full 110 second walkthrough</a>.</p>
+</div></section>
 
 <div class="wrap tour">
   <div class="steps auto" role="tablist" aria-label="Tour steps" id="steps">

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NebuLens Pricing</title>
@@ -77,6 +77,8 @@ header p{color:var(--muted);font-size:18px;max-width:40em;margin:16px auto 0}
 @media (max-width:760px){.managed{grid-template-columns:1fr}.managed .side{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:18px}}
 section{padding-block:56px;border-top:1px solid var(--line)}
 section h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+#watch video{display:block;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:14px;border:1px solid var(--line);background:#0b0d12;margin-top:20px}
+#watch .wnote{max-width:960px;font-size:14px;opacity:.8;margin-top:12px}
 .sub{color:var(--muted);margin-bottom:26px;max-width:46em}
 .calc{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;align-items:center}
 .calc label{font-weight:600;display:block;margin-bottom:10px}
@@ -217,6 +219,16 @@ footer a{color:var(--dim);text-decoration:none}
       <tr><td>Support</td><td>Community</td><td>Email</td><td>Email, priority handling, best effort</td></tr>
     </tbody>
   </table></div>
+</div></section>
+
+<section id="watch"><div class="wrap">
+  <h2 id="watch-h">See how fast it installs.</h2>
+  <p>One Helm command on real GKE, AKS and EKS clusters, then the console. 55 seconds.</p>
+  <video controls preload="none" playsinline poster="/media/nebulens-install-poster.jpg" aria-labelledby="watch-h" aria-describedby="watch-note">
+    <source src="/media/nebulens-install-55s.mp4" type="video/mp4">
+    Your browser cannot play this video. <a href="/media/nebulens-install-55s.mp4">Download the 55 second video</a>.
+  </video>
+  <p class="wnote" id="watch-note">Real recordings on three 3-node clusters (11.9.68): all pods Ready after 34.7 s on GKE, 34.5 s on AKS and 21.4 s on EKS; the built-in smoke test passed 35 of 35 on each. Times depend on cluster, region and image pull speed. The consoles show built-in simulator data; the voice-over and music are synthetic. <a href="/media/nebulens-install-110s.mp4">Full 110 second walkthrough</a>.</p>
 </div></section>
 
 <section id="faq"><div class="wrap">

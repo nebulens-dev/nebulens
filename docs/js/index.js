@@ -22,6 +22,17 @@
     tb.appendChild(tr);
   });
 
+  // Hero video: start muted, once, unless the visitor asked for reduced motion or a data saver.
+  var hv = document.querySelector(".hero-video");
+  if (hv && !matchMedia("(prefers-reduced-motion: reduce)").matches && !(navigator.connection && navigator.connection.saveData)) {
+    hv.muted = true; hv.preload = "auto";
+    var started = hv.play();
+    if (started && started.catch) started.catch(function () {});   // blocked: the poster and controls stay
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { if (!es[0].isIntersecting && !hv.paused) hv.pause(); }, { threshold: 0.15 }).observe(hv);
+    }
+  }
+
   // Copy the install commands.
   document.querySelectorAll(".install .cmd").forEach(function (box) {
     var btn = box.querySelector(".copy"), code = box.querySelector("code");

@@ -68,9 +68,9 @@ For sample data: `docker compose -f deploy/quickstart/docker-compose.yml --profi
 On Kubernetes:
 
 ```bash
-# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.62
+# signed image from the release (SBOM + vulnerability report attached): ghcr.io/nebulens-dev/nebulens:11.9.68
 helm install nebulens ./helm/nebulens -n observability --create-namespace \
-  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.62 \
+  --set image.repository=ghcr.io/nebulens-dev/nebulens --set-string image.tag=11.9.68 \
   --set auth.token=$(openssl rand -hex 24)
 ```
 
@@ -99,7 +99,7 @@ kubectl apply -f examples/postgres-baremetal.yaml
 kubectl -n observability rollout status statefulset/nebulens-pg
 
 # NebuLens, using that Postgres, 2 hours of logs and traces and 12 hours of metrics (a small dev environment)
-helm install nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml   --set-string image.tag=11.9.62 --set auth.token=$(openssl rand -hex 24)   --set postgres.enabled=true --set postgres.existingSecret=nebulens-db --set persistence.enabled=false   --set-string env.NEBULENS_RETENTION_HOURS=2 --set-string env.NEBULENS_METRICS_RETENTION_HOURS=12
+helm install nebulens ./helm/nebulens -n observability -f helm/nebulens/values-baremetal.yaml   --set-string image.tag=11.9.68 --set auth.token=$(openssl rand -hex 24)   --set postgres.enabled=true --set postgres.existingSecret=nebulens-db --set persistence.enabled=false   --set-string env.NEBULENS_RETENTION_HOURS=2 --set-string env.NEBULENS_METRICS_RETENTION_HOURS=12
 
 kubectl -n observability rollout status statefulset/nebulens
 kubectl -n observability get svc nebulens          # NodePort: open http://<node-ip>:<nodePort>

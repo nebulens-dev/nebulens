@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%238b5cf6%27/%3E%3Cstop offset=%271%27 stop-color=%27%233d6df2%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%277%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272.8%27 fill=%27white%27/%3E%3C/svg%3E">
@@ -71,6 +71,8 @@ section{padding-block:80px;border-bottom:1px solid var(--line)}
 .step{font:500 13px var(--mono);color:var(--accent)}
 section h2{font-size:clamp(24px,3.4vw,36px);margin-top:10px}
 section .sub{color:var(--muted);margin-top:12px;max-width:44em;font-size:16.5px}
+#watch video{display:block;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--line);background:#0b0d12;margin-top:22px}
+#watch .note{max-width:960px}
 
 .term{margin-top:32px;background:var(--pane);border:1px solid var(--line-2);border-radius:14px;overflow:hidden}
 .tabs{display:flex;gap:2px;padding:8px 8px 0;background:var(--pane-2);border-bottom:1px solid var(--line);overflow-x:auto}
@@ -127,7 +129,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
   <p class="lede">NebuLens is a self-hosted OpenTelemetry backend with a UI that's actually nice to use. One container, one port, two environment variables in your app. Traces, logs and metrics show up seconds later.</p>
   <div class="envline"><small># the whole integration, for any OpenTelemetry SDK</small><span class="k">OTEL_EXPORTER_OTLP_ENDPOINT</span>=<span class="s">http://nebulens:4318</span></div>
   <div class="envline"><small># ingest needs your token (the same token as the login)</small><span class="k">OTEL_EXPORTER_OTLP_HEADERS</span>=<span class="s">"Authorization=Bearer &lt;your token&gt;"</span></div>
-  <div class="row"><a class="btn p" href="#install">$ install</a><a class="btn" href="https://github.com/nebulens-dev/nebulens">GitHub</a></div>
+  <div class="row"><a class="btn p" href="#install">$ install</a><a class="btn" href="#watch">$ watch</a><a class="btn" href="https://github.com/nebulens-dev/nebulens">GitHub</a></div>
 </div></header>
 
 <section id="install"><div class="wrap">
@@ -165,6 +167,17 @@ docker compose -f deploy/quickstart/docker-compose.yml --profile demo up -d
 docker compose -p nebulens-quickstart down -v</pre></div>
   </div>
   <p class="note">Check it end to end: python scripts/smoke.py http://&lt;host&gt;:4318 --token &lt;token&gt;</p>
+</div></section>
+
+<section id="watch"><div class="wrap">
+  <div class="step">// watch it install</div>
+  <h2 id="watch-h" tabindex="-1">One Helm command. Pods Ready in 21 to 35 seconds.</h2>
+  <p class="sub">The install on real GKE, AKS and EKS clusters, then the console. 55 seconds.</p>
+  <video controls preload="none" playsinline poster="/media/nebulens-install-poster.jpg" aria-labelledby="watch-h" aria-describedby="watch-note">
+    <source src="/media/nebulens-install-55s.mp4" type="video/mp4">
+    Your browser cannot play this video. <a href="/media/nebulens-install-55s.mp4">Download the 55 second video</a>.
+  </video>
+  <p class="note" id="watch-note">Real recordings on three 3-node clusters (11.9.68): all pods Ready after 34.7 s on GKE, 34.5 s on AKS and 21.4 s on EKS; the built-in smoke test (<code>scripts/smoke.py</code>) passed 35 of 35 on each. Times depend on cluster, region and image pull speed. The consoles show built-in simulator data; the voice-over and music are synthetic. <a href="/media/nebulens-install-110s.mp4">Full 110 second walkthrough</a>.</p>
 </div></section>
 
 <section id="instrument"><div class="wrap">

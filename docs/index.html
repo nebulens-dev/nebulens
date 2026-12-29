@@ -105,8 +105,6 @@ nav.top .navcall{margin-right:8px}
 .ring{position:absolute;inset:-60px -40px;border-radius:50%;border:1px solid rgba(188,178,253,.16);pointer-events:none}
 .ring.r2{inset:-20px 0;border-color:rgba(188,178,253,.10)}
 .hero-video{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:16px;border:1px solid var(--line-2);background:#0b0d12;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(139,124,246,.08)}
-.hero-video-note{position:relative;margin-top:14px;font-size:13.5px;line-height:1.5;color:var(--muted)}
-.hero-video-note b{color:var(--text)}
 .app{position:relative;background:var(--panel);border:1px solid var(--line-2);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(139,124,246,.08);overflow:hidden}
 .app-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg-2)}
 .app-bar .mark{width:22px;height:22px;border-radius:7px}.app-bar .mark svg{width:16px;height:16px}
@@ -276,11 +274,10 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
 
     <div class="lens">
       <div class="ring" aria-hidden="true"></div><div class="ring r2" aria-hidden="true"></div>
-      <video class="hero-video" controls preload="none" playsinline poster="/media/nebulens-install-poster.jpg" aria-label="NebuLens install video: one Helm command on GKE, AKS and EKS, then the console. 55 seconds." aria-describedby="hero-video-note">
+      <video class="hero-video" controls preload="none" playsinline poster="/media/nebulens-install-poster.jpg" aria-label="NebuLens install video: one Helm command on GKE, AKS and EKS, then the console. 55 seconds.">
         <source src="/media/nebulens-install-55s.mp4" type="video/mp4">
         Your browser cannot play this video. <a href="/media/nebulens-install-55s.mp4">Download the 55 second video</a>.
       </video>
-      <p class="hero-video-note" id="hero-video-note"><b>One Helm command, pods Ready in 21 to 35 seconds.</b> Real recordings on GKE, AKS and EKS (11.9.68), smoke test 35 of 35 on each; times vary by cluster. Consoles show simulator data; voice-over and music are synthetic. <a href="/media/nebulens-install-110s.mp4">Full 110 second walkthrough</a></p>
     </div>
   </div>
 </header>

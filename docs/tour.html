@@ -165,20 +165,10 @@ tr.hl td{background:var(--err-soft)}
 <main id="main" tabindex="-1">
 
 <div class="intro" id="top"><div class="wrap">
-  <span class="eyebrow">Product tour · 2 minutes</span>
+  <span class="eyebrow">Interactive tour · 2 minutes</span>
   <h1>From "something's red" to the line that failed.</h1>
-  <p>Follow one real-looking incident through NebuLens. Click a step, or let it play.</p>
+  <p>Follow one illustrative incident through NebuLens, built from sample data. Click a step, or let it play. Real install footage is further down.</p>
 </div></div>
-
-<section class="install" aria-labelledby="install-h"><div class="wrap">
-  <h2 id="install-h">Watch it install</h2>
-  <p>One Helm command on real GKE, AKS and EKS clusters, then the console. 55 seconds.</p>
-  <video controls preload="none" playsinline poster="/media/nebulens-install-poster.jpg" aria-describedby="install-note">
-    <source src="/media/nebulens-install-55s.mp4" type="video/mp4">
-    Your browser cannot play this video. <a href="/media/nebulens-install-55s.mp4">Download the 55 second video</a>.
-  </video>
-  <p class="note" id="install-note">Real recordings of the install on three 3-node clusters (11.9.68): all pods Ready after 34.7 s on GKE, 34.5 s on AKS and 21.4 s on EKS, and the built-in smoke test passed 35 of 35 on each. Times depend on cluster, region and image pull speed. The consoles show built-in simulator data, and the voice-over and music are synthetic. <a href="/media/nebulens-install-110s.mp4">Full 110 second walkthrough</a>.</p>
-</div></section>
 
 <div class="wrap tour">
   <div class="steps auto" role="tablist" aria-label="Tour steps" id="steps">
@@ -282,6 +272,16 @@ tr.hl td{background:var(--err-soft)}
     </div>
   </div>
 </div>
+
+<section class="install" aria-labelledby="install-h"><div class="wrap">
+  <h2 id="install-h">Watch it install</h2>
+  <p>One Helm command on real GKE, AKS and EKS clusters, then the console. 55 seconds.</p>
+  <video controls preload="none" playsinline poster="/media/nebulens-install-poster.jpg" aria-describedby="install-note">
+    <source src="/media/nebulens-install-55s.mp4" type="video/mp4">
+    Your browser cannot play this video. <a href="/media/nebulens-install-55s.mp4">Download the 55 second video</a>.
+  </video>
+  <p class="note" id="install-note">Real recordings of the install on three 3-node clusters (11.9.68): all pods Ready after 34.7 s on GKE, 34.5 s on AKS and 21.4 s on EKS, and the built-in smoke test passed 35 of 35 on each. Times depend on cluster, region and image pull speed. The consoles show built-in simulator data, and the voice-over and music are synthetic. <a href="/media/nebulens-install-110s.mp4">Full 110 second walkthrough</a>.</p>
+</div></section>
 
 <section class="below"><div class="wrap">
   <div><h3>Everything is linked</h3><p>Services, map, traces, logs and pods share the same OpenTelemetry attributes, so every view is one click from the next.</p></div>
